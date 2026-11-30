@@ -1,4 +1,5 @@
 import { characters, monthLabel } from './live-stats.js';
+import { payrollAllocations } from './payroll.js';
 
 const dateTime = new Intl.DateTimeFormat('th-TH', {
   timeZone: 'Asia/Bangkok',
@@ -9,8 +10,13 @@ const currency = new Intl.NumberFormat('th-TH', { style: 'currency', currency: '
 const number = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 2 });
 const payrollFields = [
   { key: 'base', label: 'ฐานเงินเดือนเต็ม 100% (บาท)', name: 'ฐานเงินเดือนเต็ม', max: 100_000_000, format: (value) => currency.format(value) },
-  { key: 'work', label: 'โบนัสผลงาน (0–15%)', name: 'โบนัสผลงาน', max: 15, format: (value) => `${number.format(value)}%` },
-  { key: 'spirit', label: 'โบนัสจิตพิสัย (0–15%)', name: 'โบนัสจิตพิสัย', max: 15, format: (value) => `${number.format(value)}%` },
+  ...payrollAllocations.filter(({ key }) => key === 'work' || key === 'spirit').map(({ key, name, weight }) => ({
+    key,
+    label: `${name}ที่ให้จริง (0–${weight}%)`,
+    name,
+    max: weight,
+    format: (value) => `${number.format(value)}%`,
+  })),
 ];
 const teamFields = [
   { key: 'nay', label: 'อีเมล Google ของเน', name: 'เน' },

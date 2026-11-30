@@ -249,6 +249,8 @@ button, select { cursor: pointer; }
   --player-color: var(--gold);
   --player-dark: #b67e4d;
   --player-tint: #3b2d3c;
+  display: grid;
+  grid-template-rows: auto 1fr;
   min-width: 0;
   padding: 0;
   background: transparent;
@@ -309,6 +311,7 @@ button, select { cursor: pointer; }
 
 .player-label {
   display: grid;
+  grid-template-rows: max-content 1fr;
   gap: 3px;
   padding: 9px 3px 8px;
   background: #221b34;
@@ -318,7 +321,7 @@ button, select { cursor: pointer; }
 }
 
 .player-label strong { font-size: 1.0625rem; font-weight: 800; }
-.player-status { color: var(--player-color); font-size: .8125rem; }
+.player-status { color: var(--player-color); font-size: .8125rem; line-height: 1.4; }
 .player:hover .player-label { border-color: var(--player-dark); background: var(--player-tint); }
 .player[aria-pressed=true] .player-label { border-color: var(--player-color); background: var(--player-tint); box-shadow: 0 3px var(--player-dark); }
 .player[aria-pressed=true] .selection-marker { visibility: visible; }
@@ -481,6 +484,41 @@ button, select { cursor: pointer; }
 .payout-heading h2 { font-size: 1.55rem; line-height: 1.3; margin: 0; }
 .payout-heading p { color: var(--muted); margin: 3px 0 0; font-size: .875rem; }
 
+.payroll-formula {
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.payroll-formula-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+
+.payroll-formula-heading h3 { margin: 0; font-size: 1rem; }
+.payroll-formula-heading p { margin: 0; color: var(--muted); font-size: .875rem; }
+.payroll-formula-bar { display: flex; gap: 2px; height: 8px; margin-block: 9px; }
+.payroll-formula-bar span { flex-basis: 0; background: var(--part-color); }
+.payroll-formula [data-color=gold] { --part-color: var(--gold); }
+.payroll-formula [data-color=mint] { --part-color: var(--mint); }
+.payroll-formula [data-color=lavender] { --part-color: var(--lavender); }
+.payroll-formula [data-color=peach] { --part-color: var(--peach); }
+
+.payroll-formula-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payroll-formula-legend li { font-size: .875rem; }
+.payroll-formula-legend strong { margin-inline-end: 5px; color: var(--part-color); font-family: var(--game-font); }
+
 .reward-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .reward-card {
   --coin: var(--gold);
@@ -577,7 +615,7 @@ button, select { cursor: pointer; }
   .avatar canvas { width: clamp(101px, 22.5vw, 147px); }
   .selection-marker { top: 11px; }
   .player-label { gap: 1px; padding: 5px 2px 6px; }
-  .player-status { font-size: .75rem; }
+  .player-status { min-height: 2.8em; font-size: .75rem; }
   .roster { margin-bottom: 12px; width: calc(100% - 15px); gap: 6px; }
   .stage-footer { min-height: 44px; padding-inline: 11px; }
   .panel-header { min-height: 41px; padding-inline: 12px; }
@@ -591,6 +629,7 @@ button, select { cursor: pointer; }
   .payout-heading h2 { font-size: 1.27rem; }
   .payout-heading p { font-size: .78rem; }
   .payout-heading .button { font-size: .8rem; padding-inline: 8px; gap: 5px; }
+  .payroll-formula-legend { grid-template-columns: 1fr 1fr; }
   .reward-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .reward-card { gap: 1px 7px; padding: 8px; grid-template-columns: 23px minmax(0, 1fr); }
   .coin { width: 22px; }

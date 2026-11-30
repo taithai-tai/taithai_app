@@ -1,14 +1,23 @@
 export const targetMinutes = 30 * 60;
 
-const componentNames = ['เงินที่ได้แน่นอน', 'ค่าไลฟ์', 'โบนัสผลงาน', 'โบนัสจิตพิสัย'];
-const componentColors = ['gold', 'mint', 'lavender', 'peach'];
+export const payrollAllocations = Object.freeze([
+  { key: 'guaranteed', name: 'เงินที่ได้แน่นอน', color: 'gold', weight: 5 },
+  { key: 'live', name: 'ค่าไลฟ์', color: 'mint', weight: 65 },
+  { key: 'work', name: 'โบนัสผลงาน', color: 'lavender', weight: 15 },
+  { key: 'spirit', name: 'โบนัสจิตพิสัย', color: 'peach', weight: 15 },
+].map((allocation) => Object.freeze(allocation)));
+
+function boundedValue(value, maximum) {
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), maximum) : 0;
+}
 
 export function calculatePayroll(record) {
+  const [guaranteed, live, work, spirit] = payrollAllocations;
   const rates = [
-    5,
-    65 * Math.min((record.minutes ?? 0) / targetMinutes, 1),
-    record.work,
-    record.spirit,
+    guaranteed.weight,
+    live.weight * (boundedValue(record.minutes, targetMinutes) / targetMinutes),
+    boundedValue(record.work, work.weight),
+    boundedValue(record.spirit, spirit.weight),
   ];
 
   // Allocate the remaining satang to the largest fractional components.
@@ -26,10 +35,10 @@ export function calculatePayroll(record) {
 
   return {
     total: totalSatang / 100,
-    components: rates.map((rate, index) => ({
-      name: componentNames[index],
-      color: componentColors[index],
-      rate,
+    components: payrollAllocations.map(({ name, color }, index) => ({
+      name,
+      color,
+      rate: rates[index],
       amount: amounts[index] / 100,
     })),
   };

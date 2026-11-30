@@ -1,6 +1,6 @@
 import { drawSprite } from './sprites.js';
 import { drawStage } from './stage.js';
-import { calculatePayroll, targetMinutes } from './payroll.js';
+import { calculatePayroll, payrollAllocations, targetMinutes } from './payroll.js';
 import { initializeLiveClock } from './live.js';
 import { createSettings } from './settings.js';
 import { createMeemonRequest } from './firestore-request.js';
@@ -8,8 +8,8 @@ import { availableMonths, characters, formatTime, monthKey, monthLabel, progress
 
 const poses = {
   waiting: ['แอบมอง', 'แอบมองหลังจอ รอตารางไลฟ์อยู่'],
-  gaming: ['พักกดจอย', 'เล่นเกมรอคิวไลฟ์สักตานะ'],
-  live: ['กำลังไลฟ์', 'ไมค์พร้อม คนพร้อม แชตพร้อมหรือยัง!'],
+  gaming: ['เล่นเกมรอคิวไลฟ์', 'เล่นเกมรอคิวไลฟ์สักตานะ'],
+  live: ['คุยหน้ากล้อง', 'ไมค์พร้อม คนพร้อม แชตพร้อมหรือยัง!'],
   goal: ['ชูธง', 'เควสต์ไลฟ์สำเร็จ! ใครมีธงขอหน่อย'],
   tired: ['ฟุบโต๊ะ', 'จบเควสต์แล้ว ยังรับเควสต์เสริมอีกเหรอ'],
   ramen: ['ซดบะหมี่', 'ขอซดคำสุดท้าย เดี๋ยวกลับมา!'],
@@ -29,6 +29,13 @@ const poseGroups = {
   live: ['live', 'chat', 'camera', 'miccheck'],
   goal: ['goal', 'dance', 'stretch'],
   tired: ['tired', 'fan', 'coffee'],
+};
+const playerStatuses = {
+  idle: 'พักอยู่',
+  ready: 'พักระหว่างไลฟ์',
+  live: 'กำลังไลฟ์',
+  goal: 'ครบเป้าหมาย',
+  tired: 'ไลฟ์เกินเป้า',
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -99,13 +106,34 @@ function renderSprites() {
   const cycle = motion.matches ? 0 : Math.floor(moment / 7600);
   for (const [index, player] of players.entries()) {
     const id = player.dataset.character;
-    const group = poseGroups[poseGroup(id)];
-    const pose = override?.id === id ? override.pose : group[(cycle + index * 3) % group.length];
+    const state = poseGroup(id);
+    const group = poseGroups[state];
+    const playingPreview = override?.id === id;
+    const pose = playingPreview ? override.pose : group[(cycle + index * 3) % group.length];
+    const [action, quip] = poses[pose];
     drawSprite(player.querySelector('canvas'), id, pose, frame);
-    if (id === selected) {
-      const caption = override?.id === id ? `${poses[pose][0]} · ${poses[pose][1]}` : poses[pose][1];
-      text($('#quip'), caption);
-    }
+    text(player.querySelector('.player-status'), `${playerStatuses[state]} · ${action}`);
+    if (id === selected) text($('#quip'), playingPreview ? `${action} · ${quip}` : quip);
+  }
+}
+
+function showPayrollAllocations() {
+  const bar = $('#payroll-formula-bar');
+  const legend = $('#payroll-formula-legend');
+  const liveWeight = payrollAllocations.find(({ key }) => key === 'live').weight;
+  text($('#payroll-formula-live'), `ครบ ${targetMinutes / 60} ชม. ได้ค่าไลฟ์เต็ม ${liveWeight}%`);
+  for (const { name, color, weight } of payrollAllocations) {
+    const segment = document.createElement('span');
+    segment.dataset.color = color;
+    segment.style.flexGrow = weight;
+    bar.append(segment);
+
+    const item = document.createElement('li');
+    item.dataset.color = color;
+    const percent = document.createElement('strong');
+    percent.textContent = `${weight}%`;
+    item.append(percent, document.createTextNode(` ${name}`));
+    legend.append(item);
   }
 }
 
@@ -180,10 +208,7 @@ function render() {
   for (const player of players) {
     const id = player.dataset.character;
     player.setAttribute('aria-pressed', String(id === selected));
-    const group = poseGroup(id);
-    const statuses = { idle: 'พักอยู่', ready: 'พักระหว่างไลฟ์', live: 'กำลังไลฟ์', goal: 'ครบเป้าหมาย', tired: 'ไลฟ์เกินเป้า' };
-    player.dataset.live = String(group === 'live');
-    text(player.querySelector('.player-status'), statuses[group]);
+    player.dataset.live = String(activePeople.has(id));
   }
 
   $('.stats').dataset.character = selected;
@@ -378,6 +403,7 @@ $('#sign-out').addEventListener('click', async () => {
 motion.addEventListener('change', setAnimation);
 document.addEventListener('visibilitychange', setAnimation);
 drawStage($('#stage-art'));
+showPayrollAllocations();
 initializeChart();
 updatePeriods();
 render();
