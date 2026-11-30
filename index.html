@@ -94,6 +94,8 @@
     .app-card-footer { margin-top: auto; display: flex; align-items: center; gap: 8px; width: 100%; }
     .app-tag { color: var(--text-muted); font-size: 0.75rem; }
     .private-app-card .app-card-footer .icon { width: 16px; height: 16px; color: var(--text-muted); }
+    .site-home .meemon-launcher .app-icon { background: #292143; color: #d6b8fa; }
+    .meemon-pixel-icon { width: 3px; height: 3px; background: currentColor; transform: translate(-6px, -6px); box-shadow: 3px 0, 9px 0, 12px 0, 0 3px, 3px 3px, 6px 3px, 9px 3px, 12px 3px, 0 6px, 6px 6px, 12px 6px, 0 9px, 3px 9px, 6px 9px, 9px 9px, 12px 9px, 3px 12px, 9px 12px; }
     footer { border-top: 1px solid var(--border); }
     .footer-inner { min-height: 96px; padding-block: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
     .footer-left, .footer-right { font-size: 0.875rem; color: var(--text-muted); }
@@ -256,6 +258,15 @@
       <div id="appCatalogError" class="app-search-empty" role="status" hidden><p data-th="โหลดรายการแอปไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง" data-en="We could not load the app collection. Check your connection and try again.">We could not load the app collection. Check your connection and try again.</p><button type="button" id="reloadAppCatalog" class="browse-button" data-th="ลองอีกครั้ง" data-en="Try again">Try again</button></div>
       <noscript><p class="app-search-empty">เปิด JavaScript เพื่อโหลดรายการแอปที่เผยแพร่อยู่ / Enable JavaScript to load the published apps.</p></noscript>
       <div class="apps-grid" id="appDirectory" aria-labelledby="gridLabel" data-catalog-pending="true" hidden>
+        <a class="app-card meemon-launcher" href="/meemon/">
+          <div class="app-icon" aria-hidden="true"><span class="meemon-pixel-icon"></span></div>
+          <div>
+            <h3 class="app-name" data-th="มีมนต์ 16 บิต" data-en="Meemon 16-bit">Meemon 16-bit</h3>
+            <p class="app-desc" data-th="ตอกบัตรไลฟ์ ติดตามเป้ารายเดือน และดูประวัติการแก้ไขของทีม" data-en="Clock in for livestreams, track monthly goals, and review the team’s edit history.">Clock in for livestreams, track monthly goals, and review the team’s edit history.</p>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" data-th="สำหรับสมาชิกทีม" data-en="Team access">Team access</span></div>
+        </a>
+
         <a class="app-card" href="./temporary%20chat/">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></div>
           <div>

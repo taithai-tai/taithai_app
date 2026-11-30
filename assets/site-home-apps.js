@@ -1,4 +1,4 @@
-import { resolveApp, getPublicApps } from './site-app-catalog.js';
+import { resolveApp, getDiscoverableApps } from './site-app-catalog.js';
 
 /** Discovery follows the server policy, including search counts and every hero shortcut. */
 export async function initHomeApps({ win = window, doc = document, loadSettings = async () => (await import('./site-data.js')).getAppVisibilitySettings() } = {}) {
@@ -11,12 +11,13 @@ export async function initHomeApps({ win = window, doc = document, loadSettings 
   const retry = doc.getElementById('reloadAppCatalog');
   let request = 0, disposed = false, lastSettings = null;
   function publish(settings) {
-    const ids = new Set(settings ? getPublicApps(settings).map(app => app.id) : []);
+    const apps = getDiscoverableApps(settings);
+    const ids = new Set(apps.map(app => app.id));
+    const paths = new Set(apps.map(app => app.href));
     for (const card of cards) {
-      const app = resolveApp(card.getAttribute('href'));
       // Relative links are resolved against the public homepage, never the current query.
-      const resolved = app || resolveApp(new URL(card.getAttribute('href'), win.location.origin + '/').pathname);
-      card.dataset.catalogVisible = String(ids.has(resolved?.id));
+      const path = new URL(card.getAttribute('href'), win.location.origin + '/').pathname;
+      card.dataset.catalogVisible = String(paths.has(path) || ids.has(resolveApp(path)?.id));
       card.hidden = card.dataset.catalogVisible === 'false';
     }
     let shortcutCount = 0;

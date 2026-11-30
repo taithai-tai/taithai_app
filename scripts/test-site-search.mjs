@@ -45,6 +45,8 @@ test('app search always obeys the public server policy, including for a site own
   assert.deepEqual(filterSearchApps(settings,'qr'),[]);
   assert.deepEqual(filterSearchApps(settings,'Private'),[]);
   assert.equal(filterSearchApps(settings,'memory')[0].id,'movie-memory');
+  assert.equal(filterSearchApps(settings,'มีมนต์')[0].href,'/meemon/');
+  assert.equal(filterSearchApps(settings,'livestream clock')[0].href,'/meemon/');
   assert.deepEqual(filterSearchApps({...settings,valid:false},'memory'),[]);
   assert.deepEqual(filterSearchApps(null,'memory'),[]);
   assert.deepEqual(filterSearchApps(policy(),'@movie'),[]);

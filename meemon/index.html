@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161426">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="ตอกบัตรไลฟ์ ดูชั่วโมงและความคืบหน้าของทีมมีมนต์ในเกมตู้ 16 บิต">
+  <title>มีมนต์ 16 บิต · ThaiThai.app</title>
+  <link rel="icon" href="./icon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./live.css">
+  <link rel="stylesheet" href="./settings.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="กลับหน้ารวมแอป ThaiThai.app">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span class="brand-label">ThaiThai<span>.app</span></span>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="brand-section">มีมนต์</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">มีมนต์ <span class="game-title">16 บิต<span aria-hidden="true">.</span></span></h1>
+        <p>ตอกบัตรไลฟ์และเก็บชั่วโมงของทีมมีมนต์</p>
+      </div>
+      <label class="period-control">
+        <span class="calendar-icon" aria-hidden="true"></span>
+        <span class="sr-only" id="period-label">งวดเงินเดือน</span>
+        <select id="period" aria-labelledby="period-label">
+          <option value="">กำลังโหลดงวด…</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="account-strip">
+      <p id="account-status" role="status">กำลังเชื่อมต่อบัญชี ThaiThai.app…</p>
+      <div class="account-actions">
+        <button class="button button-quiet" id="sign-in" type="button" hidden>เข้าสู่ระบบ Google</button>
+        <button class="button button-quiet" id="settings-button" type="button" hidden>ตั้งค่าเงินเดือนและทีม</button>
+        <button class="button button-quiet" id="sign-out" type="button" hidden>ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <section id="live-clock" aria-label="ตอกบัตรไลฟ์"></section>
+
+    <div class="arcade-layout">
+      <section class="arcade" aria-labelledby="roster-heading">
+        <header class="panel-header stage-header">
+          <div><span class="target-icon" aria-hidden="true"></span><h2 id="roster-heading">เลือกตัวละคร</h2></div>
+        </header>
+        <div class="stage">
+          <canvas class="stage-art" id="stage-art" aria-hidden="true"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="roster" role="group" aria-label="ตัวละคร">
+            <button class="player player-nay" type="button" data-character="nay" aria-pressed="false">
+              <span class="avatar"><span class="selection-marker" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="platform" aria-hidden="true"></span></span>
+              <span class="player-label"><strong>เน</strong><span class="player-status" data-status="nay"></span></span>
+            </button>
+            <button class="player player-taithai" type="button" data-character="taithai" aria-pressed="true">
+              <span class="avatar"><span class="selection-marker" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="platform" aria-hidden="true"></span></span>
+              <span class="player-label"><strong>ไทยไทย</strong><span class="player-status" data-status="taithai"></span></span>
+            </button>
+            <button class="player player-phone" type="button" data-character="phone" aria-pressed="false">
+              <span class="avatar"><span class="selection-marker" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="platform" aria-hidden="true"></span></span>
+              <span class="player-label"><strong>โฟน</strong><span class="player-status" data-status="phone"></span></span>
+            </button>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <span class="speech-mark" aria-hidden="true">···</span>
+          <p id="quip"></p>
+          <button class="button button-quiet pose-button" id="pose-button" type="button">เปลี่ยนท่า</button>
+        </div>
+      </section>
+
+      <section class="stats" aria-labelledby="stats-heading">
+        <header class="panel-header stats-header">
+          <div><span class="bars-icon" aria-hidden="true"><i></i><i></i><i></i></span><h2 id="stats-heading" lang="en">STAT</h2></div>
+          <span class="character-tag" id="stat-name"></span>
+        </header>
+        <div class="stats-body" aria-live="polite">
+          <div class="stat-main">
+            <span class="stat-label">ชั่วโมงไลฟ์</span>
+            <strong class="time-value" id="stat-time"></strong>
+          </div>
+          <div class="quest-caption">
+            <span id="stat-remaining"></span>
+            <span class="target-time">เป้า 30 ชม.</span>
+          </div>
+          <div id="progress" class="progress" role="progressbar" aria-label="ความคืบหน้าชั่วโมงไลฟ์" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <div class="stat-pay">
+            <span class="stat-label">ยอดเงินประมาณการ</span>
+            <strong class="money-value" id="stat-pay"></strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="team-progress" aria-labelledby="team-progress-heading">
+      <div class="team-progress-heading">
+        <div>
+          <h2 id="team-progress-heading">ชาร์ตชั่วโมงไลฟ์</h2>
+          <p id="team-progress-period"></p>
+        </div>
+        <span class="team-target">เป้าคนละ 30 ชม.</span>
+      </div>
+      <div id="team-chart" hidden></div>
+      <p class="team-chart-empty" id="team-chart-empty">ชั่วโมงและเปอร์เซ็นต์ของทีมจะแสดงเมื่อเข้าสู่ระบบ</p>
+    </section>
+
+    <section id="live-history" aria-label="ประวัติไลฟ์และการแก้ไข"></section>
+
+    <section class="payout" id="payroll-section" aria-labelledby="payout-heading" hidden>
+      <div class="payout-heading">
+        <div>
+          <h2 id="payout-heading">สรุปเงินเดือน</h2>
+          <p id="payout-person"></p>
+        </div>
+        <button class="button button-main" id="reward-button" type="button"><span class="tiny-coin" aria-hidden="true"></span> เปิดจอรับรางวัล</button>
+      </div>
+      <div class="reward-grid" id="reward-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="reward-dialog" class="game-dialog reward-dialog" aria-labelledby="reward-title">
+    <div class="dialog-header">
+      <div><h2 id="reward-title">จอรับรางวัล</h2><p id="reward-context"></p></div>
+      <button class="close-button" data-close="reward-dialog" type="button" aria-label="ปิด">×</button>
+    </div>
+    <div class="reward-banner">
+      <span class="reward-emblem" aria-hidden="true"><i></i></span>
+      <span>ยอดรวม</span>
+      <strong id="reward-total"></strong>
+    </div>
+    <div class="reward-list" id="reward-list"></div>
+    <button class="button button-main reward-done" data-close="reward-dialog" type="button">กลับหน้าเกม</button>
+  </dialog>
+
+  <template id="reward-template">
+    <article class="reward-card">
+      <span class="coin" aria-hidden="true"><i></i></span>
+      <div><h3></h3><p class="reward-rate"></p></div>
+      <strong class="reward-amount"></strong>
+    </article>
+  </template>
+</body>
+</html>

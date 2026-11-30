@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_CATALOG, getPublicApps, getVisibleApps, normalizeCatalogPath, resolveApp, normalizeAppSettings, validAppVisibilityMap } from '../assets/site-app-catalog.js';
+import { APP_CATALOG, getDiscoverableApps, getPublicApps, getVisibleApps, normalizeCatalogPath, resolveApp, normalizeAppSettings, validAppVisibilityMap } from '../assets/site-app-catalog.js';
 
 const stored = (patch = {}) => ({ schemaVersion: 1, revision: 1, apps: normalizeAppSettings(null).apps, updatedAt: '2026-11-21T02:00:00.000Z', updatedBy: 'owner', ...patch });
 
@@ -47,6 +47,14 @@ test('unlisted apps remain outside public discovery and saved objects cannot mut
   assert.equal(settings.apps.ace.visibility, 'public');
 });
 
+test('Meemon is discoverable while the stored visibility schema remains valid', () => {
+  const raw = stored();
+  assert.equal(Object.hasOwn(raw.apps, 'meemon'), false);
+  assert.equal(validAppVisibilityMap(raw.apps), true);
+  assert.equal(resolveApp('/meemon/'), null);
+  assert.equal(getDiscoverableApps(normalizeAppSettings(raw))[0].href, '/meemon/');
+});
+
 test('partial, unsupported or corrupt stored configuration fails closed instead of restoring public defaults', () => {
   const incomplete = stored(); delete incomplete.apps.ace;
   const extra = stored(); extra.apps.unknown = { visibility: 'public' };
@@ -57,6 +65,7 @@ test('partial, unsupported or corrupt stored configuration fails closed instead 
     const result = normalizeAppSettings(value);
     assert.equal(result.valid, false, JSON.stringify(value));
     assert.equal(getPublicApps(result).length, 0);
+    assert.equal(getDiscoverableApps(result).length, 0);
     assert.ok(Object.values(result.apps).every(app => app.visibility === 'private'));
   }
   assert.equal(validAppVisibilityMap({}), false);

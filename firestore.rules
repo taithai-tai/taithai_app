@@ -220,6 +220,190 @@ service cloud.firestore {
       allow list: if siteAdmin() && request.query.limit != null && request.query.limit <= 50;
       allow update, delete: if false;
     }
+    // Live attendance and payroll for the three Meemon team accounts.
+    function meemonGoogle() {
+      return request.auth != null && request.auth.token.email_verified == true
+             && request.auth.token.email is string
+             && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function meemonOwner() {
+      return meemonGoogle() && request.auth.token.email == 'taithai5002@gmail.com';
+    }
+    function meemonDoc(collectionName, id) {
+      return /databases/$(database)/documents/$(collectionName)/$(id);
+    }
+    function meemonRead(path) {
+      return exists(path) ? get(path).data : null;
+    }
+    function meemonRole() {
+      let config = meemonRead(meemonDoc('meemonTeam', 'config'));
+      return config == null ? null :
+             config.members.nay == request.auth.token.email ? 'nay' :
+             config.members.phone == request.auth.token.email ? 'phone' : null;
+    }
+    function meemonMemberId() {
+      return meemonOwner() ? 'taithai' : meemonGoogle() ? meemonRole() : null;
+    }
+    function meemonTeamAccess() {
+      return meemonMemberId() != null;
+    }
+    function meemonUuid(value) {
+      return value is string
+             && value.matches('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+    }
+    function meemonPerson(value) {
+      return value in ['nay', 'taithai', 'phone'];
+    }
+    function meemonMonth(value) {
+      return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+    function meemonReason(value) {
+      return value is string && value.size() <= 500 && value.matches('[\\s\\S]*[^\\s][\\s\\S]*');
+    }
+    function meemonNextRevision(before, after) {
+      return after.revision is int && after.revision == (before == null ? 1 : before.revision + 1);
+    }
+    function meemonRunning(value) {
+      return value != null && value.endedAt == null && !value.voided;
+    }
+    function meemonClockValid(clock, previous, eventId, activeId) {
+      return clock.keys().hasOnly(['activeId', 'revision', 'eventId'])
+             && clock.activeId == activeId && clock.eventId == eventId
+             && meemonNextRevision(previous, clock);
+    }
+    function meemonSessionValid(after, before, eventId) {
+      return after.keys().hasOnly(['startedAt', 'endedAt', 'participants', 'voided', 'revision', 'eventId'])
+             && after.startedAt is timestamp && after.startedAt <= request.time
+             && after.startedAt >= timestamp.date(1970, 1, 1)
+             && (after.endedAt == null || (after.endedAt is timestamp
+                 && after.endedAt >= after.startedAt && after.endedAt <= request.time))
+             && after.participants is list && after.participants.size() >= 1 && after.participants.size() <= 3
+             && after.participants.hasOnly(['nay', 'taithai', 'phone'])
+             && after.participants.toSet().size() == after.participants.size()
+             && after.voided is bool && after.eventId == eventId
+             && meemonNextRevision(before, after);
+    }
+    function meemonAttendanceTransition(event, before, after, activeId) {
+      return before == null ?
+        event.type == 'start' && event.reason == null && activeId == null
+        && meemonRunning(after) && after.startedAt == request.time :
+        event.type == 'stop' ?
+          event.reason == null && meemonRunning(before) && activeId == event.sessionId
+          && after.endedAt == request.time
+          && after.diff(before).affectedKeys().hasOnly(['endedAt', 'eventId', 'revision']) :
+          meemonReason(event.reason)
+          && event.type == (!before.voided && after.voided ? 'void' : 'edit')
+          && (!meemonRunning(after) || activeId == null || activeId == event.sessionId);
+    }
+    function meemonAttendanceAuditValid(eventId, event, role) {
+      let sessionPath = meemonDoc('meemonSessions', event.sessionId);
+      let clockPath = meemonDoc('meemonClock', 'current');
+      let before = meemonRead(sessionPath);
+      let after = getAfter(sessionPath).data;
+      let previousClock = meemonRead(clockPath);
+      let activeId = previousClock == null ? null : previousClock.activeId;
+      let nextActive = meemonRunning(after) ? event.sessionId : activeId == event.sessionId ? null : activeId;
+      return event.keys().hasOnly(['sessionId', 'type', 'actorUid', 'memberId', 'at', 'reason', 'before', 'after'])
+             && meemonUuid(eventId) && meemonUuid(event.sessionId)
+             && role != null && event.actorUid == request.auth.uid && event.memberId == role
+             && event.at == request.time && event.before == before && event.after == after
+             && meemonSessionValid(after, before, eventId)
+             && meemonClockValid(getAfter(clockPath).data, previousClock, eventId, nextActive)
+             && meemonAttendanceTransition(event, before, after, activeId);
+    }
+    function meemonNewClockAudit(clock) {
+      let path = meemonDoc('meemonAttendanceAudit', clock.eventId);
+      return meemonUuid(clock.eventId) && !exists(path) && meemonUuid(getAfter(path).data.sessionId);
+    }
+    function meemonNewSessionAudit(id, session) {
+      let path = meemonDoc('meemonAttendanceAudit', session.eventId);
+      return meemonUuid(session.eventId) && !exists(path) && getAfter(path).data.sessionId == id;
+    }
+
+    match /meemonMembership/{role} {
+      allow get: if role in ['nay', 'phone'] && meemonMemberId() == role;
+    }
+    match /meemonClock/current {
+      allow get: if meemonTeamAccess();
+      allow create, update: if meemonTeamAccess() && meemonNewClockAudit(request.resource.data);
+    }
+    match /meemonSessions/{sessionId} {
+      allow get: if meemonTeamAccess();
+      allow list: if meemonTeamAccess() && request.query.limit <= 250;
+      allow create, update: if meemonTeamAccess() && meemonUuid(sessionId)
+                            && meemonNewSessionAudit(sessionId, request.resource.data);
+    }
+    match /meemonAttendanceAudit/{eventId} {
+      allow get: if meemonTeamAccess();
+      allow list: if meemonTeamAccess() && request.query.limit <= 250;
+      allow create: if meemonAttendanceAuditValid(eventId, request.resource.data, meemonMemberId());
+    }
+
+    function meemonGrantEmail(value) {
+      return value == null || (value is string && value.size() <= 254
+               && value.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+               && value != 'taithai5002@gmail.com');
+    }
+    function meemonTeamValid(after, before, eventId) {
+      return after.keys().hasOnly(['members', 'revision', 'eventId'])
+             && after.members.keys().hasOnly(['nay', 'phone'])
+             && meemonGrantEmail(after.members.nay) && meemonGrantEmail(after.members.phone)
+             && (after.members.nay == null || after.members.nay != after.members.phone)
+             && after.eventId == eventId && meemonNextRevision(before, after);
+    }
+    function meemonPayrollValid(after, before, eventId, event) {
+      return after.keys().hasOnly(['month', 'memberId', 'baseSatang', 'workBasis', 'spiritBasis', 'revision', 'eventId'])
+             && after.month == event.month && after.memberId == event.memberId
+             && after.baseSatang is int && after.baseSatang >= 0 && after.baseSatang <= 10000000000
+             && after.workBasis is int && after.workBasis >= 0 && after.workBasis <= 1500
+             && after.spiritBasis is int && after.spiritBasis >= 0 && after.spiritBasis <= 1500
+             && after.eventId == eventId && meemonNextRevision(before, after);
+    }
+    function meemonNewSettingsAudit(eventId, type, month, memberId) {
+      let path = meemonDoc('meemonSettingsAudit', eventId);
+      let event = getAfter(path).data;
+      return meemonUuid(eventId) && !exists(path)
+             && event.type == type && event.month == month && event.memberId == memberId;
+    }
+    function meemonAuditSettingId(month, memberId) {
+      return month + '_' + memberId;
+    }
+    function meemonSettingsAuditValid(eventId, event, teamChange) {
+      let target = teamChange ? meemonDoc('meemonTeam', 'config')
+                              : meemonDoc('meemonPayroll', meemonAuditSettingId(event.month, event.memberId));
+      let before = meemonRead(target);
+      let after = getAfter(target).data;
+      return event.keys().hasOnly(['type', 'month', 'memberId', 'actorUid', 'at', 'reason', 'before', 'after'])
+             && meemonUuid(eventId) && event.actorUid == request.auth.uid && event.at == request.time
+             && event.before == before && event.after == after && meemonReason(event.reason)
+             && (teamChange ?
+               event.month == null && event.memberId == null && meemonTeamValid(after, before, eventId) :
+               event.type == 'payroll' && meemonMonth(event.month) && meemonPerson(event.memberId)
+               && meemonPayrollValid(after, before, eventId, event));
+    }
+    function meemonOwnPayroll(payrollId, memberId) {
+      return memberId != null && payrollId.matches('^[0-9]{4}-(0[1-9]|1[0-2])_' + memberId + '$');
+    }
+    match /meemonTeam/config {
+      allow get: if meemonOwner();
+      allow create, update: if meemonOwner()
+                            && meemonNewSettingsAudit(request.resource.data.eventId, 'team', null, null);
+    }
+    match /meemonPayroll/{payrollId} {
+      allow get: if meemonOwner() || meemonOwnPayroll(payrollId, meemonMemberId());
+      allow create, update: if meemonOwner()
+                            && meemonMonth(request.resource.data.month) && meemonPerson(request.resource.data.memberId)
+                            && payrollId == meemonAuditSettingId(request.resource.data.month, request.resource.data.memberId)
+                            && meemonNewSettingsAudit(request.resource.data.eventId, 'payroll',
+                                 request.resource.data.month, request.resource.data.memberId);
+    }
+    match /meemonSettingsAudit/{eventId} {
+      allow get: if meemonOwner();
+      allow list: if meemonOwner() && request.query.limit <= 250;
+      allow create: if meemonOwner()
+                    && meemonSettingsAuditValid(eventId, request.resource.data, request.resource.data.type == 'team');
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

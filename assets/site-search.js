@@ -1,6 +1,6 @@
 /* Shared search for public apps and explicitly published social profiles.
    Craft informed by Unslop, Damir Sokolovsky / @heydamir (CC BY 4.0). */
-import { getPublicApps } from './site-app-catalog.js';
+import { getDiscoverableApps } from './site-app-catalog.js';
 
 export const SOCIAL_SEARCH_ENDPOINT = 'https://taithai-app.netlify.app/api/social/';
 const COPY = {
@@ -13,7 +13,7 @@ export function normalizeSearchTerm(value) {
 export function filterSearchApps(settings, value) {
   const term=normalizeSearchTerm(value);
   if (!term || term.startsWith('@') || settings?.valid !== true) return [];
-  return getPublicApps(settings).filter(app=>[app.id,app.name.th,app.name.en,...app.aliases].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
+  return getDiscoverableApps(settings).filter(app=>[app.id,app.name.th,app.name.en,...app.aliases].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
 }
 export function publicSearchProfiles(value) {
   const rows=Array.isArray(value?.items)?value.items:[];

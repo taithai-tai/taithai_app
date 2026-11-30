@@ -19,6 +19,12 @@ export const APP_CATALOG = Object.freeze(definitions.map(([id, th, en, href, ali
   id, name: Object.freeze({ th, en }), href, aliases: Object.freeze(aliases),
   defaultVisibility: id === 'private-drive' ? 'private' : 'public', locked: id === 'private-drive'
 })));
+const meemonLauncher = Object.freeze({
+  id: 'meemon',
+  name: Object.freeze({ th: 'มีมนต์ 16 บิต', en: 'Meemon 16-bit' }),
+  href: '/meemon/',
+  aliases: Object.freeze(['ตอกบัตรไลฟ์', 'livestream clock'])
+});
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
   shortlinks: 'shortlinks', 'movie-poster': 'movie-memory', 'analyze-movie-ticket': 'movie-memory',
@@ -98,3 +104,8 @@ export function getVisibleApps(settings, { isOwner = false } = {}) {
   return APP_CATALOG.filter(app => isOwner || normalized.apps[app.id]?.visibility === 'public');
 }
 export const getPublicApps = settings => getVisibleApps(settings);
+
+/** The Meemon launcher is discoverable while its app authorizes team access separately. */
+export function getDiscoverableApps(settings) {
+  return settings?.valid === true ? [meemonLauncher, ...getPublicApps(settings)] : [];
+}

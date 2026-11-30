@@ -51,7 +51,7 @@ function environment() {
 }
 function homeFixture(loadSettings) {
   const { win, doc } = environment(); const nodes = Object.fromEntries(['appDirectory', 'appCatalogError', 'reloadAppCatalog', 'appSearchCount'].map(id => [id, element()]));
-  const cards = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/'), element('QR', './QR%20Code%20Reader/')];
+  const cards = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/'), element('QR', './QR%20Code%20Reader/'), element('Meemon 16-bit', '/meemon/')];
   const shortcuts = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/')];
   const toolkit = element(), total = element(), hero = element();
   doc.getElementById = id => nodes[id];
@@ -69,8 +69,8 @@ test('home discovery hides private/unlisted cards and hero links until a verifie
   const pending = deferred(); const app = homeFixture(() => pending.promise); const setup = app.start();
   assert.equal(app.nodes.appDirectory.hidden, true); assert.ok(app.cards.every(card => card.hidden)); assert.equal(app.toolkit.hidden, true);
   pending.resolve(settings({ 'movie-memory': 'unlisted', 'temporary-chat': 'private' })); const control = await setup;
-  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
-  assert.equal(app.total.textContent, '7'); control.destroy();
+  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true', 'true']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
+  assert.equal(app.total.textContent, '8'); control.destroy();
 });
 
 test('a failed or malformed catalog closes discovery and offers retry without restoring old private links', async () => {
