@@ -1,3 +1,4 @@
+import { t } from './preferences.js';
 let generatorPromise;
 
 function loadGenerator() {
@@ -26,7 +27,7 @@ function makeQrCanvas(generator, url) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = cellSize * (count + 8);
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'QR Code สำหรับเปิดโปรไฟล์');
+  canvas.setAttribute('aria-label', t('QR Code สำหรับเปิดโปรไฟล์', "QR code for this profile"));
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -50,7 +51,7 @@ if (trigger && dialog) {
     const url = trigger.dataset.url;
     if (!url || dialog.open) return;
     const current = ++generation;
-    image.textContent = 'กำลังสร้าง QR Code…';
+    image.textContent = t('กำลังสร้าง QR Code…', "Generating QR code…");
     note.textContent = url;
     download.hidden = true;
     dialog.showModal();
@@ -62,7 +63,7 @@ if (trigger && dialog) {
       download.download = new URL(url).pathname.split('/').filter(Boolean).at(-1) + '-qr.png';
       download.hidden = false;
     } catch {
-      if (generation === current && dialog.open) image.textContent = 'สร้าง QR Code ไม่สำเร็จ ปิดแล้วลองอีกครั้ง';
+      if (generation === current && dialog.open) image.textContent = t('สร้าง QR Code ไม่สำเร็จ ปิดแล้วลองอีกครั้ง', "Couldn't generate the QR code. Close and try again");
     }
   });
   dialog.addEventListener('close', () => {

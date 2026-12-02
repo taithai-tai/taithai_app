@@ -63,7 +63,7 @@ void main() {
   float slope = 0.96 * shoulder;
   vec3 normal = vec3(outward * slope, sqrt(max(1.0 - slope * slope, 0.0)));
   vec3 ray = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / 1.46);
-  float thickness = mix(31.0, 44.0, u_deep) * (1.0 + u_press * 0.17);
+  float thickness = mix(41.0, 55.0, u_deep) * (1.0 + u_press * 0.17);
   vec2 displaced = v_pixel + thickness * ray.xy / max(-ray.z, 0.15);
 
   vec3 transmission = sceneAt(displaced);
@@ -79,11 +79,11 @@ void main() {
   // The face compresses extreme values so dark and light type stay readable.
   // Saturated scene colors and sharp detail remain visible along the lip.
   float sourceTone = luminance(transmission);
-  float lightFace = mix(mix(0.72, 0.975, sourceTone), 0.945, u_glass * 0.23);
+  float lightFace = mix(mix(0.66, 0.985, sourceTone), 0.945, u_glass * 0.23);
   float darkFace = mix(0.085, mix(0.12, 0.36, sourceTone), 1.0 - u_glass * 0.22);
   float faceTone = mix(lightFace, darkFace, u_dark);
   vec3 faceColor = vec3(faceTone) + (transmission - sourceTone) * mix(0.57, 0.48, u_dark);
-  vec3 material = mix(faceColor, transmission, pow(shoulder, 2.2) * mix(0.70, 0.47, u_glass));
+  vec3 material = mix(faceColor, transmission, pow(shoulder, 2.2) * mix(0.85, 0.66, u_glass));
 
   vec3 reflected = sceneAt(v_pixel + outward * (8.0 + lip * shoulder));
   vec2 lightDirection = normalize(vec2(-0.52, -0.85) + u_light * vec2(0.45, 0.50));
@@ -92,7 +92,7 @@ void main() {
   float shine = pow(max(direction, 0.0), 2.8) * shoulder * shoulder;
   float strength = (0.24 + luminance(reflected) * 0.45) * (1.0 + 0.28 * u_press);
   vec3 reflection = clamp(reflected + vec3(0.24), 0.0, 1.0);
-  material = mix(material, reflection, fresnel * shoulder + shine * strength * 0.62);
+  material = mix(material, reflection, fresnel * shoulder + shine * strength * 0.77);
   material *= 1.0 - pow(max(-direction, 0.0), 2.6) * shoulder * shoulder * 0.09;
   gl_FragColor = vec4(clamp(material, 0.0, 1.0), coverage);
 }

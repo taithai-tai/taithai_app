@@ -7,12 +7,13 @@
   <meta name="description" content="รวมทุกลิงก์ของคุณไว้ในหน้าเดียว ออกแบบโปรไฟล์ Liquid Glass สำหรับแชร์ได้ที่ Taithai Linktree">
   <title>Linktree Studio · Taithai</title>
   <link rel="icon" href="/linktree/favicon.svg" type="image/svg+xml">
+  <script src="/assets/site-preferences.js"></script>
   <link rel="stylesheet" href="/linktree/linktree.css">
   <script src="/linktree/studio.js" type="module"></script>
   <script src="/linktree/share.js" type="module"></script>
 </head>
 <body class="studio">
-  <a class="skip-link" href="#studio-main">ข้ามไปตัวแก้ไข</a>
+  <a class="skip-link" href="#studio-main" data-th="ข้ามไปตัวแก้ไข" data-en="Skip to editor">ข้ามไปตัวแก้ไข</a>
   <header class="studio-bar">
     <div class="studio-bar-inner">
       <a class="studio-brand" href="/linktree/">
@@ -20,81 +21,88 @@
         <span><strong>Linktree</strong><small>by Taithai</small></span>
       </a>
       <div class="studio-bar-actions">
-        <a class="home-link" href="/" aria-label="กลับ Taithai Apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
-        <button class="button button-quiet" id="session-action" type="button" disabled>กำลังตรวจสอบบัญชี</button>
+        <a class="home-link" href="/#apps" aria-label="Explore Taithai Apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
+        <button class="button button-quiet" id="session-action" type="button" disabled data-th="กำลังตรวจสอบบัญชี" data-en="Checking account">กำลังตรวจสอบบัญชี</button>
       </div>
     </div>
+    <div class="appearance-bar" data-linktree-controls></div>
   </header>
   <main class="workspace" id="studio-main">
     <div class="workspace-heading">
       <div>
         <h1>Linktree Studio</h1>
-        <p>จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว</p>
+        <p data-th="จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว" data-en="Design your profile and share everything with one URL">จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว</p>
       </div>
-      <button class="button button-quiet preview-jump" id="preview-jump" type="button"><span data-icon="eye" aria-hidden="true"></span>ดูตัวอย่าง</button>
+      <button class="button button-quiet preview-jump" id="preview-jump" type="button"><span data-icon="eye" aria-hidden="true"></span> <span data-th="ดูตัวอย่าง" data-en="Preview">ดูตัวอย่าง</span></button>
     </div>
     <div class="workspace-grid">
       <form class="glass-panel editor" id="profile-form" autocomplete="off">
         <div class="editor-top">
-          <div class="editor-tabs" role="tablist" aria-label="ส่วนที่จะแก้ไข">
-            <button id="tab-account" type="button" role="tab" aria-controls="panel-account" aria-selected="true">โปรไฟล์</button>
-            <button id="tab-links" type="button" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1">ลิงก์</button>
-            <button id="tab-design" type="button" role="tab" aria-controls="panel-design" aria-selected="false" tabindex="-1">ดีไซน์</button>
+          <div class="editor-tabs" role="tablist" aria-label="ส่วนที่จะแก้ไข" data-th-aria-label="ส่วนที่จะแก้ไข" data-en-aria-label="Editor sections">
+            <button id="tab-account" type="button" role="tab" aria-controls="panel-account" aria-selected="true" data-th="โปรไฟล์" data-en="Profile">โปรไฟล์</button>
+            <button id="tab-links" type="button" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1" data-th="ลิงก์" data-en="Links">ลิงก์</button>
+            <button id="tab-design" type="button" role="tab" aria-controls="panel-design" aria-selected="false" tabindex="-1" data-th="ดีไซน์" data-en="Design">ดีไซน์</button>
           </div>
         </div>
         <fieldset class="editor-fields" id="editor-fields">
           <div class="editor-panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">
-            <div class="panel-heading"><h2>ข้อมูลที่ผู้เข้าชมเห็น</h2></div>
+            <div class="panel-heading"><h2 data-th="ข้อมูลที่ผู้เข้าชมเห็น" data-en="What visitors see">ข้อมูลที่ผู้เข้าชมเห็น</h2></div>
             <div class="image-row">
               <span class="avatar-tile" id="avatar-tile" data-icon="person" aria-hidden="true"></span>
-              <div class="image-row-copy"><strong>รูปโปรไฟล์</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
+              <div class="image-row-copy"><strong data-th="รูปโปรไฟล์" data-en="Profile photo">รูปโปรไฟล์</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
               <div class="image-row-actions">
-                <button class="button button-quiet" type="button" data-pick="avatar"><span data-icon="upload" aria-hidden="true"></span>อัปโหลด</button>
-                <button class="button icon-button button-quiet" id="remove-avatar" type="button" aria-label="ลบรูปโปรไฟล์" title="ลบรูปโปรไฟล์" data-icon="close" hidden></button>
+                <button class="button button-quiet" type="button" data-pick="avatar"><span data-icon="upload" aria-hidden="true"></span> <span data-th="อัปโหลด" data-en="Upload">อัปโหลด</span></button>
+                <button class="button icon-button button-quiet" id="remove-avatar" type="button" aria-label="ลบรูปโปรไฟล์" title="ลบรูปโปรไฟล์" data-icon="close" hidden data-th-aria-label="ลบรูปโปรไฟล์" data-en-aria-label="Remove profile photo" data-th-title="ลบรูปโปรไฟล์" data-en-title="Remove profile photo"></button>
               </div>
               <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
             </div>
-            <label class="field" for="display-name"><span>ชื่อที่แสดง</span><input type="text" id="display-name" maxlength="80" placeholder="ชื่อของคุณ" autocomplete="nickname"></label>
+            <label class="field" for="display-name"><span data-th="ชื่อที่แสดง" data-en="Display name">ชื่อที่แสดง</span><input type="text" id="display-name" maxlength="80" placeholder="ชื่อของคุณ" autocomplete="nickname" data-th-placeholder="ชื่อของคุณ" data-en-placeholder="Your name"></label>
             <label class="field" for="username">
-              <span>ชื่อผู้ใช้ของบัญชี</span>
+              <span data-th="ชื่อผู้ใช้ของบัญชี" data-en="Account username">ชื่อผู้ใช้ของบัญชี</span>
               <span class="input-prefix"><span aria-hidden="true">taithai.app/linktree/</span><input type="text" id="username" placeholder="username" readonly aria-describedby="username-hint"></span>
             </label>
             <div class="field-note">
-              <small id="username-hint">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google</small>
-              <a href="/account/#accountUsername" id="manage-username" hidden>เปลี่ยนในหน้าบัญชี</a>
+              <small id="username-hint" data-th="ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google" data-en="Your username is assigned when you sign in with Google">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google</small>
+              <a href="/account/#accountUsername" id="manage-username" hidden data-th="เปลี่ยนในหน้าบัญชี" data-en="Change in account settings">เปลี่ยนในหน้าบัญชี</a>
             </div>
-            <label class="field" for="bio"><span>เกี่ยวกับคุณ</span><textarea id="bio" maxlength="360" rows="3" placeholder="เขียนแนะนำตัวสั้น ๆ"></textarea></label>
+            <label class="field" for="bio"><span data-th="เกี่ยวกับคุณ" data-en="About you">เกี่ยวกับคุณ</span><textarea id="bio" maxlength="360" rows="3" placeholder="เขียนแนะนำตัวสั้น ๆ" data-th-placeholder="เขียนแนะนำตัวสั้น ๆ" data-en-placeholder="Write a short bio"></textarea></label>
           </div>
           <div class="editor-panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden>
-            <div class="panel-heading"><h2>ลิงก์ของคุณ</h2><p>เพิ่มลิงก์ หัวข้อ หรือข้อความ แล้วจัดลำดับได้ตามต้องการ</p><p id="link-editor-count"></p></div>
-            <div class="link-fields" id="link-fields"></div>
-            <button class="button button-quiet add-link" id="add-link" type="button"><span data-icon="plus" aria-hidden="true"></span>เพิ่มรายการ</button>
+            <div class="panel-heading"><h2 data-th="ลิงก์ของคุณ" data-en="Your links">ลิงก์ของคุณ</h2><p data-th="เพิ่มลิงก์ หัวข้อ หรือข้อความ แล้วจัดลำดับได้ตามต้องการ" data-en="Add and organize links, headings, or notes">เพิ่มลิงก์ หัวข้อ หรือข้อความ แล้วจัดลำดับได้ตามต้องการ</p><p id="link-editor-count"></p></div>
+            <details class="service-library">
+  <summary data-th="บริการและโซเชียล" data-en="Services and social profiles">บริการและโซเชียล</summary>
+  <label class="field"><span data-th="ค้นหาบริการ" data-en="Find a service">ค้นหาบริการ</span><input id="service-search" type="search" placeholder="Instagram, TikTok, Spotify"></label>
+  <p data-th="เลือกบริการ แล้วใส่ลิงก์โปรไฟล์ของคุณ" data-en="Choose a service and enter your profile URL">เลือกบริการ แล้วใส่ลิงก์โปรไฟล์ของคุณ</p>
+  <div id="service-results" class="service-results"></div>
+</details>
+<div class="link-fields" id="link-fields"></div>
+            <button class="button button-quiet add-link" id="add-link" type="button"><span data-icon="plus" aria-hidden="true"></span> <span data-th="เพิ่มรายการ" data-en="Add item">เพิ่มรายการ</span></button>
           </div>
           <div class="editor-panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
-            <div class="panel-heading"><h2>เทมเพลต</h2><p>เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ</p></div>
-            <div class="theme-grid" id="theme-grid" role="group" aria-label="เลือกเทมเพลต"></div>
+            <div class="panel-heading"><h2 data-th="เทมเพลต" data-en="Templates">เทมเพลต</h2><p data-th="เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ" data-en="Choose a starting style and make it yours">เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ</p></div>
+            <div class="theme-grid" id="theme-grid" role="group" aria-label="เลือกเทมเพลต" data-th-aria-label="เลือกเทมเพลต" data-en-aria-label="Choose a template"></div>
             <div class="image-row background-row">
               <span class="avatar-tile background-tile" id="background-tile" data-icon="image" aria-hidden="true"></span>
-              <div class="image-row-copy"><strong>พื้นหลังของคุณ</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
+              <div class="image-row-copy"><strong data-th="พื้นหลังของคุณ" data-en="Your background">พื้นหลังของคุณ</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
               <div class="image-row-actions">
-                <button class="button button-quiet" type="button" data-pick="background"><span data-icon="upload" aria-hidden="true"></span>อัปโหลด</button>
-                <button class="button icon-button button-quiet" id="remove-background" type="button" aria-label="ลบรูปพื้นหลัง" title="ลบรูปพื้นหลัง" data-icon="close" hidden></button>
+                <button class="button button-quiet" type="button" data-pick="background"><span data-icon="upload" aria-hidden="true"></span> <span data-th="อัปโหลด" data-en="Upload">อัปโหลด</span></button>
+                <button class="button icon-button button-quiet" id="remove-background" type="button" aria-label="ลบรูปพื้นหลัง" title="ลบรูปพื้นหลัง" data-icon="close" hidden data-th-aria-label="ลบรูปพื้นหลัง" data-en-aria-label="Remove background" data-th-title="ลบรูปพื้นหลัง" data-en-title="Remove background"></button>
               </div>
               <input type="file" id="background-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
             </div>
             <div class="design-grid">
-              <label class="field" for="accent"><span>สีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
-              <label class="field" for="text-tone"><span>สีข้อความ</span><select id="text-tone"><option value="light">สว่าง</option><option value="dark">เข้ม</option></select></label>
-              <label class="field" for="button-style"><span>รูปแบบปุ่ม</span><select id="button-style"><option value="glass">Liquid Glass</option><option value="solid">สีทึบ</option><option value="outline">ขอบบาง</option></select></label>
-              <label class="field" for="alignment"><span>การจัดวาง</span><select id="alignment"><option value="center">กึ่งกลาง</option><option value="left">ชิดซ้าย</option></select></label>
-              <label class="field range-field" for="glass"><span>ความขุ่นของกระจก <output id="glass-value" for="glass"></output></span><input type="range" id="glass" min="0" max="100"></label>
-              <label class="field range-field" for="overlay"><span>ความเข้มของม่านพื้นหลัง <output id="overlay-value" for="overlay"></output></span><input type="range" id="overlay" min="0" max="100"></label>
+              <label class="field" for="accent"><span data-th="สีเน้น" data-en="Accent color">สีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
+              <label class="field" for="text-tone"><span data-th="สีข้อความ" data-en="Text color">สีข้อความ</span><select id="text-tone"><option value="light" data-th="สว่าง" data-en="Light">สว่าง</option><option value="dark" data-th="เข้ม" data-en="Dark">เข้ม</option></select></label>
+              <label class="field" for="button-style"><span data-th="รูปแบบปุ่ม" data-en="Button style">รูปแบบปุ่ม</span><select id="button-style"><option value="glass">Liquid Glass</option><option value="solid" data-th="สีทึบ" data-en="Solid">สีทึบ</option><option value="outline" data-th="ขอบบาง" data-en="Outline">ขอบบาง</option></select></label>
+              <label class="field" for="alignment"><span data-th="การจัดวาง" data-en="Alignment">การจัดวาง</span><select id="alignment"><option value="center" data-th="กึ่งกลาง" data-en="Center">กึ่งกลาง</option><option value="left" data-th="ชิดซ้าย" data-en="Left">ชิดซ้าย</option></select></label>
+              <label class="field range-field" for="glass"><span> <span data-th="ความขุ่นของกระจก" data-en="Glass opacity">ความขุ่นของกระจก</span><output id="glass-value" for="glass"></output></span><input type="range" id="glass" min="0" max="100"></label>
+              <label class="field range-field" for="overlay"><span> <span data-th="ความเข้มของม่านพื้นหลัง" data-en="Background overlay">ความเข้มของม่านพื้นหลัง</span><output id="overlay-value" for="overlay"></output></span><input type="range" id="overlay" min="0" max="100"></label>
             </div>
             <div class="design-config">
-              <div><h3>ไฟล์ตั้งค่าโปรไฟล์</h3><p>ย้ายธีมและเนื้อหาด้วยไฟล์ JSON</p></div>
+              <div><h3 data-th="ไฟล์ตั้งค่าโปรไฟล์" data-en="Profile configuration">ไฟล์ตั้งค่าโปรไฟล์</h3><p data-th="ย้ายธีมและเนื้อหาด้วยไฟล์ JSON" data-en="Transfer your theme and content with a JSON file">ย้ายธีมและเนื้อหาด้วยไฟล์ JSON</p></div>
               <div class="design-config-actions">
-                <button class="button button-quiet" type="button" id="export-config">ดาวน์โหลด JSON</button>
-                <button class="button button-quiet" type="button" id="import-config">นำเข้า JSON</button>
+                <button class="button button-quiet" type="button" id="export-config" data-th="ดาวน์โหลด JSON" data-en="Download JSON">ดาวน์โหลด JSON</button>
+                <button class="button button-quiet" type="button" id="import-config" data-th="นำเข้า JSON" data-en="Import JSON">นำเข้า JSON</button>
                 <input id="config-file" type="file" accept=".json,application/json" hidden>
               </div>
             </div>
@@ -103,17 +111,17 @@
         <footer class="editor-footer">
           <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
           <div class="editor-actions">
-            <button class="button button-quiet" id="save-draft" type="button" disabled>บันทึกฉบับร่าง</button>
-            <button class="button button-bright" id="publish" type="submit" disabled><span data-icon="globe" aria-hidden="true"></span><span id="publish-label">เผยแพร่</span></button>
+            <button class="button button-quiet" id="save-draft" type="button" disabled data-th="บันทึกฉบับร่าง" data-en="Save draft">บันทึกฉบับร่าง</button>
+            <button class="button button-bright" id="publish" type="submit" disabled><span data-icon="globe" aria-hidden="true"></span><span id="publish-label" data-th="เผยแพร่" data-en="Publish">เผยแพร่</span></button>
           </div>
         </footer>
       </form>
       <section class="glass-panel preview-panel" id="live-preview" aria-labelledby="preview-title">
         <div class="preview-header">
-          <div><h2 id="preview-title" tabindex="-1">ตัวอย่างหน้าโปรไฟล์</h2><p id="preview-caption">ข้อมูลตัวอย่าง</p></div>
-          <div class="device-switch" role="group" aria-label="ขนาดหน้าตัวอย่าง" data-mode="phone">
-            <button type="button" aria-pressed="true" aria-label="มุมมองมือถือ" title="มุมมองมือถือ" data-device="phone" data-icon="phone"></button>
-            <button type="button" aria-pressed="false" aria-label="มุมมองเดสก์ท็อป" title="มุมมองเดสก์ท็อป" data-device="desktop" data-icon="desktop"></button>
+          <div><h2 id="preview-title" tabindex="-1" data-th="ตัวอย่างหน้าโปรไฟล์" data-en="Profile preview">ตัวอย่างหน้าโปรไฟล์</h2><p id="preview-caption" data-th="ข้อมูลตัวอย่าง" data-en="Sample profile">ข้อมูลตัวอย่าง</p></div>
+          <div class="device-switch" role="group" aria-label="ขนาดหน้าตัวอย่าง" data-mode="phone" data-th-aria-label="ขนาดหน้าตัวอย่าง" data-en-aria-label="Preview size">
+            <button type="button" aria-pressed="true" aria-label="มุมมองมือถือ" title="มุมมองมือถือ" data-device="phone" data-icon="phone" data-th-aria-label="มุมมองมือถือ" data-en-aria-label="Mobile preview" data-th-title="มุมมองมือถือ" data-en-title="Mobile preview"></button>
+            <button type="button" aria-pressed="false" aria-label="มุมมองเดสก์ท็อป" title="มุมมองเดสก์ท็อป" data-device="desktop" data-icon="desktop" data-th-aria-label="มุมมองเดสก์ท็อป" data-en-aria-label="Desktop preview" data-th-title="มุมมองเดสก์ท็อป" data-en-title="Desktop preview"></button>
           </div>
         </div>
         <div class="preview-stage" id="preview-stage" data-device="phone">
@@ -122,23 +130,23 @@
         <div class="preview-address">
           <span data-icon="globe" aria-hidden="true"></span>
           <span id="profile-address"><span>taithai.app/linktree/</span><strong id="address-username">your-name</strong></span>
-          <button class="button icon-button button-quiet" id="copy-url" aria-label="คัดลอกลิงก์โปรไฟล์" title="คัดลอกลิงก์โปรไฟล์" data-icon="copy" type="button" hidden></button>
-          <button class="button icon-button button-quiet" id="share-qr" aria-label="แสดง QR Code" title="แสดง QR Code" aria-haspopup="dialog" data-icon="qr" type="button" hidden></button>
-          <a class="button icon-button button-quiet" id="open-profile" aria-label="เปิดหน้าที่เผยแพร่" title="เปิดหน้าที่เผยแพร่" data-icon="external" target="_blank" rel="noopener" hidden></a>
+          <button class="button icon-button button-quiet" id="copy-url" aria-label="คัดลอกลิงก์โปรไฟล์" title="คัดลอกลิงก์โปรไฟล์" data-icon="copy" type="button" hidden data-th-aria-label="คัดลอกลิงก์โปรไฟล์" data-en-aria-label="Copy profile link" data-th-title="คัดลอกลิงก์โปรไฟล์" data-en-title="Copy profile link"></button>
+          <button class="button icon-button button-quiet" id="share-qr" aria-label="แสดง QR Code" title="แสดง QR Code" aria-haspopup="dialog" data-icon="qr" type="button" hidden data-th-aria-label="แสดง QR Code" data-en-aria-label="Show QR code" data-th-title="แสดง QR Code" data-en-title="Show QR code"></button>
+          <a class="button icon-button button-quiet" id="open-profile" aria-label="เปิดหน้าที่เผยแพร่" title="เปิดหน้าที่เผยแพร่" data-icon="external" target="_blank" rel="noopener" hidden data-th-aria-label="เปิดหน้าที่เผยแพร่" data-en-aria-label="Open published profile" data-th-title="เปิดหน้าที่เผยแพร่" data-en-title="Open published profile"></a>
         </div>
-        <button type="button" class="unpublish" id="unpublish" hidden>ยกเลิกเผยแพร่</button>
+        <button type="button" class="unpublish" id="unpublish" hidden data-th="ยกเลิกเผยแพร่" data-en="Unpublish">ยกเลิกเผยแพร่</button>
       </section>
     </div>
   </main>
   <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
-    <h2 id="qr-title">QR Code โปรไฟล์</h2>
+    <h2 id="qr-title" data-th="QR Code โปรไฟล์" data-en="Profile QR code">QR Code โปรไฟล์</h2>
     <p id="qr-url" class="qr-url"></p>
     <div id="qr-image" class="qr-image" aria-live="polite"></div>
     <form class="qr-actions" method="dialog">
-      <button type="submit" class="button button-quiet" autofocus>ปิด</button>
-      <a id="download-qr" class="button button-bright" hidden>ดาวน์โหลด PNG</a>
+      <button type="submit" class="button button-quiet" autofocus data-th="ปิด" data-en="Close">ปิด</button>
+      <a id="download-qr" class="button button-bright" hidden data-th="ดาวน์โหลด PNG" data-en="Download PNG">ดาวน์โหลด PNG</a>
     </form>
   </dialog>
-  <noscript><p class="noscript">กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio</p></noscript>
+  <noscript><p class="noscript" data-th="กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio" data-en="Enable JavaScript to use Linktree Studio">กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio</p></noscript>
 </body>
 </html>

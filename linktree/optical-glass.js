@@ -1,3 +1,4 @@
+import { materialMode } from './preferences.js';
 import { createOpticalRenderer } from './optical-renderer.js';
 import { createOpticalScene } from './optical-scene.js';
 
@@ -53,7 +54,7 @@ function installOptics(target) {
   function paint(now) {
     frame = 0;
     if (!settings || !target.isConnected || !content?.isConnected) return;
-    if (opaque.matches || contextLost) {
+    if (opaque.matches || contextLost || materialMode() !== 'glass') {
       target.removeAttribute('data-optical-ready');
       return;
     }
@@ -100,7 +101,7 @@ function installOptics(target) {
     const panels = [];
     for (const node of content.querySelectorAll(glassSelector)) {
       const identity = node.classList.contains('profile-identity');
-      if (!identity && target.dataset.buttonStyle !== 'glass') continue;
+      if (!identity && !node.classList.contains('profile-navigation-glass') && target.dataset.buttonStyle !== 'glass') continue;
       const rect = node.getBoundingClientRect();
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
@@ -120,7 +121,7 @@ function installOptics(target) {
     if (!target.hasAttribute('data-optical-ready') || reducedMotion.matches) return;
     if (!down && event.pointerType === 'touch') return;
     const node = event.target.closest(glassSelector);
-    const eligible = node && (node.classList.contains('profile-identity') || target.dataset.buttonStyle === 'glass');
+    const eligible = node && (node.matches('.profile-identity, .profile-navigation-glass') || target.dataset.buttonStyle === 'glass');
     active = eligible ? node : null;
     if (!active) { if (motions.size) schedule(); return; }
     const rect = node.getBoundingClientRect();
@@ -158,6 +159,7 @@ function installOptics(target) {
   listen(target, 'scroll', schedule);
   listen(window, 'scroll', schedule);
   listen(window, 'resize', schedule);
+  listen(window, 'linktree:appearance', schedule);
   listen(window.visualViewport, 'resize', schedule);
   listen(opaque, 'change', schedule);
   listen(reducedMotion, 'change', () => {

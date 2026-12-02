@@ -1,3 +1,5 @@
+import { serviceFor, serviceIcon } from './services.js';
+import { t } from './preferences.js';
 import { normalizeLinkUrl } from './store.js';
 import { updateProfileOptics } from './optical-glass.js';
 
@@ -97,7 +99,7 @@ function renderPlayer(link, preview, href, label) {
   const trigger = element(preview ? 'span' : 'button', 'profile-play');
   const icon = element('span');
   addIcon(icon, link.kind === 'youtube' ? 'play' : 'music');
-  trigger.append(icon, document.createTextNode(link.kind === 'youtube' ? 'เล่นวิดีโอ' : 'เปิดเครื่องเล่น Spotify'));
+  trigger.append(icon, document.createTextNode(link.kind === 'youtube' ? t('เล่นวิดีโอ', "Play video") : t('เปิดเครื่องเล่น Spotify', "Open Spotify player")));
   if (!preview) {
     trigger.type = 'button';
     trigger.addEventListener('click', () => {
@@ -116,9 +118,9 @@ function renderPlayer(link, preview, href, label) {
 
 function renderStory(link, preview, label) {
   const config = {
-    event: { icon: 'calendar', action: 'รายละเอียดอีเวนต์' },
-    milestone: { icon: 'flag', action: 'ดูรายละเอียด' },
-    quote: { icon: 'quote', action: 'ดูที่มา' },
+    event: { icon: 'calendar', action: t('รายละเอียดอีเวนต์', "Event details") },
+    milestone: { icon: 'flag', action: t('ดูรายละเอียด', "View details") },
+    quote: { icon: 'quote', action: t('ดูที่มา', "View source") },
   }[link.kind];
   const story = element('div', 'profile-story');
   const icon = element('span', 'profile-story-icon');
@@ -185,7 +187,9 @@ function profileLink(link, preview) {
     card.append(thumbnail);
   } else {
     const icon = element('span', 'profile-link-icon');
-    addIcon(icon, { social: 'social', youtube: 'play', spotify: 'music' }[link.kind] || 'link');
+    const service = serviceFor(href);
+    if (service) icon.append(serviceIcon(service));
+    else addIcon(icon, { social: 'social', youtube: 'play', spotify: 'music' }[link.kind] || 'link');
     card.append(icon);
   }
   const text = element('span', 'profile-link-copy');
@@ -199,11 +203,12 @@ function profileLink(link, preview) {
   return group;
 }
 
-export function renderProfile(target, profile, { preview = false } = {}) {
+export function renderProfile(target, profile, { preview = false, visitorTheme = 'system' } = {}) {
   const theme = Object.hasOwn(THEMES, profile.theme) ? profile.theme : 'monogram';
   const accent = /^#[a-f0-9]{6}$/i.test(profile.accent) ? profile.accent : THEMES[theme].accent;
   const caption = String(profile.displayName ?? '').trim();
   target.dataset.theme = theme;
+  target.dataset.visitorTheme = visitorTheme;
   target.dataset.tone = profile.textTone === 'light' ? 'light' : 'dark';
   target.dataset.buttonStyle = profile.buttonStyle || 'glass';
   target.dataset.alignment = profile.alignment === 'left' ? 'left' : 'center';
@@ -240,7 +245,7 @@ export function renderProfile(target, profile, { preview = false } = {}) {
   } else {
     fallbackAvatar(avatar, caption);
   }
-  const title = element(preview ? 'h3' : 'h1', 'profile-name', caption || 'ชื่อของคุณ');
+  const title = element(preview ? 'h3' : 'h1', 'profile-name', caption || t('ชื่อของคุณ', "Your name"));
   title.dir = 'auto';
   const details = element('div', 'profile-identity-text');
   details.append(title);
@@ -260,7 +265,7 @@ export function renderProfile(target, profile, { preview = false } = {}) {
     const social = link.kind === 'social';
     if (!group || social !== group.social) {
       const list = element('ul', social ? 'profile-socials' : 'profile-links');
-      list.setAttribute('aria-label', social ? 'ช่องทางโซเชียล' : 'ลิงก์ของ ' + (caption || 'คุณ'));
+      list.setAttribute('aria-label', social ? t('ช่องทางโซเชียล', "Social profiles") : t('ลิงก์ของ ', "Links for ") + (caption || t('คุณ', "you")));
       content.append(list);
       group = { list, social };
     }
@@ -270,11 +275,12 @@ export function renderProfile(target, profile, { preview = false } = {}) {
   }
 
   const footer = element(preview ? 'span' : 'a', 'profile-brand');
-  if (!preview) footer.href = '/linktree/';
+  if (!preview) footer.href = '/#apps';
+  footer.classList.add('profile-glass', 'profile-navigation-glass');
   const brandIcon = element('span');
   addIcon(brandIcon, 'link');
-  footer.append(brandIcon, document.createTextNode('Taithai Linktree'));
+  footer.append(brandIcon, document.createTextNode(t('สำรวจแอปอื่นของ Taithai', 'Explore more Taithai apps')));
   content.append(footer);
   updateProfileOptics(target, wall, content, { theme, background: hasCustomBackground ? profile.background : '',
-    dark: profile.textTone === 'light', overlay, glass });
+    dark: profile.textTone === 'light', overlay: visitorTheme === 'dark' ? Math.max(overlay, .43) : overlay, glass });
 }

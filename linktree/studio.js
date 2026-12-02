@@ -1,3 +1,5 @@
+import { services, serviceIcon } from './services.js';
+import { t } from './preferences.js';
 import {
   PROFILE_LIMITS, ensureAccountUsername, isInitialAccountProfile, normalizeLinkUrl, normalizeProfile, saveProfile,
 } from './store.js';
@@ -34,51 +36,51 @@ const defaults = () => ({
   theme: defaultTheme, accent: THEMES[defaultTheme].accent, textTone: 'dark', buttonStyle: 'glass',
   glass: 55, overlay: 4, alignment: 'center', published: false, revision: 0, links: [],
 });
-const example = {
-  displayName: 'Mira Studio', username: 'mira-studio', bio: 'งานออกแบบ และเรื่องเล็ก ๆ ที่ชอบ',
+const example = () => ({
+  displayName: 'Mira Studio', username: 'mira-studio', bio: t('งานออกแบบ และเรื่องเล็ก ๆ ที่ชอบ', "Design and little things I love"),
   links: [
-    { label: 'รวมผลงาน', url: 'https://example.com' },
+    { label: t('รวมผลงาน', "Portfolio"), url: 'https://example.com' },
     { label: 'Instagram', url: 'https://instagram.com' },
-    { label: 'ติดต่อฉัน', url: 'https://example.com/contact' },
+    { label: t('ติดต่อฉัน', "Contact me"), url: 'https://example.com/contact' },
   ],
-};
-const linkTypes = Object.freeze({
-  link: 'ลิงก์',
-  heading: 'หัวข้อ',
-  text: 'ข้อความ',
-  social: 'โซเชียล',
+});
+const linkTypes = () => ({
+  link: t('ลิงก์', "Links"),
+  heading: t('หัวข้อ', "Heading"),
+  text: t('ข้อความ', "Note"),
+  social: t('โซเชียล', "Social"),
   youtube: 'YouTube',
   spotify: 'Spotify',
-  event: 'กิจกรรม',
-  milestone: 'เหตุการณ์สำคัญ',
-  quote: 'คำรับรอง',
+  event: t('กิจกรรม', "Event"),
+  milestone: t('เหตุการณ์สำคัญ', "Milestone"),
+  quote: t('คำรับรอง', "Testimonial"),
 });
 const optionalUrlTypes = new Set(['event', 'milestone', 'quote']);
-const linkText = Object.freeze({
-  heading: { title: 'หัวข้อ' },
-  text: { title: 'ข้อความ' },
-  event: { title: 'ชื่อกิจกรรม', subtitle: 'วัน เวลา หรือสถานที่', hint: 'เช่น 21 มิ.ย. เวลา 18:00 น. ที่กรุงเทพฯ' },
-  milestone: { title: 'ชื่อเหตุการณ์สำคัญ', subtitle: 'วันที่หรือรายละเอียด', hint: 'เช่น พฤศจิกายน 2569' },
-  quote: { title: 'ชื่อผู้ให้คำรับรอง', subtitle: 'ข้อความรับรอง', hint: 'เขียนคำรับรองสั้น ๆ' },
+const linkText = () => ({
+  heading: { title: t('หัวข้อ', "Heading") },
+  text: { title: t('ข้อความ', "Note") },
+  event: { title: t('ชื่อกิจกรรม', "Event name"), subtitle: t('วัน เวลา หรือสถานที่', "Date, time, or place"), hint: t('เช่น 21 มิ.ย. เวลา 18:00 น. ที่กรุงเทพฯ', "Example: 21 June at 6 PM in Bangkok") },
+  milestone: { title: t('ชื่อเหตุการณ์สำคัญ', "Milestone name"), subtitle: t('วันที่หรือรายละเอียด', "Date or details"), hint: t('เช่น พฤศจิกายน 2569', "Example: November 2026") },
+  quote: { title: t('ชื่อผู้ให้คำรับรอง', "Name of reviewer"), subtitle: t('ข้อความรับรอง', "Testimonial text"), hint: t('เขียนคำรับรองสั้น ๆ', "Enter a short testimonial") },
 });
 const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const openedLinkOptions = new WeakSet();
-const errors = {
-  SIGN_IN_REQUIRED: 'เข้าสู่ระบบด้วย Google เพื่อบันทึกโปรไฟล์',
-  EMAIL_NOT_VERIFIED: 'โปรดใช้บัญชี Google ที่ยืนยันอีเมลแล้ว',
+const errors = () => ({
+  SIGN_IN_REQUIRED: t('เข้าสู่ระบบด้วย Google เพื่อบันทึกโปรไฟล์', "Sign in with Google to save your profile"),
+  EMAIL_NOT_VERIFIED: t('โปรดใช้บัญชี Google ที่ยืนยันอีเมลแล้ว', "Use a Google account with a verified email"),
   INVALID_USERNAME: 'ตั้งชื่อผู้ใช้ 3–30 ตัวด้วย a–z, 0–9, ขีดกลาง หรือขีดล่าง และขึ้นต้นกับลงท้ายด้วยตัวอักษรหรือตัวเลข',
-  USERNAME_TAKEN: 'ชื่อผู้ใช้นี้ถูกใช้แล้ว ลองเลือกชื่ออื่น',
-  INVALID_NAME: 'กรอกชื่อที่แสดง 1–80 ตัวอักษร',
-  INVALID_BIO: 'ใช้ข้อความแนะนำตัวที่มีความยาวไม่เกิน 360 ตัวอักษร',
-  INVALID_LINK: 'กรอกหัวข้อหรือชื่อรายการ และตรวจสอบว่า URL ใช้ HTTP หรือ HTTPS',
-  INVALID_LINKS: 'เพิ่มได้สูงสุด ' + PROFILE_LIMITS.links + ' รายการ',
-  INVALID_IMAGE: 'เปิดรูปนี้ไม่ได้ เลือกไฟล์ JPG, PNG, WebP หรือ AVIF ขนาดไม่เกิน 20 MB',
-  INVALID_APPEARANCE: 'ตรวจสอบตัวเลือกดีไซน์แล้วลองอีกครั้ง',
-  PROFILE_CHANGED: 'โปรไฟล์มีการแก้ไขระหว่างที่หน้านี้เปิดอยู่',
-  'auth/popup-blocked': 'เปิดหน้าต่าง Google ไม่ได้ อนุญาตป๊อปอัปสำหรับเว็บไซต์นี้แล้วลองอีกครั้ง',
-  'auth/popup-closed-by-user': 'ปิดหน้าต่างเข้าสู่ระบบแล้ว',
-  'auth/cancelled-popup-request': 'ระบบยกเลิกหน้าต่างเข้าสู่ระบบ',
-};
+  USERNAME_TAKEN: t('ชื่อผู้ใช้นี้ถูกใช้แล้ว ลองเลือกชื่ออื่น', "That username is taken. Try another"),
+  INVALID_NAME: t('กรอกชื่อที่แสดง 1–80 ตัวอักษร', "Enter a display name of 1–80 characters"),
+  INVALID_BIO: t('ใช้ข้อความแนะนำตัวที่มีความยาวไม่เกิน 360 ตัวอักษร', "Keep your bio within 360 characters"),
+  INVALID_LINK: t('กรอกหัวข้อหรือชื่อรายการ และตรวจสอบว่า URL ใช้ HTTP หรือ HTTPS', "Enter a title and use an HTTP or HTTPS URL"),
+  INVALID_LINKS: t('เพิ่มได้สูงสุด ', "You can add up to ") + PROFILE_LIMITS.links + t(' รายการ', " items"),
+  INVALID_IMAGE: t('เปิดรูปนี้ไม่ได้ เลือกไฟล์ JPG, PNG, WebP หรือ AVIF ขนาดไม่เกิน 20 MB', "Choose a JPG, PNG, WebP, or AVIF image up to 20 MB"),
+  INVALID_APPEARANCE: t('ตรวจสอบตัวเลือกดีไซน์แล้วลองอีกครั้ง', "Check your design settings and try again"),
+  PROFILE_CHANGED: t('โปรไฟล์มีการแก้ไขระหว่างที่หน้านี้เปิดอยู่', "The profile was updated while this page was open"),
+  'auth/popup-blocked': t('เปิดหน้าต่าง Google ไม่ได้ อนุญาตป๊อปอัปสำหรับเว็บไซต์นี้แล้วลองอีกครั้ง', "Allow pop-ups from this site and try signing in again"),
+  'auth/popup-closed-by-user': t('ปิดหน้าต่างเข้าสู่ระบบแล้ว', "The sign-in window was closed"),
+  'auth/cancelled-popup-request': t('ระบบยกเลิกหน้าต่างเข้าสู่ระบบ', "Sign-in was canceled"),
+});
 
 let profile = defaults();
 let saved = null;
@@ -112,22 +114,22 @@ function refreshControls() {
   const blocked = accountLoading || saving;
   fieldsWrapper.disabled = blocked;
   addLinkButton.disabled = profile.links.length >= PROFILE_LIMITS.links;
-  get('link-editor-count').textContent = profile.links.length + ' / ' + PROFILE_LIMITS.links + ' รายการ';
+  get('link-editor-count').textContent = profile.links.length + ' / ' + PROFILE_LIMITS.links + t(' รายการ', " items");
   const canSave = sessionKnown && !blocked && !accountFailed && !authAction && imageJobs.size === 0;
   publishButton.disabled = !canSave;
   draftButton.disabled = !canSave;
   draftButton.hidden = Boolean(saved?.published);
   unpublishButton.disabled = !canSave;
   unpublishButton.hidden = !saved?.published;
-  get('publish-label').textContent = saving ? 'กำลังบันทึก…' : saved?.published ? 'บันทึกการแก้ไข' : 'เผยแพร่';
-  sessionAction.textContent = authLoading || authAction ? 'กำลังตรวจสอบบัญชี…'
-    : !authClient ? 'ลองเชื่อมต่อบัญชี'
-    : user ? 'ออกจากระบบ' : 'เข้าสู่ระบบด้วย Google';
+  get('publish-label').textContent = saving ? t('กำลังบันทึก…', "Saving…") : saved?.published ? t('บันทึกการแก้ไข', "Save changes") : t('เผยแพร่', "Publish");
+  sessionAction.textContent = authLoading || authAction ? t('กำลังตรวจสอบบัญชี…', "Checking account…")
+    : !authClient ? t('ลองเชื่อมต่อบัญชี', "Reconnect account")
+    : user ? t('ออกจากระบบ', "Sign out") : t('เข้าสู่ระบบด้วย Google', "Sign in with Google");
   sessionAction.disabled = authLoading || authAction || accountLoading || saving;
   get('manage-username').hidden = !user;
   get('username-hint').textContent = user
-    ? 'ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์'
-    : 'ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google';
+    ? t('ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์', "This username is part of your public URL")
+    : t('ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google', "Your username is assigned when you sign in with Google");
   copyButton.hidden = !saved?.published;
   shareQrButton.hidden = !saved?.published;
   openProfile.hidden = !saved?.published;
@@ -171,9 +173,9 @@ function updatePreview() {
     const isExample = !saved && !username && !profile.displayName && !profile.bio && !profile.avatar
       && !profile.links.some(linkHasContent);
     get('address-username').textContent = username || 'username';
-    get('preview-caption').textContent = isExample ? 'ข้อมูลตัวอย่าง'
-      : saved?.published ? (dirty ? 'การแก้ไขยังไม่ได้บันทึก' : 'เผยแพร่แล้ว') : (saved ? 'ฉบับร่าง' : 'ยังไม่ได้เผยแพร่');
-    renderProfile(preview, isExample ? { ...profile, ...example } : profile, { preview: true });
+    get('preview-caption').textContent = isExample ? t('ข้อมูลตัวอย่าง', "Sample profile")
+      : saved?.published ? (dirty ? t('การแก้ไขยังไม่ได้บันทึก', "Unsaved changes") : t('เผยแพร่แล้ว', "Published")) : (saved ? t('ฉบับร่าง', "Draft") : t('ยังไม่ได้เผยแพร่', "Unpublished"));
+    renderProfile(preview, isExample ? { ...profile, ...example() } : profile, { preview: true });
   });
 }
 
@@ -257,7 +259,7 @@ function portableSettings(source) {
     || (typeof source.displayName === 'string' && !source.displayName.trim());
   const editable = Object.fromEntries(configFields.filter(key => Object.hasOwn(source, key)).map(key => [key, source[key]]));
   const checked = normalizeProfile({
-    ...defaults(), ...editable, username: 'profile-config', displayName: blankName ? 'โปรไฟล์' : editable.displayName,
+    ...defaults(), ...editable, username: 'profile-config', displayName: blankName ? t('โปรไฟล์', "Profile") : editable.displayName,
   });
   if (blankName) checked.displayName = '';
   return Object.fromEntries(configFields.map(key => [key, checked[key]]));
@@ -284,9 +286,9 @@ configFile.addEventListener('change', async () => {
     profile = { ...current, ...imported };
     syncForm();
     markEdited();
-    message('นำเข้าแล้ว ตรวจตัวอย่างก่อนบันทึก', 'success');
+    message(t('นำเข้าแล้ว ตรวจตัวอย่างก่อนบันทึก', "Imported. Preview the result before saving"), 'success');
   } catch {
-    if (sessionVersion === version && profile === current) message('นำเข้าไม่สำเร็จ เลือกไฟล์ JSON ที่ดาวน์โหลดจาก Linktree Studio', 'error');
+    if (sessionVersion === version && profile === current) message(t('นำเข้าไม่สำเร็จ เลือกไฟล์ JSON ที่ดาวน์โหลดจาก Linktree Studio', "Import failed. Select a JSON file from Linktree Studio"), 'error');
   }
 });
 get('export-config').addEventListener('click', () => {
@@ -302,9 +304,9 @@ get('export-config').addEventListener('click', () => {
     download.click();
     download.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    message('ดาวน์โหลดไฟล์ตั้งค่าแล้ว', 'success');
+    message(t('ดาวน์โหลดไฟล์ตั้งค่าแล้ว', "Configuration downloaded"), 'success');
   } catch (error) {
-    message(errors[error?.code] || 'ดาวน์โหลดไฟล์ตั้งค่าไม่สำเร็จ', 'error');
+    message(errors()[error?.code] || t('ดาวน์โหลดไฟล์ตั้งค่าไม่สำเร็จ', "Couldn't download the configuration"), 'error');
   }
 });
 function makeLinkField(index, link, key, caption, limit, placeholder) {
@@ -334,14 +336,14 @@ function linkTypeField(link, index) {
   const label = element('label', 'field link-entry-type');
   const select = element('select');
   select.id = 'link-kind-' + index;
-  for (const [value, name] of Object.entries(linkTypes)) {
+  for (const [value, name] of Object.entries(linkTypes())) {
     const option = element('option', '', name);
     option.value = value;
     select.append(option);
   }
   select.value = link.kind || 'link';
   label.htmlFor = select.id;
-  label.append(element('span', '', 'ประเภท'), select);
+  label.append(element('span', '', t('ประเภท', "Type")), select);
   select.addEventListener('change', () => {
     if (select.value === 'link') delete link.kind;
     else link.kind = select.value;
@@ -370,7 +372,7 @@ function linkThumbnail(link, index) {
   const row = element('div', 'link-entry-image');
   const picture = element('span', 'avatar-tile background-tile');
   picture.setAttribute('aria-hidden', 'true');
-  const label = element('span', '', 'รูปประจำลิงก์');
+  const label = element('span', '', t('รูปประจำลิงก์', "Link image"));
   const input = element('input');
   input.type = 'file';
   input.accept = allowedImageTypes.join(',');
@@ -380,7 +382,7 @@ function linkThumbnail(link, index) {
   upload.type = 'button';
   upload.id = 'link-thumbnail-' + index;
   upload.addEventListener('click', () => input.click());
-  const remove = tool('close', 'ลบรูปประจำลิงก์', () => {
+  const remove = tool('close', t('ลบรูปประจำลิงก์', "Remove link image"), () => {
     imageJobs.delete(link);
     delete link.thumbnail;
     paint();
@@ -396,7 +398,7 @@ function linkThumbnail(link, index) {
     } else {
       addIcon(picture, 'image');
     }
-    upload.textContent = link.thumbnail ? 'เปลี่ยนรูป' : 'อัปโหลดรูป';
+    upload.textContent = link.thumbnail ? t('เปลี่ยนรูป', "Replace image") : t('อัปโหลดรูป', "Upload image");
     remove.hidden = !link.thumbnail;
   }
   input.addEventListener('change', () => {
@@ -416,7 +418,7 @@ function linkThumbnail(link, index) {
 }
 function linkOptions(link, index, row, status) {
   const options = element('details', 'link-entry-options');
-  const summary = element('summary', '', 'ตัวเลือกเพิ่มเติม');
+  const summary = element('summary', '', t('ตัวเลือกเพิ่มเติม', "More options"));
   const fields = element('div', 'link-entry-option-fields');
   options.open = openedLinkOptions.has(link);
   options.addEventListener('toggle', () => {
@@ -425,13 +427,13 @@ function linkOptions(link, index, row, status) {
   });
   const checks = element('div', 'link-entry-checks');
   if (imageLink(link) && link.kind !== 'social') {
-    checks.append(makeLinkCheck('ลิงก์เด่น', Boolean(link.featured), checked => {
+    checks.append(makeLinkCheck(t('ลิงก์เด่น', "Featured link"), Boolean(link.featured), checked => {
       if (checked) link.featured = true;
       else delete link.featured;
       markEdited();
     }));
   }
-  checks.append(makeLinkCheck('แสดงบนหน้าโปรไฟล์', !link.hidden, checked => {
+  checks.append(makeLinkCheck(t('แสดงบนหน้าโปรไฟล์', "Show on profile"), !link.hidden, checked => {
     if (checked) delete link.hidden;
     else link.hidden = true;
     row.toggleAttribute('data-link-hidden', !checked);
@@ -439,9 +441,9 @@ function linkOptions(link, index, row, status) {
     markEdited();
   }));
   if (link.kind !== 'social') {
-    const copy = linkText[link.kind];
-    fields.append(makeLinkField(index, link, 'subtitle', copy?.subtitle || 'ข้อความประกอบ',
-      PROFILE_LIMITS.subtitle, copy?.hint || 'รายละเอียดสั้น ๆ'));
+    const copy = linkText()[link.kind];
+    fields.append(makeLinkField(index, link, 'subtitle', copy?.subtitle || t('ข้อความประกอบ', "Description"),
+      PROFILE_LIMITS.subtitle, copy?.hint || t('รายละเอียดสั้น ๆ', "Short description")));
   }
   fields.append(checks);
   if (imageLink(link)) fields.append(linkThumbnail(link, index));
@@ -459,17 +461,17 @@ function renderLinkFields() {
   const rows = profile.links.map((link, index) => {
     const row = element('div', 'link-entry');
     row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', 'รายการที่ ' + (index + 1));
+    row.setAttribute('aria-label', t('รายการที่ ', "Item ") + (index + 1));
     row.toggleAttribute('data-link-hidden', Boolean(link.hidden));
     const header = element('div', 'link-entry-header');
     const controls = element('div', 'link-entry-tools');
     const metadata = element('div', 'link-entry-meta');
-    const status = element('span', 'link-entry-status', 'ซ่อนอยู่');
+    const status = element('span', 'link-entry-status', t('ซ่อนอยู่', "Hidden"));
     status.hidden = !link.hidden;
     metadata.append(status);
-    const up = tool('up', 'เลื่อนลิงก์ขึ้น', () => moveLink(index, -1));
-    const down = tool('down', 'เลื่อนลิงก์ลง', () => moveLink(index, 1));
-    const remove = tool('close', 'ลบลิงก์', () => {
+    const up = tool('up', t('เลื่อนลิงก์ขึ้น', "Move up"), () => moveLink(index, -1));
+    const down = tool('down', t('เลื่อนลิงก์ลง', "Move down"), () => moveLink(index, 1));
+    const remove = tool('close', t('ลบลิงก์', "Remove item"), () => {
       imageJobs.delete(link);
       profile.links.splice(index, 1);
       renderLinkFields();
@@ -480,12 +482,12 @@ function renderLinkFields() {
     down.disabled = index === profile.links.length - 1;
     controls.append(up, down, remove);
     header.append(linkTypeField(link, index), metadata, controls);
-    const title = linkText[link.kind]?.title || 'ชื่อลิงก์';
-    row.append(header, makeLinkField(index, link, 'label', title, PROFILE_LIMITS.label, 'เช่น รวมผลงาน'));
+    const title = linkText()[link.kind]?.title || t('ชื่อลิงก์', "Link title");
+    row.append(header, makeLinkField(index, link, 'label', title, PROFILE_LIMITS.label, t('เช่น รวมผลงาน', "Example: Portfolio")));
     if (openableLink(link)) {
       const urlHint = link.kind === 'youtube' ? 'https://www.youtube.com/watch?v=…'
         : link.kind === 'spotify' ? 'https://open.spotify.com/…' : 'https://example.com';
-      row.append(makeLinkField(index, link, 'url', optionalUrlTypes.has(link.kind) ? 'URL (ถ้ามี)' : 'URL', PROFILE_LIMITS.url, urlHint));
+      row.append(makeLinkField(index, link, 'url', optionalUrlTypes.has(link.kind) ? t('URL (ถ้ามี)', "URL (optional)") : 'URL', PROFILE_LIMITS.url, urlHint));
     }
     row.append(linkOptions(link, index, row, status));
     return row;
@@ -551,13 +553,13 @@ async function queueImage(file, slot, key, apply) {
   const job = Symbol(key);
   imageJobs.set(slot, job);
   refreshControls();
-  message('กำลังเตรียมภาพ…');
+  message(t('กำลังเตรียมภาพ…', "Preparing image…"));
   try {
     const image = await prepareImage(file, key);
     if (imageJobs.get(slot) !== job) return;
     apply(image);
     markEdited();
-    message('เพิ่มรูปแล้ว', 'success');
+    message(t('เพิ่มรูปแล้ว', "Image added"), 'success');
   } catch {
     if (imageJobs.get(slot) === job) message(errors.INVALID_IMAGE, 'error');
   } finally {
@@ -625,7 +627,7 @@ async function useAccount(nextUser, force = false) {
     return;
   }
 
-  message('กำลังโหลดโปรไฟล์…');
+  message(t('กำลังโหลดโปรไฟล์…', "Loading profile…"));
   try {
     const own = await ensureAccountUsername(user);
     if (version !== sessionVersion) return;
@@ -636,7 +638,7 @@ async function useAccount(nextUser, force = false) {
       guestDraft.revision = own.revision;
       guestDraft.displayName ||= own.displayName;
       profile = guestDraft;
-      message('ได้ชื่อผู้ใช้แล้ว บันทึกหรือเผยแพร่หน้าโปรไฟล์ได้เลย');
+      message(t('ได้ชื่อผู้ใช้แล้ว บันทึกหรือเผยแพร่หน้าโปรไฟล์ได้เลย', "Username assigned. You can now save or publish"));
     } else {
       imageJobs.clear();
       profile = structuredClone(own);
@@ -646,7 +648,7 @@ async function useAccount(nextUser, force = false) {
   } catch (error) {
     if (version !== sessionVersion) return;
     accountFailed = true;
-    message(errors[error?.code] || 'โหลดโปรไฟล์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่', 'error');
+    message(errors()[error?.code] || t('โหลดโปรไฟล์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่', "Couldn't load your profile. Check your connection and retry"), 'error');
     if (error?.code !== 'EMAIL_NOT_VERIFIED') addReloadButton();
   } finally {
     if (version === sessionVersion) {
@@ -657,7 +659,7 @@ async function useAccount(nextUser, force = false) {
 }
 
 function addReloadButton() {
-  const button = element('button', 'button button-quiet', 'โหลดโปรไฟล์ล่าสุด');
+  const button = element('button', 'button button-quiet', t('โหลดโปรไฟล์ล่าสุด', "Reload profile"));
   button.type = 'button';
   button.addEventListener('click', () => void useAccount(user, true));
   get('editor-status').append(' ', button);
@@ -670,7 +672,7 @@ async function connectAuth() {
     authClient = await import('../firebase-auth.js');
     authClient.subscribeAuth(nextUser => void useAccount(nextUser));
   } catch {
-    message('เชื่อมต่อระบบบัญชีไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'error');
+    message(t('เชื่อมต่อระบบบัญชีไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', "Couldn't connect to sign-in. Check your connection and retry"), 'error');
   } finally {
     authLoading = false;
     refreshControls();
@@ -682,18 +684,18 @@ async function changeSession() {
     await connectAuth();
     return;
   }
-  if (user && dirty && !window.confirm('ออกจากระบบและละทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่')) return;
+  if (user && dirty && !window.confirm(t('ออกจากระบบและละทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่', "Sign out and discard unsaved changes?"))) return;
   authAction = true;
   refreshControls();
   try {
     if (user) {
       await authClient.logout();
-      message('ออกจากระบบแล้ว');
+      message(t('ออกจากระบบแล้ว', "Signed out"));
     } else {
       await authClient.loginWithGoogle();
     }
   } catch (error) {
-    message(errors[error?.code] || 'ดำเนินการกับบัญชีไม่สำเร็จ กรุณาลองใหม่', 'error');
+    message(errors()[error?.code] || t('ดำเนินการกับบัญชีไม่สำเร็จ กรุณาลองใหม่', "Account action failed. Try again"), 'error');
   } finally {
     authAction = false;
     refreshControls();
@@ -715,7 +717,7 @@ async function persist(published, hidePublished = false) {
     const normalized = normalizeProfile({ ...candidate, links, published });
     saving = true;
     refreshControls();
-    message('กำลังบันทึก…');
+    message(t('กำลังบันทึก…', "Saving…"));
     try {
       const next = await saveProfile(user, { ...normalized, revision: candidate.revision }, saved?.username || '');
       if (version !== sessionVersion) return;
@@ -723,7 +725,7 @@ async function persist(published, hidePublished = false) {
       profile = hidePublished ? { ...profile, published: false, revision: next.revision } : structuredClone(next);
       if (!hidePublished) dirty = false;
       syncForm();
-      message(hidePublished ? 'ยกเลิกเผยแพร่แล้ว' : published ? 'บันทึกและเผยแพร่แล้ว' : 'บันทึกฉบับร่างแล้ว', 'success');
+      message(hidePublished ? t('ยกเลิกเผยแพร่แล้ว', "Unpublished") : published ? t('บันทึกและเผยแพร่แล้ว', "Saved and published") : t('บันทึกฉบับร่างแล้ว', "Draft saved"), 'success');
     } finally {
       saving = false;
       refreshControls();
@@ -731,7 +733,7 @@ async function persist(published, hidePublished = false) {
   } catch (error) {
     if (version !== sessionVersion) return;
     const code = error?.code;
-    message(errors[code] || 'บันทึกไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'error');
+    message(errors()[code] || t('บันทึกไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', "Couldn't save. Check your connection and retry"), 'error');
     focusInvalid(code);
     if (code === 'PROFILE_CHANGED') addReloadButton();
   }
@@ -747,12 +749,12 @@ copyButton.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(shareUrl(saved.username));
     const original = get('preview-caption').textContent;
-    get('preview-caption').textContent = 'คัดลอกลิงก์แล้ว';
+    get('preview-caption').textContent = t('คัดลอกลิงก์แล้ว', "Link copied");
     window.setTimeout(() => {
-      if (get('preview-caption').textContent === 'คัดลอกลิงก์แล้ว') get('preview-caption').textContent = original;
+      if (get('preview-caption').textContent === t('คัดลอกลิงก์แล้ว', "Link copied")) get('preview-caption').textContent = original;
     }, 2500);
   } catch {
-    message('คัดลอกอัตโนมัติไม่ได้ เปิดหน้าโปรไฟล์แล้วคัดลอก URL จากเบราว์เซอร์', 'error');
+    message(t('คัดลอกอัตโนมัติไม่ได้ เปิดหน้าโปรไฟล์แล้วคัดลอก URL จากเบราว์เซอร์', "Open the profile and copy its URL from the browser"), 'error');
   }
 });
 for (const button of document.querySelectorAll('.device-switch button')) {
@@ -768,3 +770,41 @@ get('preview-jump').addEventListener('click', () => {
 
 syncForm();
 void connectAuth();
+
+const serviceSearch = get('service-search');
+const serviceResults = get('service-results');
+function showServices() {
+  const query = serviceSearch.value.trim().toLowerCase();
+  const matches = services.filter(([name, , domains]) => [name, ...domains].some(value => value.toLowerCase().includes(query)));
+  serviceResults.replaceChildren(...matches.map(service => {
+    const button = element('button', 'button button-quiet');
+    button.type = 'button';
+    button.append(serviceIcon(service), document.createTextNode(service[0]));
+    button.addEventListener('click', () => {
+      if (profile.links.length >= PROFILE_LIMITS.links) {
+        message(t('รายการเต็มแล้ว', 'Your profile has reached its item limit'), 'error');
+        return;
+      }
+      profile.links.push({ label: service[0], url: 'https://' + service[2][0] + '/', kind: 'social' });
+      renderLinkFields();
+      const urlField = get('link-url-' + (profile.links.length - 1));
+      urlField?.focus();
+      urlField?.select();
+      markEdited();
+    });
+    return button;
+  }));
+  if (!matches.length) serviceResults.textContent = t('ไม่พบบริการ', 'No services found');
+}
+serviceSearch.addEventListener('input', showServices);
+let currentLanguage = document.documentElement.lang;
+window.addEventListener('linktree:appearance', () => {
+  if (currentLanguage !== document.documentElement.lang) {
+    currentLanguage = document.documentElement.lang;
+    refreshControls();
+    renderLinkFields();
+    showServices();
+  }
+  updatePreview();
+});
+showServices();
