@@ -1,4 +1,3 @@
-import { materialMode } from './preferences.js';
 import { createOpticalRenderer } from './optical-renderer.js';
 import { createOpticalScene } from './optical-scene.js';
 
@@ -37,7 +36,7 @@ function installOptics(target, studio = false) {
   const motions = new Map();
   const publicPage = target.id === 'public-profile';
   const fixed = publicPage || studio;
-  const selector = studio ? '.studio-bar, .studio-bar-actions > .button, .studio-settings > summary, .home-link' : glassSelector;
+  const selector = studio ? '.studio-bar, .studio-bar-actions > .button, .home-link' : glassSelector;
   const motionOff = () => reducedMotion.matches || document.documentElement.dataset.motion === 'reduce';
   let renderer;
   let scene;
@@ -57,7 +56,7 @@ function installOptics(target, studio = false) {
   function paint(now) {
     frame = 0;
     if (!settings || !target.isConnected || !content?.isConnected) return;
-    if (opaque.matches || contextLost || (!publicPage && materialMode() !== 'glass')) {
+    if (opaque.matches || contextLost) {
       target.removeAttribute('data-optical-ready');
       return;
     }

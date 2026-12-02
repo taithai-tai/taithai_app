@@ -99,8 +99,9 @@ void main() {
   vec3 reflection = clamp(reflected + vec3(0.24), 0.0, 1.0);
   if (u_darkMode) {
     // Borrow the local glass color so bright scenery cannot turn the rim white.
-    reflection = mix(material, reflected, 0.35) + vec3(0.035);
-    strength *= 0.65;
+    material *= 1.0 - 0.14 * shoulder * shoulder;
+    reflection = mix(material, reflected, 0.18) + vec3(0.012);
+    strength *= 0.45;
   }
   material = mix(material, reflection, fresnel * shoulder + shine * strength * 0.77);
   material *= 1.0 - pow(max(-direction, 0.0), 2.6) * shoulder * shoulder * 0.09;
