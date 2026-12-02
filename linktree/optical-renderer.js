@@ -58,7 +58,7 @@ void main() {
   vec2 axis = face.x > face.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
   vec2 outward = (cornerLength > 0.001 ? corner / cornerLength : axis) * sign(local);
   float inset = max(-distance, 0.0);
-  float lip = min(u_bounds.w * 0.29, mix(13.0, 22.0, u_deep));
+  float lip = min(u_bounds.w * 0.32, mix(17.0, 24.0, u_deep));
   float shoulder = 1.0 - smoothstep(0.0, lip, inset);
   float slope = 0.96 * shoulder;
   vec3 normal = vec3(outward * slope, sqrt(max(1.0 - slope * slope, 0.0)));
@@ -66,7 +66,9 @@ void main() {
   float thickness = mix(41.0, 55.0, u_deep) * (1.0 + u_press * 0.17);
   vec2 displaced = v_pixel + thickness * ray.xy / max(-ray.z, 0.15);
 
-  vec3 transmission = sceneAt(displaced);
+  // Separate wavelengths subtly at the curved shoulder, keeping the centre neutral.
+  vec2 fringe = (displaced - v_pixel) * shoulder * 0.035;
+  vec3 transmission = vec3(sceneAt(displaced + fringe).r, sceneAt(displaced).g, sceneAt(displaced - fringe).b);
   float roughness = mix(0.9, 3.8, u_glass) * (1.0 - shoulder * 0.7);
   vec3 softTransmission = (
     sceneAt(displaced + vec2(roughness, 0.0)) +
@@ -206,12 +208,12 @@ export function createOpticalRenderer(canvas) {
 
       gl.uniform1i(uniform.lens, 1);
       gl.uniform1f(uniform.coverage, 0.8 / dpr);
-      gl.uniform1f(uniform.dark, Number(Boolean(dark)));
       gl.uniform1f(uniform.glass, Math.min(1, Math.max(0, glass ?? 0.55)));
       const bleed = Math.max(1, 1 / dpr);
       for (const panel of panels) {
-        const { x, y, width: w, height: h, radius, kind, press = 0, lightX = 0, lightY = 0 } = panel;
+        const { x, y, width: w, height: h, radius, kind, press = 0, lightX = 0, lightY = 0, dark: panelDark = dark } = panel;
         if (w <= 0 || h <= 0 || x + w < 0 || x > width || y + h < 0 || y > height) continue;
+        gl.uniform1f(uniform.dark, Number(Boolean(panelDark)));
         gl.uniform4f(uniform.bounds, x, y, w, h);
         gl.uniform1f(uniform.radius, Math.max(0, Math.min(w / 2, h / 2, radius)));
         gl.uniform1f(uniform.deep, Number(kind === 'identity'));

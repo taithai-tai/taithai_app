@@ -233,7 +233,7 @@ export function renderProfile(target, profile, { preview = false, visitorTheme =
     wall.append(image);
   }
   const content = element('div', 'profile-content');
-  const identity = element('header', 'profile-identity profile-glass');
+  const identity = element('header', 'profile-identity');
   const avatar = element('div', 'profile-avatar');
   avatar.setAttribute('aria-hidden', 'true');
   if (embeddedRaster(profile.avatar)) {

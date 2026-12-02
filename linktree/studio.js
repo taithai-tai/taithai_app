@@ -1,3 +1,4 @@
+import { mountStudioOptics } from './optical-glass.js';
 import { services, serviceIcon } from './services.js';
 import { t } from './preferences.js';
 import {
@@ -808,3 +809,5 @@ window.addEventListener('linktree:appearance', () => {
   updatePreview();
 });
 showServices();
+
+mountStudioOptics();

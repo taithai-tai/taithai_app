@@ -23,9 +23,9 @@ function sameBackdrop(a, b) {
     && a.theme === b.theme && a.background === b.background && a.dark === b.dark && a.overlay === b.overlay;
 }
 
-function installOptics(target) {
+function installOptics(target, studio = false) {
   const layer = document.createElement('div');
-  layer.className = 'profile-optics';
+  layer.className = studio ? 'profile-optics studio-optics' : 'profile-optics';
   layer.setAttribute('aria-hidden', 'true');
   const canvas = document.createElement('canvas');
   canvas.className = 'profile-optics-canvas';
@@ -36,6 +36,10 @@ function installOptics(target) {
   const events = new AbortController();
   const motions = new Map();
   const publicPage = target.id === 'public-profile';
+  const fixed = publicPage || studio;
+  const selector = studio ? '.studio-bar' : glassSelector;
+  const toolbar = publicPage ? document.querySelector('.public-toolbar') : null;
+  const motionOff = () => reducedMotion.matches || document.documentElement.dataset.motion === 'reduce';
   let renderer;
   let scene;
   let backdrop;
@@ -62,12 +66,16 @@ function installOptics(target) {
     if (!renderer) return;
 
     const bounds = layer.getBoundingClientRect();
-    const width = Math.round(publicPage ? bounds.width : target.clientWidth);
-    const height = Math.round(publicPage ? bounds.height : target.clientHeight);
+    const width = Math.round(fixed ? bounds.width : target.clientWidth);
+    const height = Math.round(fixed ? bounds.height : target.clientHeight);
     if (width < 1 || height < 1) return;
     const scale = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height),
       Math.sqrt(2250000 / (width * height)));
     const next = { ...settings, width, height, scale };
+    if (studio) {
+      next.dark = document.documentElement.dataset.theme === 'dark';
+      next.overlay = next.dark ? .82 : .12;
+    }
     if (!sameBackdrop(backdrop, next)) {
       scene = null;
       backdrop = next;
@@ -88,9 +96,9 @@ function installOptics(target) {
     let moving = false;
     for (const [node, motion] of motions) {
       if (!node.isConnected) { motions.delete(node); continue; }
-      const x = active === node && !reducedMotion.matches ? motion.targetX : 0;
-      const y = active === node && !reducedMotion.matches ? motion.targetY : 0;
-      const press = pressed === node && !reducedMotion.matches ? 1 : 0;
+      const x = active === node && !motionOff() ? motion.targetX : 0;
+      const y = active === node && !motionOff() ? motion.targetY : 0;
+      const press = pressed === node && !motionOff() ? 1 : 0;
       const movingX = settle(motion, 'lightX', x, elapsed, 25);
       const movingY = settle(motion, 'lightY', y, elapsed, 25);
       const movingPress = settle(motion, 'press', press, elapsed, press ? 37 : 27);
@@ -99,9 +107,9 @@ function installOptics(target) {
     }
 
     const panels = [];
-    for (const node of content.querySelectorAll(glassSelector)) {
+    for (const node of [...content.querySelectorAll(selector), ...(toolbar ? [toolbar] : [])]) {
       const identity = node.classList.contains('profile-identity');
-      if (!identity && !node.classList.contains('profile-navigation-glass') && target.dataset.buttonStyle !== 'glass') continue;
+      if (!studio && node !== toolbar && !identity && !node.classList.contains('profile-navigation-glass') && target.dataset.buttonStyle !== 'glass') continue;
       const rect = node.getBoundingClientRect();
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
@@ -109,19 +117,19 @@ function installOptics(target) {
       const radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
       const motion = motions.get(node);
       panels.push({ x, y, width: rect.width, height: rect.height, radius,
-        kind: identity ? 'identity' : 'link', press: motion?.press || 0,
+        kind: identity || studio || node === toolbar ? 'identity' : 'link', dark: node === toolbar ? document.documentElement.dataset.theme === 'dark' : next.dark, press: motion?.press || 0,
         lightX: motion?.lightX || 0, lightY: motion?.lightY || 0 });
     }
     target.toggleAttribute('data-optical-ready', renderer.draw({ width, height, scale, scene, panels,
-      dark: settings.dark, glass: settings.glass }) === true);
+      dark: next.dark, glass: settings.glass }) === true);
     if (moving) schedule();
   }
 
   function point(event, down = false) {
-    if (!target.hasAttribute('data-optical-ready') || reducedMotion.matches) return;
+    if (!target.hasAttribute('data-optical-ready') || motionOff()) return;
     if (!down && event.pointerType === 'touch') return;
-    const node = event.target.closest(glassSelector);
-    const eligible = node && (node.matches('.profile-identity, .profile-navigation-glass') || target.dataset.buttonStyle === 'glass');
+    const node = event.target.closest(selector);
+    const eligible = node && (studio || node.matches('.profile-identity, .profile-navigation-glass') || target.dataset.buttonStyle === 'glass');
     active = eligible ? node : null;
     if (!active) { if (motions.size) schedule(); return; }
     const rect = node.getBoundingClientRect();
@@ -182,6 +190,7 @@ function installOptics(target) {
   const resize = new ResizeObserver(schedule);
   resize.observe(target);
   resize.observe(layer);
+  if (toolbar) resize.observe(toolbar);
 
   return {
     layer,
@@ -228,4 +237,12 @@ export function updateProfileOptics(target, wall, content, settings) {
 export function clearProfileOptics(target) {
   controllers.get(target)?.destroy();
   controllers.delete(target);
+}
+
+export function mountStudioOptics() {
+  const studio = document.querySelector('body.studio');
+  if (!studio || !window.ResizeObserver) return;
+  const optics = installOptics(studio, true);
+  studio.prepend(optics.layer);
+  optics.update(studio, { theme: 'studio', background: '', glass: .64 });
 }
