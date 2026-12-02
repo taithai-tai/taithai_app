@@ -17,6 +17,15 @@ export const THEMES = Object.freeze({
 });
 
 const icons = {
+  palette: '<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><path d="M7.4 11h.2M10 7.4h.2m4.2.4h.2m2.5 3h.2" stroke-width="2.8"/>',
+  sliders: '<path d="M4 7h4m5 0h7M4 17h9m5 0h2"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+  download: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  moon: '<path d="M20.7 14a8.8 8.8 0 0 1-10.8-10.7A9 9 0 1 0 20.7 14Z"/>',
+  edit: '<path d="m4 20 4.5-1 12-12a2 2 0 0 0-3.5-3.5l-12 12L4 20Zm10-14 3.5 3.5"/>',
+  check: '<path d="m5 12 4 4 10-10"/>',
+  eyeOff: '<path d="m3 3 18 18M7 7c-3 2-5 5-5 5s4 6 10 6c1.5 0 3-.4 4.4-1M10 6c.7-.2 1.3-.2 2-.2 6 0 10 6.2 10 6.2s-.8 1.4-2.3 2.8"/>',
+  reload: '<path d="M20 4v5h-5m5 0a8 8 0 1 0 .4 6"/>',
+  trash: '<path d="M3.5 6.5h17M9 6V4h6v2m-9 1 1 13h10l1-13m-8 3v7m4-7v7"/>',
   link: '<path d="M10 13a4 4 0 0 0 5.7.2l4.2-4.1a4 4 0 0 0-5.6-5.7L12 5.8"/><path d="M14 11a4 4 0 0 0-5.7-.2l-4.2 4.1a4 4 0 0 0 5.6 5.7l2.3-2.4"/>',
   grid: '<rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/>',
   eye: '<path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
@@ -48,6 +57,12 @@ export function addIcon(target, key = target.dataset.icon) {
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = icons[key];
   target.replaceChildren(svg);
+}
+
+export function prependIcon(target, key) {
+  const holder = document.createElement('span');
+  addIcon(holder, key);
+  target.prepend(holder);
 }
 
 export function element(tag, className, copy) {
@@ -142,6 +157,7 @@ function renderStory(link, preview, label) {
   const href = normalizeLinkUrl(link.url);
   if (href) {
     const more = element(preview ? 'span' : 'a', 'profile-story-action', config.action);
+    prependIcon(more, 'external');
     if (!preview) {
       more.href = href;
       more.rel = 'noopener noreferrer ugc';
@@ -247,7 +263,7 @@ export function renderProfile(target, profile, { preview = false } = {}) {
     wall.append(image);
   }
   const content = element('div', 'profile-content');
-  const identity = element('header', 'profile-identity');
+  const identity = element('header', 'profile-identity profile-glass');
   const avatar = element('div', 'profile-avatar');
   avatar.setAttribute('aria-hidden', 'true');
   if (embeddedRaster(profile.avatar)) {

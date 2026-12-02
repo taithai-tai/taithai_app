@@ -4,7 +4,7 @@ import { t } from './preferences.js';
 import {
   PROFILE_LIMITS, ensureAccountUsername, isInitialAccountProfile, normalizeLinkUrl, normalizeProfile, saveProfile,
 } from './store.js';
-import { THEMES, addIcon, element, renderProfile } from './view.js';
+import { THEMES, addIcon, prependIcon, element, renderProfile } from './view.js';
 
 const get = id => document.getElementById(id);
 const form = get('profile-form');
@@ -111,7 +111,7 @@ function markEdited() {
   dirty = true;
   editVersion++;
   queueAutosave();
-  message();
+  message(user ? '' : t('เข้าสู่ระบบเพื่อบันทึกฉบับร่างนี้', 'Sign in to save this draft'));
   refreshControls();
   updatePreview();
 }
@@ -125,10 +125,13 @@ function refreshControls() {
   publishButton.hidden = Boolean(saved?.published);
   unpublishButton.disabled = !canSave || autoSaving;
   unpublishButton.hidden = !saved?.published;
-  get('publish-label').textContent = saving ? t('กำลังบันทึก…', "Saving…") : saved?.published ? t('บันทึกการแก้ไข', "Save changes") : t('เผยแพร่', "Publish");
-  sessionAction.textContent = authLoading || authAction ? t('กำลังตรวจสอบบัญชี…', "Checking account…")
+  get('publish-label').textContent = saving ? t('กำลังบันทึก…', "Saving…") : saved?.published ? t('บันทึกการแก้ไข', "Save changes") : user ? t('เผยแพร่', 'Publish') : t('เข้าสู่ระบบเพื่อเผยแพร่', 'Sign in to publish');
+  get('session-label').textContent = authLoading || authAction ? t('กำลังตรวจสอบบัญชี…', "Checking account…")
     : !authClient ? t('ลองเชื่อมต่อบัญชี', "Reconnect account")
     : user ? t('ออกจากระบบ', "Sign out") : t('เข้าสู่ระบบด้วย Google', "Sign in with Google");
+  sessionAction.querySelector('.session-short').textContent = authLoading || authAction ? t('รอสักครู่', 'Wait')
+    : !authClient ? t('ลองใหม่', 'Retry') : user ? t('ออก', 'Sign out') : t('เข้าใช้', 'Sign in');
+  sessionAction.title = get('session-label').textContent;
   sessionAction.disabled = authLoading || authAction || accountLoading || saving || autoSaving;
   get('manage-username').hidden = !user;
   get('username-hint').textContent = user
@@ -176,7 +179,7 @@ function updatePreview() {
     const username = profile.username;
     const isExample = !saved && !username && !profile.displayName && !profile.bio && !profile.avatar
       && !profile.links.some(linkHasContent);
-    get('address-username').textContent = username || 'username';
+    get('address-username').textContent = username || (isExample ? example().username : 'username');
     get('preview-caption').textContent = isExample ? t('ข้อมูลตัวอย่าง', "Sample profile")
       : saved?.published ? (dirty ? t('การแก้ไขยังไม่ได้บันทึก', "Unsaved changes") : t('เผยแพร่แล้ว', "Published")) : (saved ? t('ฉบับร่าง', "Draft") : t('ยังไม่ได้เผยแพร่', "Unpublished"));
     renderProfile(preview, isExample ? { ...profile, ...example() } : profile, { preview: true });
@@ -187,7 +190,7 @@ function renderAppearanceControls() {
   get('accent-value').textContent = fields.accent.value.toUpperCase();
   get('glass-value').textContent = fields.glass.value + '%';
   get('overlay-value').textContent = fields.overlay.value + '%';
-  for (const button of themeGrid.children) button.setAttribute('aria-pressed', String(button.dataset.theme === profile.theme));
+  for (const button of themeGrid.children) button.setAttribute('aria-pressed', String(button.dataset.theme === profile.theme && (profile.theme !== 'monogram' || button.dataset.tone === profile.textTone)));
 }
 function renderImages() {
   for (const key of ['avatar', 'background']) {
@@ -220,10 +223,16 @@ for (const [key, input] of Object.entries(fields)) {
     markEdited();
   });
 }
-for (const [key, theme] of Object.entries(THEMES)) {
+// Black Monogram uses the same portable theme with light lettering.
+const templates = Object.entries(THEMES);
+templates.splice(1, 0, ['monogram', { name: 'Black Monogram', accent: '#d6d6d6', textTone: 'light', overlay: 0 }]);
+for (const [key, theme] of templates) {
   const button = element('button', 'theme-option', theme.name);
   button.type = 'button';
+  prependIcon(button, 'check');
   button.dataset.theme = key;
+  button.dataset.tone = theme.textTone;
+  button.style.setProperty('--swatch', theme.accent);
   button.addEventListener('click', () => {
     profile.theme = key;
     for (const setting of ['accent', 'textTone', 'overlay']) {
@@ -403,6 +412,7 @@ function linkThumbnail(link, index) {
       addIcon(picture, 'image');
     }
     upload.textContent = link.thumbnail ? t('เปลี่ยนรูป', "Replace image") : t('อัปโหลดรูป', "Upload image");
+    prependIcon(upload, 'upload');
     remove.hidden = !link.thumbnail;
   }
   input.addEventListener('change', () => {
@@ -423,6 +433,7 @@ function linkThumbnail(link, index) {
 function linkOptions(link, index, row, status) {
   const options = element('details', 'link-entry-options');
   const summary = element('summary', '', t('ตัวเลือกเพิ่มเติม', "More options"));
+  prependIcon(summary, 'sliders');
   const fields = element('div', 'link-entry-option-fields');
   options.open = openedLinkOptions.has(link);
   options.addEventListener('toggle', () => {
@@ -476,7 +487,7 @@ function renderLinkFields() {
     metadata.append(status);
     const up = tool('up', t('เลื่อนลิงก์ขึ้น', "Move up"), () => moveLink(index, -1));
     const down = tool('down', t('เลื่อนลิงก์ลง', "Move down"), () => moveLink(index, 1));
-    const remove = tool('close', t('ลบลิงก์', "Remove item"), () => {
+    const remove = tool('trash', t('ลบลิงก์', "Remove item"), () => {
       imageJobs.delete(link);
       profile.links.splice(index, 1);
       renderLinkFields();
@@ -667,6 +678,7 @@ async function useAccount(nextUser, force = false) {
 function addReloadButton() {
   const button = element('button', 'button button-quiet', t('โหลดโปรไฟล์ล่าสุด', "Reload profile"));
   button.type = 'button';
+  prependIcon(button, 'reload');
   button.addEventListener('click', () => void useAccount(user, true));
   get('editor-status').append(' ', button);
 }
@@ -771,15 +783,14 @@ form.addEventListener('submit', event => {
   void persist(true);
 });
 unpublishButton.addEventListener('click', () => void persist(false, true));
+let copyFeedbackTimer;
 copyButton.addEventListener('click', async () => {
   if (!saved?.published) return;
   try {
     await navigator.clipboard.writeText(shareUrl(saved.username));
-    const original = get('preview-caption').textContent;
+    clearTimeout(copyFeedbackTimer);
     get('preview-caption').textContent = t('คัดลอกลิงก์แล้ว', "Link copied");
-    window.setTimeout(() => {
-      if (get('preview-caption').textContent === t('คัดลอกลิงก์แล้ว', "Link copied")) get('preview-caption').textContent = original;
-    }, 2500);
+    copyFeedbackTimer = window.setTimeout(updatePreview, 2500);
   } catch {
     message(t('คัดลอกอัตโนมัติไม่ได้ เปิดหน้าโปรไฟล์แล้วคัดลอก URL จากเบราว์เซอร์', "Open the profile and copy its URL from the browser"), 'error');
   }
@@ -790,9 +801,14 @@ for (const button of document.querySelectorAll('.device-switch button')) {
     get('preview-stage').dataset.device = button.dataset.device;
   });
 }
+get('editor-jump').addEventListener('click', () => {
+  const currentTab = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+  currentTab.focus({ preventScroll: true });
+  form.scrollIntoView({ block: 'start' });
+});
 get('preview-jump').addEventListener('click', () => {
   get('preview-title').focus({ preventScroll: true });
-  get('live-preview').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  get('live-preview').scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth' });
 });
 
 syncForm();
@@ -828,10 +844,10 @@ let currentLanguage = document.documentElement.lang;
 window.addEventListener('linktree:appearance', () => {
   if (currentLanguage !== document.documentElement.lang) {
     currentLanguage = document.documentElement.lang;
-    refreshControls();
     renderLinkFields();
     showServices();
   }
+  refreshControls();
   updatePreview();
 });
 showServices();

@@ -21,10 +21,11 @@
         <span><strong>Linktree</strong><small>by Taithai</small></span>
       </a>
       <div class="studio-bar-actions">
-        <a class="home-link" href="/#apps" aria-label="Explore Taithai Apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
-        <button class="button button-quiet" id="session-action" type="button" disabled data-th="กำลังตรวจสอบบัญชี" data-en="Checking account">กำลังตรวจสอบบัญชี</button>
+        <a class="home-link" href="/#apps" aria-label="สำรวจแอป Taithai" data-th-aria-label="สำรวจแอป Taithai" data-en-aria-label="Explore Taithai apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
+        <button class="button button-quiet" id="session-action" type="button" disabled><span data-icon="person" aria-hidden="true"></span><span id="session-label" data-th="กำลังตรวจสอบบัญชี" data-en="Checking account">กำลังตรวจสอบบัญชี</span><span class="session-short" aria-hidden="true"></span></button>
+        <button class="button button-quiet icon-button" id="theme-toggle" type="button" aria-label="ธีมมืด" data-th-aria-label="ธีมมืด" data-en-aria-label="Dark theme" data-th-title="ธีมมืด" data-en-title="Dark theme" aria-pressed="false"><span data-icon="moon" aria-hidden="true"></span></button>
         <details class="studio-settings">
-          <summary class="button button-quiet"><span data-th="การแสดงผล" data-en="Appearance">การแสดงผล</span></summary>
+          <summary class="button button-quiet" aria-label="การแสดงผล" data-th-aria-label="การแสดงผล" data-en-aria-label="Appearance" title="การแสดงผล" data-th-title="การแสดงผล" data-en-title="Appearance"><span data-icon="sliders" aria-hidden="true"></span><span data-th="การแสดงผล" data-en="Appearance">การแสดงผล</span></summary>
           <div class="appearance-bar" data-linktree-controls></div>
         </details>
       </div>
@@ -42,9 +43,9 @@
       <form class="glass-panel editor" id="profile-form" autocomplete="off">
         <div class="editor-top">
           <div class="editor-tabs" role="tablist" aria-label="ส่วนที่จะแก้ไข" data-th-aria-label="ส่วนที่จะแก้ไข" data-en-aria-label="Editor sections">
-            <button id="tab-account" type="button" role="tab" aria-controls="panel-account" aria-selected="true" data-th="โปรไฟล์" data-en="Profile">โปรไฟล์</button>
-            <button id="tab-links" type="button" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1" data-th="ลิงก์" data-en="Links">ลิงก์</button>
-            <button id="tab-design" type="button" role="tab" aria-controls="panel-design" aria-selected="false" tabindex="-1" data-th="ดีไซน์" data-en="Design">ดีไซน์</button>
+            <button id="tab-account" type="button" role="tab" aria-controls="panel-account" aria-selected="true"><span data-icon="person" aria-hidden="true"></span><span data-th="โปรไฟล์" data-en="Profile">โปรไฟล์</span></button>
+            <button id="tab-links" type="button" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1"><span data-icon="link" aria-hidden="true"></span><span data-th="ลิงก์" data-en="Links">ลิงก์</span></button>
+            <button id="tab-design" type="button" role="tab" aria-controls="panel-design" aria-selected="false" tabindex="-1"><span data-icon="palette" aria-hidden="true"></span><span data-th="ดีไซน์" data-en="Design">ดีไซน์</span></button>
           </div>
         </div>
         <fieldset class="editor-fields" id="editor-fields">
@@ -60,20 +61,22 @@
               <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
             </div>
             <label class="field" for="display-name"><span data-th="ชื่อที่แสดง" data-en="Display name">ชื่อที่แสดง</span><input type="text" id="display-name" maxlength="80" placeholder="ชื่อของคุณ" autocomplete="nickname" data-th-placeholder="ชื่อของคุณ" data-en-placeholder="Your name"></label>
-            <label class="field" for="username">
-              <span data-th="ชื่อผู้ใช้ของบัญชี" data-en="Account username">ชื่อผู้ใช้ของบัญชี</span>
-              <span class="input-prefix"><span aria-hidden="true">taithai.app/linktree/</span><input type="text" id="username" placeholder="username" readonly aria-describedby="username-hint"></span>
-            </label>
-            <div class="field-note">
-              <small id="username-hint" data-th="ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google" data-en="Your username is assigned when you sign in with Google">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google</small>
-              <a href="/account/#accountUsername" id="manage-username" hidden data-th="เปลี่ยนในหน้าบัญชี" data-en="Change in account settings">เปลี่ยนในหน้าบัญชี</a>
-            </div>
             <label class="field" for="bio"><span data-th="เกี่ยวกับคุณ" data-en="About you">เกี่ยวกับคุณ</span><textarea id="bio" maxlength="360" rows="3" placeholder="เขียนแนะนำตัวสั้น ๆ" data-th-placeholder="เขียนแนะนำตัวสั้น ๆ" data-en-placeholder="Write a short bio"></textarea></label>
+            <div class="username-field">
+              <label class="field" for="username">
+                <span data-th="ชื่อผู้ใช้ของบัญชี" data-en="Account username">ชื่อผู้ใช้ของบัญชี</span>
+                <span class="input-prefix"><span aria-hidden="true">taithai.app/linktree/</span><input type="text" id="username" placeholder="username" readonly aria-describedby="username-hint"></span>
+              </label>
+              <div class="field-note">
+                <small id="username-hint" data-th="ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google" data-en="Your username is assigned when you sign in with Google">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google</small>
+                <a href="/account/#accountUsername" id="manage-username" hidden><span data-icon="external" aria-hidden="true"></span><span data-th="เปลี่ยนในหน้าบัญชี" data-en="Change in account settings">เปลี่ยนในหน้าบัญชี</span></a>
+              </div>
+            </div>
           </div>
           <div class="editor-panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden>
             <div class="panel-heading"><h2 data-th="ลิงก์ของคุณ" data-en="Your links">ลิงก์ของคุณ</h2><p data-th="เพิ่มลิงก์ หัวข้อ หรือข้อความ แล้วจัดลำดับได้ตามต้องการ" data-en="Add and organize links, headings, or notes">เพิ่มลิงก์ หัวข้อ หรือข้อความ แล้วจัดลำดับได้ตามต้องการ</p><p id="link-editor-count"></p></div>
             <details class="service-library">
-  <summary data-th="บริการและโซเชียล" data-en="Services and social profiles">บริการและโซเชียล</summary>
+  <summary><span data-icon="grid" aria-hidden="true"></span><span data-th="เพิ่มจากบริการและโซเชียล" data-en="Add a social profile">เพิ่มจากบริการและโซเชียล</span><span data-icon="down" aria-hidden="true"></span></summary>
   <label class="field"><span data-th="ค้นหาบริการ" data-en="Find a service">ค้นหาบริการ</span><input id="service-search" type="search" placeholder="Instagram, TikTok, Spotify"></label>
   <p data-th="เลือกบริการ แล้วใส่ลิงก์โปรไฟล์ของคุณ" data-en="Choose a service and enter your profile URL">เลือกบริการ แล้วใส่ลิงก์โปรไฟล์ของคุณ</p>
   <div id="service-results" class="service-results"></div>
@@ -106,8 +109,8 @@
             <div class="design-config">
               <div><h3 data-th="ไฟล์ตั้งค่าโปรไฟล์" data-en="Profile configuration">ไฟล์ตั้งค่าโปรไฟล์</h3><p data-th="ย้ายธีมและเนื้อหาด้วยไฟล์ JSON" data-en="Transfer your theme and content with a JSON file">ย้ายธีมและเนื้อหาด้วยไฟล์ JSON</p></div>
               <div class="design-config-actions">
-                <button class="button button-quiet" type="button" id="export-config" data-th="ดาวน์โหลด JSON" data-en="Download JSON">ดาวน์โหลด JSON</button>
-                <button class="button button-quiet" type="button" id="import-config" data-th="นำเข้า JSON" data-en="Import JSON">นำเข้า JSON</button>
+                <button class="button button-quiet" type="button" id="export-config"><span data-icon="download" aria-hidden="true"></span><span data-th="ดาวน์โหลด JSON" data-en="Download JSON">ดาวน์โหลด JSON</span></button>
+                <button class="button button-quiet" type="button" id="import-config"><span data-icon="upload" aria-hidden="true"></span><span data-th="นำเข้า JSON" data-en="Import JSON">นำเข้า JSON</span></button>
                 <input id="config-file" type="file" accept=".json,application/json" hidden>
               </div>
             </div>
@@ -116,13 +119,14 @@
         <footer class="editor-footer">
           <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
           <div class="editor-actions">
+            <button type="button" class="unpublish" id="unpublish" hidden><span data-icon="eyeOff" aria-hidden="true"></span><span data-th="ยกเลิกเผยแพร่" data-en="Unpublish">ยกเลิกเผยแพร่</span></button>
             <button class="button button-bright" id="publish" type="submit" disabled><span data-icon="globe" aria-hidden="true"></span><span id="publish-label" data-th="เผยแพร่" data-en="Publish">เผยแพร่</span></button>
           </div>
         </footer>
       </form>
       <section class="glass-panel preview-panel" id="live-preview" aria-labelledby="preview-title">
         <div class="preview-header">
-          <div><h2 id="preview-title" tabindex="-1" data-th="ตัวอย่างหน้าโปรไฟล์" data-en="Profile preview">ตัวอย่างหน้าโปรไฟล์</h2><p id="preview-caption" data-th="ข้อมูลตัวอย่าง" data-en="Sample profile">ข้อมูลตัวอย่าง</p></div>
+          <div><h2 id="preview-title" tabindex="-1" data-th="ตัวอย่างหน้าโปรไฟล์" data-en="Profile preview">ตัวอย่างหน้าโปรไฟล์</h2><p id="preview-caption" role="status" data-th="ข้อมูลตัวอย่าง" data-en="Sample profile">ข้อมูลตัวอย่าง</p></div>
           <div class="device-switch" role="group" aria-label="ขนาดหน้าตัวอย่าง" data-mode="phone" data-th-aria-label="ขนาดหน้าตัวอย่าง" data-en-aria-label="Preview size">
             <button type="button" aria-pressed="true" aria-label="มุมมองมือถือ" title="มุมมองมือถือ" data-device="phone" data-icon="phone" data-th-aria-label="มุมมองมือถือ" data-en-aria-label="Mobile preview" data-th-title="มุมมองมือถือ" data-en-title="Mobile preview"></button>
             <button type="button" aria-pressed="false" aria-label="มุมมองเดสก์ท็อป" title="มุมมองเดสก์ท็อป" data-device="desktop" data-icon="desktop" data-th-aria-label="มุมมองเดสก์ท็อป" data-en-aria-label="Desktop preview" data-th-title="มุมมองเดสก์ท็อป" data-en-title="Desktop preview"></button>
@@ -138,7 +142,7 @@
         <div class="preview-stage" id="preview-stage" data-device="phone">
           <div class="device-shell"><div class="profile-view" id="profile-preview"></div></div>
         </div>
-        <button type="button" class="unpublish" id="unpublish" hidden data-th="ยกเลิกเผยแพร่" data-en="Unpublish">ยกเลิกเผยแพร่</button>
+        <button class="button button-quiet editor-jump" id="editor-jump" type="button"><span data-icon="edit" aria-hidden="true"></span><span data-th="กลับไปแก้ไข" data-en="Back to editor">กลับไปแก้ไข</span></button>
       </section>
     </div>
   </main>
@@ -148,8 +152,8 @@
     <div id="qr-image" class="qr-image" aria-live="polite"></div>
     <p class="qr-credit"><a href="/QR%20Code%20Generator%20/" data-th="สร้างคิวอาร์โค้ดด้วย Taithai.app" data-en="Create QR codes with Taithai.app">สร้างคิวอาร์โค้ดด้วย Taithai.app</a></p>
     <form class="qr-actions" method="dialog">
-      <button type="submit" class="button button-quiet" autofocus data-th="ปิด" data-en="Close">ปิด</button>
-      <a id="download-qr" class="button button-bright" hidden data-th="ดาวน์โหลด PNG" data-en="Download PNG">ดาวน์โหลด PNG</a>
+      <button type="submit" class="button button-quiet" autofocus><span data-icon="close" aria-hidden="true"></span><span data-th="ปิด" data-en="Close">ปิด</span></button>
+      <a id="download-qr" class="button button-bright" hidden><span data-icon="download" aria-hidden="true"></span><span data-th="ดาวน์โหลด PNG" data-en="Download PNG">ดาวน์โหลด PNG</span></a>
     </form>
   </dialog>
   <noscript><p class="noscript" data-th="กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio" data-en="Enable JavaScript to use Linktree Studio">กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio</p></noscript>

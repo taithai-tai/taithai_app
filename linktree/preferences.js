@@ -17,6 +17,23 @@ const controls = [
   ['material', 'พื้นผิว', 'Material', [['glass', 'Liquid Glass', 'Liquid Glass'], ['simple', 'เรียบ', 'Simple']]],
 ];
 
+const themeToggle = document.getElementById('theme-toggle');
+themeToggle?.addEventListener('click', () => {
+  prefs.set({ theme: root.dataset.theme === 'dark' ? 'light' : 'dark' });
+});
+const settings = document.querySelector('.studio-settings');
+if (settings) {
+  document.addEventListener('pointerdown', event => {
+    if (settings.open && !settings.contains(event.target)) settings.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && settings.open) {
+      settings.open = false;
+      settings.querySelector('summary').focus();
+    }
+  });
+}
+
 const mount = document.querySelector('[data-linktree-controls]');
 for (const [key, th, en, options] of controls) {
   const label = document.createElement('label');
@@ -42,6 +59,7 @@ for (const [key, th, en, options] of controls) {
 }
 
 function apply() {
+  themeToggle?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
   root.dataset.linktreeMaterial = mount ? material : 'glass';
   for (const [key, select] of strings) select.value = key === 'material' ? material : prefs.get()[key];
   for (const node of document.querySelectorAll('[data-en][data-th]')) node.textContent = node.dataset[root.lang] || node.dataset.en;
@@ -51,7 +69,7 @@ function apply() {
       node.setAttribute(attribute, node.getAttribute(name));
     }
   }
-  document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#121923' : '#eff5fb';
+  document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#000000' : '#f7f5f1';
   window.dispatchEvent(new Event(settingsEvent));
 }
 

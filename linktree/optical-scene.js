@@ -106,12 +106,17 @@ function paintBloom(ctx, width, height, [x, y, stops]) {
   ctx.restore();
 }
 
-function paintMonogram(ctx, width, height, studio) {
+function paintMonogram(ctx, width, height, studio, dark) {
   // Leave a quiet center for profile copy while keeping enough detail near
   // the shoulders to see each letter bend at a rounded edge.
-  paintLinear(ctx, width, height, 155, [[0, '#f7f2e8'], [.56, '#eeeae3'], [1, '#dcd6ce']]);
+  if (dark) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    paintLinear(ctx, width, height, 155, [[0, '#fcfaf5'], [.56, '#f3f0e9'], [1, '#e7e2d8']]);
+  }
   ctx.font = '500 12px system-ui';
-  ctx.fillStyle = '#4d4a46';
+  ctx.fillStyle = dark ? '#888' : '#4d4a46';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const tileWidth = 109;
@@ -127,7 +132,7 @@ function paintMonogram(ctx, width, height, studio) {
       const fromCenter = Math.hypot((x - .5 * width) / quietWidth, (y - .42 * height) / quietHeight);
       const fade = Math.max(0, Math.min(1, (fromCenter - .55) / .57));
       ctx.save();
-      ctx.globalAlpha = studio ? .018 + (y < 100 ? .19 : .08) * fade * fade * (3 - 2 * fade) : .082 + .44 * fade * fade * (3 - 2 * fade);
+      ctx.globalAlpha = studio ? .018 + (y < 100 ? .19 : .08) * fade * fade * (3 - 2 * fade) : .045 + .32 * fade * fade * (3 - 2 * fade);
       ctx.translate(x, y);
       ctx.rotate(tilt);
       ctx.fillText('taithai.app', 0, 0);
@@ -162,7 +167,7 @@ export async function createOpticalScene({ theme, background, dark, overlay, wid
     ctx.fillStyle = themedImage?.base ?? '#eeeae3';
     ctx.fillRect(0, 0, width, height);
   } else {
-    paintMonogram(ctx, width, height, theme === 'studio');
+    paintMonogram(ctx, width, height, theme === 'studio', dark);
   }
 
   const image = upload || (themedImage ? await getThemeImage(themedImage.url) : null);

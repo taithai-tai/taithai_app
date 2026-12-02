@@ -37,7 +37,7 @@ function installOptics(target, studio = false) {
   const motions = new Map();
   const publicPage = target.id === 'public-profile';
   const fixed = publicPage || studio;
-  const selector = studio ? '.studio-bar' : glassSelector;
+  const selector = studio ? '.studio-bar, .studio-bar-actions > .button, .studio-settings > summary, .home-link' : glassSelector;
   const motionOff = () => reducedMotion.matches || document.documentElement.dataset.motion === 'reduce';
   let renderer;
   let scene;
@@ -73,7 +73,7 @@ function installOptics(target, studio = false) {
     const next = { ...settings, width, height, scale };
     if (studio) {
       next.dark = document.documentElement.dataset.theme === 'dark';
-      next.overlay = next.dark ? .82 : .12;
+      next.overlay = next.dark ? 0 : .12;
     }
     if (!sameBackdrop(backdrop, next)) {
       scene = null;
@@ -116,7 +116,7 @@ function installOptics(target, studio = false) {
       const radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
       const motion = motions.get(node);
       panels.push({ x, y, width: rect.width, height: rect.height, radius,
-        kind: identity || studio ? 'identity' : 'link', tint: node.classList.contains('profile-link') ? settings.accent : undefined, press: motion?.press || 0,
+        kind: identity || node.classList.contains('studio-bar') ? 'identity' : 'link', tint: node.classList.contains('profile-link') ? settings.accent : undefined, press: motion?.press || 0,
         lightX: motion?.lightX || 0, lightY: motion?.lightY || 0 });
     }
     target.toggleAttribute('data-optical-ready', renderer.draw({ width, height, scale, scene, panels,
@@ -166,7 +166,12 @@ function installOptics(target, studio = false) {
   listen(target, 'scroll', schedule);
   listen(window, 'scroll', schedule);
   listen(window, 'resize', schedule);
-  listen(window, 'linktree:appearance', schedule);
+  listen(window, 'linktree:appearance', () => {
+    if (studio && backdrop?.dark !== (document.documentElement.dataset.theme === 'dark')) {
+      target.removeAttribute('data-optical-ready');
+    }
+    schedule();
+  });
   listen(window.visualViewport, 'resize', schedule);
   listen(opaque, 'change', schedule);
   listen(reducedMotion, 'change', () => {
@@ -189,6 +194,9 @@ function installOptics(target, studio = false) {
   const resize = new ResizeObserver(schedule);
   resize.observe(target);
   resize.observe(layer);
+  if (studio) {
+    for (const control of target.querySelectorAll(selector)) resize.observe(control);
+  }
 
   return {
     layer,

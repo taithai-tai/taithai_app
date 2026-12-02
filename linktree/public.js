@@ -1,6 +1,6 @@
 import { t } from './preferences.js';
 import { isValidUsername, loadPublicProfile } from './store.js';
-import { element, renderProfile } from './view.js';
+import { element, prependIcon, renderProfile } from './view.js';
 import { clearProfileOptics } from './optical-glass.js';
 
 const target = document.querySelector('#public-profile');
@@ -12,10 +12,12 @@ function showStatus(title, copy, canRetry = false) {
   clearProfileOptics(target);
   const status = element('div', 'public-state');
   const back = element('a', 'button button-quiet', t('ไปที่ Linktree Studio', 'Open Linktree Studio'));
+  prependIcon(back, 'link');
   back.href = '/linktree/';
   status.append(element('h1', '', t(...title)), element('p', '', t(...copy)));
   if (canRetry) {
     const retry = element('button', 'button button-bright', t('ลองอีกครั้ง', 'Retry'));
+    prependIcon(retry, 'reload');
     retry.type = 'button';
     retry.addEventListener('click', load);
     status.append(retry);
