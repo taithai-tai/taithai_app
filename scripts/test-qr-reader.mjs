@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const vendor = fs.readFileSync(path.join(root, 'QR Code Reader/vendor/jsQR.js'), 'utf8');
 const decoder = fs.readFileSync(path.join(root, 'QR Code Reader/qr-decoder.js'), 'utf8');
-const generatorSource = fs.readFileSync(path.join(root, 'QR Code Generator /vendor/qrcode.js'), 'utf8');
+const generatorSource = fs.readFileSync(path.join(root, 'assets/qrcode.js'), 'utf8');
 const generatorContext = vm.createContext({});
 vm.runInContext(generatorSource, generatorContext);
 const generator = generatorContext.qrcode;

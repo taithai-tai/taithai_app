@@ -21,7 +21,7 @@ const LINKTREE_DOCUMENT_HEADERS = Object.freeze({
     "default-src 'self'",
     "script-src 'self' https://www.gstatic.com https://apis.google.com",
     "connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app",
-    'frame-src https://accounts.google.com https://*.firebaseapp.com',
+    'frame-src https://accounts.google.com https://*.firebaseapp.com https://www.youtube-nocookie.com https://open.spotify.com',
     "img-src 'self' data: blob:",
     "style-src 'self' 'unsafe-inline'",
     "object-src 'none'",

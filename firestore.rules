@@ -81,35 +81,40 @@ service cloud.firestore {
     }
     function linktreeImage(value, maxSize) {
       return value is string && value.size() <= maxSize
-             && (value == '' || value.matches('data:image/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}'));
+             && (value == '' || value.matches('data:image/((jpeg|webp);base64,[A-Za-z0-9+/]+|png;base64,iVBORw0KGgo[A-Za-z0-9+/]+)={0,2}'));
     }
     function linktreeText(value, minSize, maxSize) {
       return value is string && value.size() >= minSize && value.size() <= maxSize
              && value.matches('[^\\x00-\\x1F\\x7F]*')
              && (minSize == 0 || value.matches('.*\\S.*'));
     }
-    function linktreeLink(value) {
-      let label = value.label;
-      let url = value.url;
-      return value.keys().hasOnly(['label', 'url'])
-             && label.size() <= 80 && label.matches('[^\\x00-\\x1F\\x7F]*[^\\x00-\\x20\\x7F][^\\x00-\\x1F\\x7F]*')
-             && url.size() <= 1024 && url.matches('https?://[^\\s/?#@]+([/?#][^\\s]*)?');
+    function linktreeLink(value, privateLink, allowedKeys) {
+      return value.get('hidden', false) == privateLink
+             && value.keys().hasOnly(allowedKeys)
+             && value.url.matches('(|https?://[^\\s/?#@]+([/?#][^\\s]*)?)')
+             && value.get('thumbnail', '').size() <= 20000;
     }
-    function linktreeLinks(values) {
+    function linktreeLinks(values, visibleCount) {
       let count = values.size();
-      return values is list && count <= 12
-             && (count <= 0 || linktreeLink(values[0]))
-             && (count <= 1 || linktreeLink(values[1]))
-             && (count <= 2 || linktreeLink(values[2]))
-             && (count <= 3 || linktreeLink(values[3]))
-             && (count <= 4 || linktreeLink(values[4]))
-             && (count <= 5 || linktreeLink(values[5]))
-             && (count <= 6 || linktreeLink(values[6]))
-             && (count <= 7 || linktreeLink(values[7]))
-             && (count <= 8 || linktreeLink(values[8]))
-             && (count <= 9 || linktreeLink(values[9]))
-             && (count <= 10 || linktreeLink(values[10]))
-             && (count <= 11 || linktreeLink(values[11]));
+      let allowedKeys = ['label', 'url', 'kind', 'subtitle', 'thumbnail', 'featured', 'hidden', 'position'];
+      return count <= 12
+             && (count <= 0 || linktreeLink(values[0], 0 >= visibleCount, allowedKeys))
+             && (count <= 1 || linktreeLink(values[1], 1 >= visibleCount, allowedKeys))
+             && (count <= 2 || linktreeLink(values[2], 2 >= visibleCount, allowedKeys))
+             && (count <= 3 || linktreeLink(values[3], 3 >= visibleCount, allowedKeys))
+             && (count <= 4 || linktreeLink(values[4], 4 >= visibleCount, allowedKeys))
+             && (count <= 5 || linktreeLink(values[5], 5 >= visibleCount, allowedKeys))
+             && (count <= 6 || linktreeLink(values[6], 6 >= visibleCount, allowedKeys))
+             && (count <= 7 || linktreeLink(values[7], 7 >= visibleCount, allowedKeys))
+             && (count <= 8 || linktreeLink(values[8], 8 >= visibleCount, allowedKeys))
+             && (count <= 9 || linktreeLink(values[9], 9 >= visibleCount, allowedKeys))
+             && (count <= 10 || linktreeLink(values[10], 10 >= visibleCount, allowedKeys))
+             && (count <= 11 || linktreeLink(values[11], 11 >= visibleCount, allowedKeys));
+    }
+    function linktreeBlocks(data) {
+      let visible = data.links;
+      let hidden = data.get('hiddenLinks', []);
+      return visible is list && hidden is list && linktreeLinks(visible.concat(hidden), visible.size());
     }
     function linktreePercent(value) {
       return value is int && value >= 0 && value <= 100;
@@ -117,7 +122,7 @@ service cloud.firestore {
     function linktreeProfileValid(data) {
       return data.keys().hasOnly(['username', 'displayName', 'bio', 'avatar', 'background',
                                    'theme', 'accent', 'textTone', 'buttonStyle', 'glass', 'overlay',
-                                   'alignment', 'published', 'links', 'revision', 'initialAccount'])
+                                   'alignment', 'published', 'links', 'hiddenLinks', 'revision', 'initialAccount'])
              && linktreeUsername(data.username) && linktreeText(data.displayName, 1, 80)
              && data.bio is string && data.bio.size() <= 360
              && data.bio.matches('[^\\x00-\\x08\\x0B-\\x1F\\x7F]*')
@@ -128,14 +133,26 @@ service cloud.firestore {
              && linktreePercent(data.glass) && linktreePercent(data.overlay)
              && data.alignment in ['center', 'left'] && data.published is bool
              && (!data.keys().hasAny(['initialAccount']) || (data.initialAccount == true && !data.published))
-             && linktreeLinks(data.links) && data.revision is int;
+             && linktreeBlocks(data) && data.revision is int;
     }
     function linktreeOwnsAfter(username) {
       return getAfter(linktreeDoc('linktreeNames', username)).data.uid == request.auth.uid;
     }
     function linktreeMirrorValid(data) {
       let publicDoc = linktreeDoc('linktreeProfiles', data.username);
-      return data.published ? getAfter(publicDoc).data == data : !existsAfter(publicDoc);
+      return data.published ? linktreePublicMatches(data, getAfter(publicDoc).data) : !existsAfter(publicDoc);
+    }
+    function linktreePublicMatches(ownerData, publicData) {
+      // The owner document separates private blocks from the visible list so
+      // the public document cannot mirror a hidden block or its position.
+      return !publicData.keys().hasAny(['hiddenLinks'])
+             && publicData.diff(ownerData).affectedKeys().hasOnly(['hiddenLinks']);
+    }
+    function linktreeProfileUpdateValid(before, after) {
+      return after.revision is int && after.revision == before.revision + 1
+             && (after.diff(before).affectedKeys().hasOnly(['username', 'revision'])
+                 ? linktreeUsername(after.username)
+                 : !after.get('initialAccount', false) && linktreeProfileValid(after));
     }
     function linktreeOldNameReleased(username) {
       return !existsAfter(linktreeDoc('linktreeNames', username))
@@ -148,11 +165,7 @@ service cloud.firestore {
                     && linktreeProfileValid(request.resource.data) && request.resource.data.revision == 1
                     && linktreeOwnsAfter(request.resource.data.username) && linktreeMirrorValid(request.resource.data);
       allow update: if linktreeVerified() && request.auth.uid == uid
-                    && linktreeProfileValid(request.resource.data)
-                    && request.resource.data.revision == resource.data.revision + 1
-                    && (!request.resource.data.get('initialAccount', false)
-                        || (resource.data.get('initialAccount', false)
-                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'revision'])))
+                    && linktreeProfileUpdateValid(resource.data, request.resource.data)
                     && linktreeOwnsAfter(request.resource.data.username) && linktreeMirrorValid(request.resource.data)
                     && (request.resource.data.username == resource.data.username || linktreeOldNameReleased(resource.data.username));
     }
@@ -168,7 +181,7 @@ service cloud.firestore {
       allow get: if true;
       allow create, update: if linktreeVerified() && linktreeOwnsAfter(username)
                             && request.resource.data.username == username && request.resource.data.published == true
-                            && getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data == request.resource.data;
+                            && linktreePublicMatches(getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data, request.resource.data);
       allow delete: if linktreeVerified()
                     && get(linktreeDoc('linktreeNames', username)).data.uid == request.auth.uid
                     && (getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data.username != username

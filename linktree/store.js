@@ -2,14 +2,18 @@ const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-fires
 const FIRESTORE_DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
 
 export const PROFILE_LIMITS = Object.freeze({
-  avatar: 64000, background: 420000, displayName: 80, bio: 360, links: 12, label: 80, url: 1024,
+  avatar: 64000, background: 420000, displayName: 80, bio: 360,
+  links: 12, label: 80, url: 1024, subtitle: 220, thumbnail: 20000,
 });
 export const PROFILE_THEMES = Object.freeze(['monogram', 'tidal', 'glacier', 'dusk', 'prism', 'ember', 'matcha', 'moon', 'pearl', 'orchid']);
+export const PROFILE_LINK_KINDS = Object.freeze([
+  'link', 'heading', 'text', 'social', 'youtube', 'spotify', 'event', 'milestone', 'quote',
+]);
 
 const usernamePattern = /^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9](?![\s\S])/;
 const controlCharacters = /[\x00-\x1f\x7f]/;
 const bioControlCharacters = /[\x00-\x08\x0b-\x1f\x7f]/;
-const embeddedImage = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+const embeddedImage = /^data:image\/(?:(?:jpeg|webp);base64,[A-Za-z0-9+/]+|png;base64,iVBORw0KGgo[A-Za-z0-9+/]+)={0,2}(?![\s\S])/;
 
 function profileError(code) {
   return Object.assign(new Error(code), { code });
@@ -85,13 +89,58 @@ function validateLinks(links) {
   if (!Array.isArray(links) || links.length > PROFILE_LIMITS.links) throw profileError('INVALID_LINKS');
   return Array.from(links, link => {
     const label = profileText(link?.label, PROFILE_LIMITS.label, controlCharacters, 'INVALID_LINK', true);
-    const url = normalizeLinkUrl(link?.url);
-    if (!url) throw profileError('INVALID_LINK');
-    return { label, url };
+    const kind = link.kind === undefined ? 'link' : link.kind;
+    if (!PROFILE_LINK_KINDS.includes(kind)) throw profileError('INVALID_LINK');
+    const noDestination = kind === 'heading' || kind === 'text';
+    const optionalDestination = kind === 'event' || kind === 'milestone' || kind === 'quote';
+    if (link.url !== undefined && typeof link.url !== 'string') throw profileError('INVALID_LINK');
+    const input = link.url ?? '';
+    const url = normalizeLinkUrl(input);
+    if (noDestination ? input !== '' : (!optionalDestination || input !== '') && !url) {
+      throw profileError('INVALID_LINK');
+    }
+    const saved = { label, url };
+    if (link.kind !== undefined) saved.kind = kind;
+    if (link.subtitle !== undefined) {
+      if (typeof link.subtitle !== 'string') throw profileError('INVALID_LINK');
+      saved.subtitle = profileText(
+        link.subtitle.replace(/\r\n?/g, '\n'), PROFILE_LIMITS.subtitle, bioControlCharacters, 'INVALID_LINK'
+      );
+    }
+    if (link.thumbnail !== undefined) saved.thumbnail = profileImage(link.thumbnail, PROFILE_LIMITS.thumbnail);
+    for (const option of ['featured', 'hidden']) {
+      if (link[option] === undefined) continue;
+      if (typeof link[option] !== 'boolean') throw profileError('INVALID_LINK');
+      saved[option] = link[option];
+    }
+    return saved;
   });
 }
 
-/** Return the exact public schema, so private account fields cannot be copied into a profile. */
+function splitProfileLinks(profile) {
+  const links = [];
+  const hiddenLinks = [];
+  profile.links.forEach((block, position) => {
+    if (block.hidden === true) hiddenLinks.push({ ...block, position });
+    else links.push(block);
+  });
+  const publicProfile = { ...profile, links };
+  const ownerProfile = hiddenLinks.length ? { ...publicProfile, hiddenLinks } : publicProfile;
+  return { ownerProfile, publicProfile };
+}
+
+function unpackProfile(data) {
+  if (!data?.hiddenLinks?.length) return data ?? null;
+  const { hiddenLinks, ...profile } = data;
+  const links = [...profile.links];
+  const ordered = [...hiddenLinks].sort((left, right) => (left.position ?? 0) - (right.position ?? 0));
+  for (const { position, ...block } of ordered) {
+    links.splice(Number.isInteger(position) && position >= 0 ? position : links.length, 0, block);
+  }
+  return { ...profile, links };
+}
+
+/** Validate editable fields without including identity or account metadata. */
 export function normalizeProfile(profile) {
   const username = normalizeUsername(profile?.username);
   if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
@@ -140,14 +189,15 @@ export function createProfileStore(db, { doc, getDocFromServer, runTransaction }
     if (previous?.published && (changingName || !saved.published)) {
       transaction.delete(publicRef(previous.username));
     }
-    transaction.set(ownerRef(user.uid), saved);
-    if (saved.published) transaction.set(publicRef(saved.username), saved);
+    const { ownerProfile, publicProfile } = splitProfileLinks(saved);
+    transaction.set(ownerRef(user.uid), ownerProfile);
+    if (saved.published) transaction.set(publicRef(saved.username), publicProfile);
     return saved;
   }
 
   async function assignUsername(user, username, keepExisting) {
     return runTransaction(db, async transaction => {
-      const previous = (await transaction.get(ownerRef(user.uid))).data();
+      const previous = unpackProfile((await transaction.get(ownerRef(user.uid))).data());
       requireOwner(user);
       if (previous && (keepExisting || previous.username === username)) return previous;
       await requireAvailableUsername(transaction, username);
@@ -163,7 +213,7 @@ export function createProfileStore(db, { doc, getDocFromServer, runTransaction }
       requireOwner(user);
       const snapshot = await getDocFromServer(ownerRef(user.uid));
       requireOwner(user);
-      return snapshot.exists() ? snapshot.data() : null;
+      return snapshot.exists() ? unpackProfile(snapshot.data()) : null;
     },
 
     async loadPublicProfile(username) {

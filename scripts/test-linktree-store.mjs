@@ -17,6 +17,7 @@ const users = {
   unverified: { uid: 'carol', email: 'carol@example.com', emailVerified: false },
 };
 let env, sdk, db, stores;
+const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAogB9euEucIAAAAASUVORK5CYII=';
 
 function profile(overrides = {}) {
   return { username: 'alice-links', displayName: 'อลิซ', bio: 'Studio\nBangkok', links: [{ label: 'Website', url: 'example.com' }], ...overrides };
@@ -60,6 +61,44 @@ test('validates English URL usernames, safe URLs, and public fields', () => {
   assert.equal(saved.ownerUid, undefined);
   assert.throws(() => normalizeProfile(profile({ avatar: 'data:image/svg+xml;base64,PHN2Zz4=' })), { code: 'INVALID_IMAGE' });
   assert.throws(() => normalizeProfile(profile({ glass: 121 })), { code: 'INVALID_APPEARANCE' });
+});
+
+test('normalizes rich blocks and PNGs while preserving the legacy link shape', () => {
+  const first = { label: 'Website', url: 'https://example.com/' };
+  const links = [
+    first,
+    { kind: 'heading', label: 'Heading' },
+    { kind: 'text', label: 'About', url: '', subtitle: 'Line 1\r\nLine 2' },
+    { kind: 'social', label: 'Social', url: 'https://example.com/@alice', hidden: true },
+    { kind: 'youtube', label: 'Video', url: 'https://youtu.be/example', featured: true, thumbnail: png },
+    { kind: 'spotify', label: 'Music', url: 'https://open.spotify.com/track/example', featured: false },
+    { kind: 'event', label: 'Event', url: 'https://example.com/event' },
+    { kind: 'milestone', label: 'Milestone', url: '' },
+    { kind: 'quote', label: 'Review', url: '' },
+  ];
+  const saved = normalizeProfile(profile({ links, avatar: png, background: png }));
+  assert.deepEqual(saved.links, [
+    first,
+    { ...links[1], url: '' },
+    { ...links[2], subtitle: 'Line 1\nLine 2' },
+    ...links.slice(3),
+  ]);
+  assert.equal(saved.avatar, png);
+  assert.equal(saved.background, png);
+  for (const block of [
+    { ...first, kind: 'unknown' },
+    { ...first, kind: 'heading' },
+    { ...first, kind: 'spotify', url: 'data:text/html,video' },
+    { ...first, featured: 'true' },
+    { ...first, hidden: 1 },
+    { ...first, subtitle: 'A'.repeat(PROFILE_LIMITS.subtitle + 1) },
+  ]) {
+    assert.throws(() => normalizeProfile(profile({ links: [block] })), { code: 'INVALID_LINK' });
+  }
+  assert.throws(() => normalizeProfile(profile({ avatar: 'data:image/png;base64,AAAA' })), { code: 'INVALID_IMAGE' });
+  assert.throws(() => normalizeProfile(profile({
+    links: [{ ...first, thumbnail: 'data:image/webp;base64,' + 'A'.repeat(PROFILE_LIMITS.thumbnail) }],
+  })), { code: 'INVALID_IMAGE' });
 });
 
 firebaseTest('drafts are private and only verified owners can save a profile', async () => {
@@ -155,7 +194,7 @@ firebaseTest('account username edits preserve draft and published content and us
   assert.deepEqual(await stores.alice.renameAccountUsername(users.alice, 'ALICE-STUDIO'), renamedPublic);
 });
 
-firebaseTest('rules enforce identical private and public data, one claim, bounded image data and every link', async () => {
+firebaseTest('rules enforce matching profile fields, one claim, bounded image data and every link', async () => {
   const links = Array.from({ length: PROFILE_LIMITS.links }, (_, index) => ({ label: 'เว็บไซต์ ' + index, url: 'https://example.com/' + index }));
   const base = normalizeProfile(profile({
     published: true,
@@ -171,7 +210,7 @@ firebaseTest('rules enforce identical private and public data, one claim, bounde
     { payload: full, publicData: { ...full, displayName: 'Different' } },
     { payload: { ...full, email: users.alice.email } },
     { payload: { ...full, initialAccount: true } },
-    { payload: { ...full, links: [...links.slice(0, 11), { ...links[11], url: 'javascript:alert(1)' }] } },
+    { payload: { ...full, links: [...links.slice(0, -1), { ...links.at(-1), url: 'javascript:alert(1)' }] } },
     { payload: { ...full, background: 'data:image/jpeg;base64,' + 'A'.repeat(420000) } },
   ]) {
     const batch = sdk.writeBatch(db.alice);
@@ -186,4 +225,75 @@ firebaseTest('rules enforce identical private and public data, one claim, bounde
   await assert.rejects(sdk.deleteDoc(nameDoc), { code: 'permission-denied' });
   const renamed = await stores.alice.saveProfile(users.alice, { ...saved, username: 'alice-renamed' }, saved.username);
   assert.equal((await stores.guest.loadPublicProfile(renamed.username)).avatar, saved.avatar);
+});
+
+firebaseTest('published profiles contain only the ordered visible blocks and never expose hidden thumbnails or URLs', async () => {
+  const website = { label: 'Website', url: 'https://example.com/' };
+  const hidden = { kind: 'youtube', label: 'Private demo', url: 'https://youtu.be/private-video', hidden: true, thumbnail: png };
+  const heading = { kind: 'heading', label: 'Projects', url: '' };
+  const music = { kind: 'spotify', label: 'Music', url: 'https://open.spotify.com/track/example', featured: true };
+  const privateLinks = [heading, hidden, website, music, website, hidden];
+  const visibleLinks = [heading, website, music, website];
+  const saved = await stores.alice.saveProfile(users.alice, profile({
+    published: true, links: privateLinks, avatar: png, background: png,
+  }));
+  const owner = await stores.alice.loadOwnProfile(users.alice);
+  assert.deepEqual(owner.links, privateLinks);
+  assert.deepEqual(await stores.guest.loadPublicProfile(saved.username), { ...saved, links: visibleLinks });
+  await assert.rejects(sdk.getDoc(sdk.doc(db.guest, 'linktreeAccounts', users.alice.uid)), { code: 'permission-denied' });
+  const ownerRef = sdk.doc(db.alice, 'linktreeAccounts', users.alice.uid);
+  const publicRef = sdk.doc(db.alice, 'linktreeProfiles', saved.username);
+  const stored = (await sdk.getDoc(ownerRef)).data();
+  assert.deepEqual(stored.links, visibleLinks);
+  assert.deepEqual(stored.hiddenLinks, [{ ...hidden, position: 1 }, { ...hidden, position: 5 }]);
+  const revision = saved.revision + 1;
+  for (const invalidLinks of [
+    privateLinks,
+    [heading, website, { ...hidden, hidden: false }, music, website],
+    [music, heading, website, website],
+    [heading, website, music],
+  ]) {
+    const batch = sdk.writeBatch(db.alice);
+    batch.set(ownerRef, { ...stored, revision });
+    batch.set(publicRef, { ...saved, revision, links: invalidLinks });
+    await assert.rejects(batch.commit(), { code: 'permission-denied' });
+  }
+  await assert.rejects(sdk.updateDoc(publicRef, { hiddenLinks: stored.hiddenLinks }), { code: 'permission-denied' });
+  await assert.rejects(sdk.updateDoc(publicRef, { links: privateLinks }), { code: 'permission-denied' });
+  const renamed = await stores.alice.renameAccountUsername(users.alice, 'alice-rich');
+  assert.equal(await stores.guest.loadPublicProfile(saved.username), null);
+  assert.deepEqual(await stores.guest.loadPublicProfile(renamed.username), { ...renamed, links: visibleLinks });
+});
+
+firebaseTest('all supported rich blocks publish with maximum encoded images', async () => {
+  function maxImage(format, limit) {
+    const prefix = format === 'png' ? 'data:image/png;base64,iVBORw0KGgo' : 'data:image/webp;base64,';
+    return prefix + 'A'.repeat(limit - prefix.length);
+  }
+  const thumbnail = maxImage('png', PROFILE_LIMITS.thumbnail);
+  const links = Array.from({ length: PROFILE_LIMITS.links }, (_, index) => ({
+    label: String(index).padEnd(PROFILE_LIMITS.label, 'ก'),
+    url: ('https://example.com/' + index + '/').padEnd(PROFILE_LIMITS.url, 'a'),
+    kind: 'link',
+    subtitle: 'ย'.repeat(PROFILE_LIMITS.subtitle),
+    thumbnail,
+    featured: true,
+    hidden: index % 3 === 0,
+  }));
+  const saved = await stores.alice.saveProfile(users.alice, profile({
+    published: true,
+    links,
+    avatar: maxImage('png', PROFILE_LIMITS.avatar),
+    background: maxImage('webp', PROFILE_LIMITS.background),
+  }));
+  assert.equal(saved.links.length, PROFILE_LIMITS.links);
+  assert.deepEqual((await stores.guest.loadPublicProfile(saved.username)).links, links.filter(block => !block.hidden));
+  assert.deepEqual((await stores.alice.loadOwnProfile(users.alice)).links, links);
+  const next = await stores.alice.saveProfile(users.alice, {
+    ...saved,
+    links: [{ ...links[0], hidden: false }, ...links.slice(1)],
+  }, saved.username);
+  const renamed = await stores.alice.renameAccountUsername(users.alice, 'max-content');
+  assert.deepEqual((await stores.guest.loadPublicProfile(renamed.username)).links, next.links.filter(block => !block.hidden));
+  assert.equal(await stores.guest.loadPublicProfile(saved.username), null);
 });

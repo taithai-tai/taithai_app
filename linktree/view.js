@@ -1,4 +1,5 @@
 import { normalizeLinkUrl } from './store.js';
+import { updateProfileOptics } from './optical-glass.js';
 
 export const THEMES = Object.freeze({
   monogram: { name: 'Taithai Monogram', accent: '#59524b', textTone: 'dark', overlay: 4 },
@@ -27,6 +28,13 @@ const icons = {
   desktop: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   external: '<path d="M13 5h6v6m0-6-8 8m6 0v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4"/>',
+  qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h3v3m-6 0v-3m6-3v-1"/>',
+  play: '<path d="m9 5 11 7-11 7z"/>',
+  music: '<path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-3-2 3 3 0 0 1 3 2Zm11-2a3 3 0 1 1-3-2 3 3 0 0 1 3 2Z"/>',
+  social: '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="5" r="2.5"/><circle cx="17" cy="19" r="2.5"/><path d="m8 10 7-4m-7 8 7 4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  flag: '<path d="M5 21V4m0 1c4-5 9 3 14-1v9c-5 4-10-4-14 1"/>',
+  quote: '<path d="M10 7a5 5 0 0 0-5 5v4h5v-4H7m12-5a5 5 0 0 0-5 5v4h5v-4h-3"/>',
   up: '<path d="m7 14 5-5 5 5"/>',
   down: '<path d="m7 10 5 5 5-5"/>',
 };
@@ -48,7 +56,7 @@ export function element(tag, className, copy) {
 }
 
 function embeddedRaster(value) {
-  return typeof value === 'string' && /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+  return typeof value === 'string' && /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
 
 function fallbackAvatar(container, name) {
@@ -62,19 +70,133 @@ function fallbackAvatar(container, name) {
   container.textContent = first.toLocaleUpperCase();
 }
 
+function embedSource(kind, href) {
+  const url = new URL(href);
+  if (kind === 'youtube') {
+    const [, part, id] = url.pathname.split('/');
+    let video;
+    if (url.hostname === 'youtu.be') video = part;
+    if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+      video = part === 'watch' ? url.searchParams.get('v') : ['shorts', 'embed', 'live'].includes(part) ? id : '';
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(video || '') ? 'https://www.youtube-nocookie.com/embed/' + video : '';
+  }
+  if (kind === 'spotify' && url.hostname === 'open.spotify.com') {
+    const match = url.pathname.match(/^\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{22})\/?$/);
+    return match ? 'https://open.spotify.com/embed/' + match[1] + '/' + match[2] : '';
+  }
+  return '';
+}
+
+function renderPlayer(link, preview, href, label) {
+  if (!['youtube', 'spotify'].includes(link.kind)) return null;
+  const source = embedSource(link.kind, href);
+  if (!source) return null;
+  const player = element('div', 'profile-player');
+  player.dataset.media = link.kind;
+  const trigger = element(preview ? 'span' : 'button', 'profile-play');
+  const icon = element('span');
+  addIcon(icon, link.kind === 'youtube' ? 'play' : 'music');
+  trigger.append(icon, document.createTextNode(link.kind === 'youtube' ? 'เล่นวิดีโอ' : 'เปิดเครื่องเล่น Spotify'));
+  if (!preview) {
+    trigger.type = 'button';
+    trigger.addEventListener('click', () => {
+      const frame = element('iframe');
+      frame.title = label;
+      frame.allow = 'encrypted-media; fullscreen; picture-in-picture';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = source;
+      player.replaceChildren(frame);
+      frame.focus();
+    }, { once: true });
+  }
+  player.append(trigger);
+  return player;
+}
+
+function renderStory(link, preview, label) {
+  const config = {
+    event: { icon: 'calendar', action: 'รายละเอียดอีเวนต์' },
+    milestone: { icon: 'flag', action: 'ดูรายละเอียด' },
+    quote: { icon: 'quote', action: 'ดูที่มา' },
+  }[link.kind];
+  const story = element('div', 'profile-story');
+  const icon = element('span', 'profile-story-icon');
+  addIcon(icon, config.icon);
+  const copy = element('div', 'profile-story-copy');
+  if (link.kind === 'quote' && link.subtitle) {
+    copy.append(element('blockquote', '', link.subtitle), element('p', 'profile-story-byline', label));
+  } else {
+    copy.append(element(preview ? 'h4' : 'h2', '', label));
+    if (link.subtitle) copy.append(element('p', '', link.subtitle));
+  }
+  if (embeddedRaster(link.thumbnail)) {
+    const image = element('img', 'profile-story-image');
+    image.alt = '';
+    image.src = link.thumbnail;
+    image.loading = 'lazy';
+    copy.append(image);
+  }
+  const href = normalizeLinkUrl(link.url);
+  if (href) {
+    const more = element(preview ? 'span' : 'a', 'profile-story-action', config.action);
+    if (!preview) {
+      more.href = href;
+      more.rel = 'noopener noreferrer ugc';
+    }
+    copy.append(more);
+  }
+  story.append(icon, copy);
+  return story;
+}
+
 function profileLink(link, preview) {
   const label = String(link?.label ?? '').trim();
+  if (!label || link.hidden) return null;
+  if (link.kind === 'heading') {
+    const section = element('div', 'profile-section-label');
+    section.append(element(preview ? 'h4' : 'h2', '', label));
+    if (link.subtitle) section.append(element('p', '', link.subtitle));
+    return section;
+  }
+  if (link.kind === 'text') {
+    const note = element('div', 'profile-note');
+    note.append(element('strong', '', label));
+    if (link.subtitle) note.append(element('p', '', link.subtitle));
+    return note;
+  }
+  if (['event', 'milestone', 'quote'].includes(link.kind)) return renderStory(link, preview, label);
   const href = normalizeLinkUrl(link?.url);
-  if (!label || !href) return null;
+  if (!href) return null;
   const card = element(preview ? 'span' : 'a', 'profile-link profile-glass');
   if (!preview) {
     card.href = href;
     card.rel = 'noopener noreferrer ugc';
   }
-  const icon = element('span', 'profile-link-icon');
-  addIcon(icon, 'link');
-  card.append(icon, element('span', 'profile-link-name', label));
-  return card;
+  const social = link.kind === 'social';
+  const image = embeddedRaster(link.thumbnail);
+  if (social) card.classList.add('profile-social-link');
+  if (link.featured && !social) card.classList.add('profile-featured-link');
+  if (image) {
+    const thumbnail = element('img', 'profile-link-thumb');
+    thumbnail.src = link.thumbnail;
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    card.append(thumbnail);
+  } else {
+    const icon = element('span', 'profile-link-icon');
+    addIcon(icon, { social: 'social', youtube: 'play', spotify: 'music' }[link.kind] || 'link');
+    card.append(icon);
+  }
+  const text = element('span', 'profile-link-copy');
+  text.append(element('span', 'profile-link-name', label));
+  if (link.subtitle && !social) text.append(element('span', 'profile-link-subtitle', link.subtitle));
+  card.append(text);
+  const player = renderPlayer(link, preview, href, label);
+  if (!player) return card;
+  const group = element('div', 'profile-media-link');
+  group.append(card, player);
+  return group;
 }
 
 export function renderProfile(target, profile, { preview = false } = {}) {
@@ -131,16 +253,20 @@ export function renderProfile(target, profile, { preview = false } = {}) {
   identity.append(avatar, details);
   content.append(identity);
 
-  const cards = (profile.links || []).map(link => profileLink(link, preview)).filter(Boolean);
-  if (cards.length) {
-    const list = element('ul', 'profile-links');
-    list.setAttribute('aria-label', 'ลิงก์ของ ' + (caption || 'คุณ'));
-    for (const card of cards) {
-      const item = element('li');
-      item.append(card);
-      list.append(item);
+  let group;
+  for (const link of profile.links || []) {
+    const card = profileLink(link, preview);
+    if (!card) continue;
+    const social = link.kind === 'social';
+    if (!group || social !== group.social) {
+      const list = element('ul', social ? 'profile-socials' : 'profile-links');
+      list.setAttribute('aria-label', social ? 'ช่องทางโซเชียล' : 'ลิงก์ของ ' + (caption || 'คุณ'));
+      content.append(list);
+      group = { list, social };
     }
-    content.append(list);
+    const item = element('li');
+    item.append(card);
+    group.list.append(item);
   }
 
   const footer = element(preview ? 'span' : 'a', 'profile-brand');
@@ -149,21 +275,6 @@ export function renderProfile(target, profile, { preview = false } = {}) {
   addIcon(brandIcon, 'link');
   footer.append(brandIcon, document.createTextNode('Taithai Linktree'));
   content.append(footer);
-  target.replaceChildren(wall, content);
-}
-
-export function enableGlassLighting(target) {
-  const feedback = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
-  let previous;
-  target.addEventListener('pointermove', event => {
-    if (!feedback.matches) return;
-    const card = event.target.closest('.profile-glass');
-    if (card !== previous) previous?.style.removeProperty('--reflection');
-    previous = card;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = Math.max(0, Math.min(100, Math.round((event.clientX - rect.left) / rect.width * 100)));
-    card.style.setProperty('--reflection', x + '%');
-  }, { passive: true });
-  target.addEventListener('pointerleave', () => previous?.style.removeProperty('--reflection'), { passive: true });
+  updateProfileOptics(target, wall, content, { theme, background: hasCustomBackground ? profile.background : '',
+    dark: profile.textTone === 'light', overlay, glass });
 }

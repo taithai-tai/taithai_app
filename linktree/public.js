@@ -1,11 +1,11 @@
 import { isValidUsername, loadPublicProfile } from './store.js';
-import { element, enableGlassLighting, renderProfile } from './view.js';
+import { element, renderProfile } from './view.js';
+import { clearProfileOptics } from './optical-glass.js';
 
 const target = document.querySelector('#public-profile');
 const username = window.location.pathname.match(/^\/linktree\/([^/]+)\/?$/)?.[1] || '';
-enableGlassLighting(target);
-
 function showStatus(title, copy, canRetry = false) {
+  clearProfileOptics(target);
   const status = element('div', 'public-state');
   const back = element('a', 'button button-quiet', 'ไปที่ Linktree Studio');
   back.href = '/linktree/';
