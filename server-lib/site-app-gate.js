@@ -16,6 +16,21 @@ export const NO_STORE_HEADERS = Object.freeze({
   'X-Content-Type-Options': 'nosniff',
 });
 const PRIVATE_HEADERS = { ...NO_STORE_HEADERS, 'X-Robots-Tag': 'noindex, nofollow, noarchive' };
+const LINKTREE_DOCUMENT_HEADERS = Object.freeze({
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' https://www.gstatic.com https://apis.google.com",
+    "connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app",
+    'frame-src https://accounts.google.com https://*.firebaseapp.com',
+    "img-src 'self' data: blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; '),
+  'Referrer-Policy': 'no-referrer',
+});
 const ownerCache = new Map();
 
 function json(data, status = 200, headers = {}) {
@@ -122,13 +137,18 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
       if (!settings?.valid || !settings.apps?.[app.id]) return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };
       visibility = app.locked ? 'private' : settings.apps[app.id].visibility;
     }
-    const headers = { ...(isDocumentRequest(request, pathname) ? NO_STORE_HEADERS : {}), ...(visibility !== 'public' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}) };
+    const documentRequest = isDocumentRequest(request, pathname);
+    const headers = {
+      ...(documentRequest ? NO_STORE_HEADERS : {}),
+      ...(documentRequest && app.id === 'linktree' ? LINKTREE_DOCUMENT_HEADERS : {}),
+      ...(visibility !== 'public' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}),
+    };
     if (visibility === 'public' || visibility === 'unlisted') return { response: null, headers, app, visibility };
     if (visibility !== 'private') return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };
     let owner;
     try { owner = await verifyOwner(readCookie(request)); } catch { return { response: error('APP_AUTH_UNAVAILABLE', 503), headers: {}, app }; }
     if (owner) return { response: null, headers: PRIVATE_HEADERS, app, visibility };
-    if (!isDocumentRequest(request, pathname)) return { response: error('APP_PRIVATE', 403), headers: {}, app };
+    if (!documentRequest) return { response: error('APP_PRIVATE', 403), headers: {}, app };
     const next = url.pathname + url.search;
     const destination = new URL('/app-access/', url.origin);
     destination.searchParams.set('app', app.id);

@@ -81,7 +81,13 @@ test('Meemon requires the owner session on documents, assets, and timer API rout
     assert.equal(allowed.response, null, path);
     assert.match(allowed.headers['Cache-Control'], /private, no-store/, path);
   }
-  assert.equal((await gate(request('/linktree/ada'))).response, null);
+  for (const path of ['/linktree/', '/linktree/ada/']) {
+    const publicPage = await gate(request(path));
+    assert.equal(publicPage.response, null);
+    assert.match(publicPage.headers['Content-Security-Policy'], /frame-ancestors 'self'/);
+    assert.equal(publicPage.headers['Referrer-Policy'], 'no-referrer');
+  }
+  assert.equal((await gate(request('/linktree/studio.js'))).headers['Content-Security-Policy'], undefined);
 });
 
 test('Firebase lookup is authoritative: owner claims alone cannot authenticate, expiration and project are checked', async () => {
