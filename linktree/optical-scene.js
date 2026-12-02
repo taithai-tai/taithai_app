@@ -127,7 +127,7 @@ function paintMonogram(ctx, width, height, studio) {
       const fromCenter = Math.hypot((x - .5 * width) / quietWidth, (y - .42 * height) / quietHeight);
       const fade = Math.max(0, Math.min(1, (fromCenter - .55) / .57));
       ctx.save();
-      ctx.globalAlpha = studio ? .025 + .23 * fade * fade * (3 - 2 * fade) : .082 + .44 * fade * fade * (3 - 2 * fade);
+      ctx.globalAlpha = studio ? .018 + (y < 100 ? .19 : .08) * fade * fade * (3 - 2 * fade) : .082 + .44 * fade * fade * (3 - 2 * fade);
       ctx.translate(x, y);
       ctx.rotate(tilt);
       ctx.fillText('taithai.app', 0, 0);

@@ -23,15 +23,18 @@
       <div class="studio-bar-actions">
         <a class="home-link" href="/#apps" aria-label="Explore Taithai Apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
         <button class="button button-quiet" id="session-action" type="button" disabled data-th="กำลังตรวจสอบบัญชี" data-en="Checking account">กำลังตรวจสอบบัญชี</button>
+        <details class="studio-settings">
+          <summary class="button button-quiet"><span data-th="การแสดงผล" data-en="Appearance">การแสดงผล</span></summary>
+          <div class="appearance-bar" data-linktree-controls></div>
+        </details>
       </div>
     </div>
-    <div class="appearance-bar" data-linktree-controls></div>
   </header>
   <main class="workspace" id="studio-main">
     <div class="workspace-heading">
       <div>
         <h1>Linktree Studio</h1>
-        <p data-th="จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว" data-en="Design your profile and share everything with one URL">จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว</p>
+        <p data-th="จัดโปรไฟล์และแชร์ทุกลิงก์ในหน้าเดียว" data-en="Edit your profile and share it with one link">จัดโปรไฟล์และแชร์ทุกลิงก์ในหน้าเดียว</p>
       </div>
       <button class="button button-quiet preview-jump" id="preview-jump" type="button"><span data-icon="eye" aria-hidden="true"></span> <span data-th="ดูตัวอย่าง" data-en="Preview">ดูตัวอย่าง</span></button>
     </div>
@@ -125,15 +128,15 @@
             <button type="button" aria-pressed="false" aria-label="มุมมองเดสก์ท็อป" title="มุมมองเดสก์ท็อป" data-device="desktop" data-icon="desktop" data-th-aria-label="มุมมองเดสก์ท็อป" data-en-aria-label="Desktop preview" data-th-title="มุมมองเดสก์ท็อป" data-en-title="Desktop preview"></button>
           </div>
         </div>
-        <div class="preview-stage" id="preview-stage" data-device="phone">
-          <div class="device-shell"><div class="profile-view" id="profile-preview"></div></div>
-        </div>
         <div class="preview-address">
           <span data-icon="globe" aria-hidden="true"></span>
           <span id="profile-address"><span>taithai.app/linktree/</span><strong id="address-username">your-name</strong></span>
           <button class="button icon-button button-quiet" id="copy-url" aria-label="คัดลอกลิงก์โปรไฟล์" title="คัดลอกลิงก์โปรไฟล์" data-icon="copy" type="button" hidden data-th-aria-label="คัดลอกลิงก์โปรไฟล์" data-en-aria-label="Copy profile link" data-th-title="คัดลอกลิงก์โปรไฟล์" data-en-title="Copy profile link"></button>
           <button class="button icon-button button-quiet" id="share-qr" aria-label="แสดง QR Code" title="แสดง QR Code" aria-haspopup="dialog" data-icon="qr" type="button" hidden data-th-aria-label="แสดง QR Code" data-en-aria-label="Show QR code" data-th-title="แสดง QR Code" data-en-title="Show QR code"></button>
           <a class="button icon-button button-quiet" id="open-profile" aria-label="เปิดหน้าที่เผยแพร่" title="เปิดหน้าที่เผยแพร่" data-icon="external" target="_blank" rel="noopener" hidden data-th-aria-label="เปิดหน้าที่เผยแพร่" data-en-aria-label="Open published profile" data-th-title="เปิดหน้าที่เผยแพร่" data-en-title="Open published profile"></a>
+        </div>
+        <div class="preview-stage" id="preview-stage" data-device="phone">
+          <div class="device-shell"><div class="profile-view" id="profile-preview"></div></div>
         </div>
         <button type="button" class="unpublish" id="unpublish" hidden data-th="ยกเลิกเผยแพร่" data-en="Unpublish">ยกเลิกเผยแพร่</button>
       </section>

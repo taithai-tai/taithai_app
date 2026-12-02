@@ -40,11 +40,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .brand-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--raised); color: var(--accent); }
 .home-link { min-height: 2.75rem; gap: .5rem; color: var(--secondary); font-size: .875rem; padding-inline: .5rem; }
 .home-link:hover { color: var(--accent); }
-.workspace { padding-block: clamp(1.5rem, 4vw, 3rem) 3rem; }
+.workspace { padding-block: clamp(1.5rem, 3vw, 2.5rem) 3rem; }
 .workspace-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .workspace-heading h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.16; letter-spacing: -.03em; font-weight: 560; }
 .workspace-heading p { color: var(--secondary); margin-top: .5rem; }
-.workspace-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.workspace-grid { display: grid; grid-template-columns: minmax(20rem, 5fr) minmax(0, 7fr); align-items: start; gap: 1.5rem; }
 .glass-panel {
   min-width: 0; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface);
   box-shadow: 0 2px 8px #29201908;
@@ -433,7 +433,7 @@ body.studio[data-optical-ready] > .studio-optics canvas { visibility: visible; }
 .service-results { display:grid; grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); gap: .375rem; max-height: 17rem; overflow: auto; padding: .25rem; }
 .service-results button { justify-content: flex-start; }
 @media (min-width: 45.01rem) {
-  [data-linktree-material="glass"] .preview-panel { top: 7.25rem; }
+  [data-linktree-material="glass"] .preview-panel { top: 5.5rem; }
 }
 :root[data-theme="dark"] .field-note a { color: #a6e1fa; }
 :root[data-theme="dark"] .unpublish { color: #ffb5b2; }
@@ -455,3 +455,38 @@ body.studio[data-optical-ready] > .studio-optics canvas { visibility: visible; }
 [data-optical-ready][data-button-style="glass"] .profile-link { border-color: transparent; }
 .qr-credit { text-align: center; font-size: .8125rem; margin-block: .5rem 1rem; color: var(--secondary); }
 .qr-credit a { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Studio keeps the editing controls quiet so the profile preview carries the artwork. */
+.studio-settings { position: relative; }
+.studio-settings > summary { list-style: none; cursor: pointer; }
+.studio-settings > summary::-webkit-details-marker { display: none; }
+.studio-settings[open] > summary { border-color: var(--focus); }
+.studio-settings .appearance-bar {
+  position: absolute; z-index: 6; inset-inline-end: 0; inset-block-start: calc(100% + .5rem);
+  display: grid; justify-content: stretch; width: min(16rem, calc(100vw - 2rem));
+  padding: .75rem; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 1rem; box-shadow: 0 8px 24px #16141120;
+}
+.studio-settings .appearance-bar label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: .75rem; }
+.studio-bar { position: relative; z-index: 4; }
+.studio-bar .home-link { white-space: nowrap; }
+.preview-panel { padding: 1.25rem; gap: .875rem; }
+.preview-address {
+  padding: .375rem .625rem; border: 1px solid var(--line);
+  background: var(--paper); border-radius: .75rem;
+}
+#profile-address { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .75rem; }
+.preview-stage { height: clamp(30rem, 63vh, 38rem); }
+.public-page .profile-content { gap: 1rem; padding-block: clamp(2rem, 8vh, 4.5rem) 3rem; }
+.public-page .profile-identity { padding: 1.5rem; }
+.public-page .profile-footer { margin-top: .75rem; padding-top: 1rem; }
+.public-page .profile-footer .profile-brand { min-height: 2.75rem; }
+@media (max-width: 48rem) {
+  .studio-bar-inner { flex-wrap: wrap; gap: .5rem; padding-block: .5rem; }
+  .studio-bar-actions { gap: .375rem; flex-wrap: wrap; }
+  .studio-bar .home-link { white-space: normal; }
+  .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-linktree-material] .preview-panel { position: relative; top: auto; padding: .75rem; }
+  .preview-jump { display: inline-flex; }
+  .preview-stage { height: 29rem; }
+}
