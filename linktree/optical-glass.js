@@ -71,8 +71,9 @@ function installOptics(target, studio = false) {
     const scale = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height),
       Math.sqrt(2250000 / (width * height)));
     const next = { ...settings, width, height, scale };
+    const darkMode = document.documentElement.dataset.theme === 'dark';
     if (studio) {
-      next.dark = document.documentElement.dataset.theme === 'dark';
+      next.dark = darkMode;
       next.overlay = next.dark ? 0 : .12;
     }
     if (!sameBackdrop(backdrop, next)) {
@@ -120,7 +121,7 @@ function installOptics(target, studio = false) {
         lightX: motion?.lightX || 0, lightY: motion?.lightY || 0 });
     }
     target.toggleAttribute('data-optical-ready', renderer.draw({ width, height, scale, scene, panels,
-      dark: next.dark, glass: settings.glass }) === true);
+      dark: next.dark, darkMode, glass: settings.glass }) === true);
     if (moving) schedule();
   }
 

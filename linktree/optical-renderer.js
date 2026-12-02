@@ -27,6 +27,7 @@ uniform float u_radius;
 uniform float u_coverage;
 uniform float u_glass;
 uniform float u_dark;
+uniform bool u_darkMode;
 uniform float u_deep;
 uniform float u_press;
 uniform bool u_lens;
@@ -96,6 +97,11 @@ void main() {
   float shine = pow(max(direction, 0.0), 2.8) * shoulder * shoulder;
   float strength = (0.24 + luminance(reflected) * 0.45) * (1.0 + 0.28 * u_press);
   vec3 reflection = clamp(reflected + vec3(0.24), 0.0, 1.0);
+  if (u_darkMode) {
+    // Borrow the local glass color so bright scenery cannot turn the rim white.
+    reflection = mix(material, reflected, 0.35) + vec3(0.035);
+    strength *= 0.65;
+  }
   material = mix(material, reflection, fresnel * shoulder + shine * strength * 0.77);
   material *= 1.0 - pow(max(-direction, 0.0), 2.6) * shoulder * shoulder * 0.09;
   gl_FragColor = vec4(clamp(material, 0.0, 1.0), coverage);
@@ -130,7 +136,7 @@ function buildProgram(gl) {
 
 const uniforms = [
   'origin', 'extent', 'viewport', 'scene', 'bounds', 'light', 'radius',
-  'coverage', 'glass', 'dark', 'deep', 'press', 'lens', 'tint',
+  'coverage', 'glass', 'dark', 'darkMode', 'deep', 'press', 'lens', 'tint',
 ];
 
 /** CSS-pixel geometry; top-left origin. Pass a new scene object when its pixels change. */
@@ -184,7 +190,7 @@ export function createOpticalRenderer(canvas) {
   }
 
   return {
-    draw({ width, height, scale, scene, panels, dark, glass }) {
+    draw({ width, height, scale, scene, panels, dark, darkMode, glass }) {
       if (!alive || gl.isContextLost() || !(width > 0 && height > 0 && scale > 0) ||
           !(scene?.width > 0 && scene?.height > 0) || scene.width > textureLimit || scene.height > textureLimit) {
         return false;
@@ -212,6 +218,7 @@ export function createOpticalRenderer(canvas) {
       gl.uniform1f(uniform.coverage, 0.8 / dpr);
       gl.uniform1f(uniform.glass, Math.min(1, Math.max(0, glass ?? 0.55)));
       gl.uniform1f(uniform.dark, Number(Boolean(dark)));
+      gl.uniform1i(uniform.darkMode, Number(Boolean(darkMode)));
       const bleed = Math.max(1, 1 / dpr);
       for (const panel of panels) {
         const { x, y, width: w, height: h, radius, kind, press = 0, lightX = 0, lightY = 0, tint } = panel;
