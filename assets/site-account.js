@@ -217,7 +217,7 @@ export async function initAccountPage(options = {}) {
     form.append(field, submit);
     form.addEventListener('submit', saveUsername);
     const path = '/linktree/' + username.profile.username;
-    const address = username.profile.published ? link('taithai.app' + path, path) : element('span', 'taithai.app' + path);
+    const address = username.profile.published ? link('taith.app' + path, 'https://taith.app' + path) : element('span', 'taith.app' + path);
     address.id = 'accountLinktreeUrl';
     address.dir = 'ltr';
     address.style.overflowWrap = 'anywhere';

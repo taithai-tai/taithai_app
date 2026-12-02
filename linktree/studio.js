@@ -169,7 +169,9 @@ tabs.forEach((tab, index) => {
 });
 
 function shareUrl(username) {
-  return new URL('/linktree/' + username + '/', window.location.origin).href;
+  const origin = ['taithai.app', 'www.taithai.app', 'taith.app'].includes(location.hostname)
+    ? 'https://taith.app' : location.origin;
+  return new URL('/linktree/' + username + '/', origin).href;
 }
 
 function updatePreview() {

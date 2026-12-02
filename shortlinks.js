@@ -43,7 +43,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'สร้างลิงก์ไม่สำเร็จ');
       const short = new URL(data.shortUrl);
-      if (short.origin !== 'https://taithai.app' || !/^\/S\/g-[A-Za-z0-9_]{5,30}\/$/.test(short.pathname)) {
+      if (!['https://taith.app', 'https://taithai.app'].includes(short.origin) || !/^\/S\/g-[A-Za-z0-9_]{5,30}\/$/.test(short.pathname)) {
         throw new Error('ลิงก์ที่ได้รับไม่ถูกต้อง');
       }
       try {

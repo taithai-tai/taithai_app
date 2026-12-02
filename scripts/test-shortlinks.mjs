@@ -18,7 +18,7 @@ let response = await request('POST', {}, { url: destination }, provider);
 assert.equal(response.statusCode, 201);
 assert.equal(submitted, destination);
 const created = JSON.parse(response.body);
-assert.equal(created.shortUrl, 'https://taithai.app/S/g-Abc123/');
+assert.equal(created.shortUrl, 'https://taith.app/S/g-Abc123/');
 // Resolution uses the code alone, with no cookies or browser storage.
 response = await request('GET', { code: created.code });
 assert.equal(response.statusCode, 302);

@@ -73,7 +73,7 @@ export function createHandler(fetchImpl = fetch) {
       if (short.origin !== 'https://is.gd' || !/^[A-Za-z0-9_]{5,30}$/.test(token)) {
         return json(502, { error: 'บริการลิงก์ย่อตอบกลับไม่ถูกต้อง' });
       }
-      return json(201, { code: `g-${token}`, shortUrl: `https://taithai.app/S/g-${token}/` });
+      return json(201, { code: `g-${token}`, shortUrl: `https://taith.app/S/g-${token}/` });
     } catch {
       return json(503, { error: 'เชื่อมต่อบริการลิงก์ย่อไม่ได้ กรุณาลองใหม่' });
     }

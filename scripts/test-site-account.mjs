@@ -155,14 +155,14 @@ test('account username loads on Google sign-in and renaming updates the publishe
   await app.document.getElementById('accountSignIn').fire('click');
   assert.deepEqual(loads, ['u1']);
   assert.equal(app.document.getElementById('accountUsernameInput').value, 'taithai-7');
-  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/taithai-7');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, 'https://taith.app/linktree/taithai-7');
   const input = app.document.getElementById('accountUsernameInput');
   input.value = '  New_Name '; await input.fire('input');
   app.language('th');
   assert.equal(app.document.getElementById('accountUsernameInput').value, '  New_Name ');
   await app.document.getElementById('accountUsernameForm').fire('submit');
   assert.deepEqual(renames, [['u1', 'new_name']]);
-  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/new_name');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, 'https://taith.app/linktree/new_name');
   assert.equal(app.document.getElementById('accountDisplayName').value, 'Taithai');
   assert.equal(app.document.getElementById('accountUsernameNotice').textContent, 'บันทึกชื่อผู้ใช้แล้ว');
   app.controller.destroy();
@@ -193,7 +193,7 @@ test('unavailable usernames can retry and invalid or taken drafts remain editabl
   assert.equal(writes, 1);
   assert.equal(app.document.getElementById('accountUsernameInput').value, 'occupied');
   assert.match(app.document.getElementById('accountUsernameNotice').textContent, /taken/);
-  assert.equal(app.document.getElementById('accountLinktreeUrl').textContent, 'taithai.app/linktree/taithai');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').textContent, 'taith.app/linktree/taithai');
   app.controller.destroy();
 });
 
@@ -217,7 +217,7 @@ test('username loads and saves from old account sessions cannot replace the acti
   app.notify(oldUser);
   finishLoad({ username: 'first', published: true });
   finishSave({ username: 'new-second', published: true }); await save;
-  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/first');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, 'https://taith.app/linktree/first');
   assert.equal(app.document.getElementById('accountUsernameNotice').hidden, true);
   app.controller.destroy();
 });

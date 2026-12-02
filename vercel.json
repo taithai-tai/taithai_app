@@ -157,6 +157,12 @@
   ],
   "redirects": [
     {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "taith.app" }],
+      "destination": "https://taithai.app/:path",
+      "permanent": false
+    },
+    {
       "source": "/admin/",
       "destination": "https://taithai-app.netlify.app/admin/",
       "permanent": false

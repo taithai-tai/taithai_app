@@ -98,10 +98,17 @@ test('canonical admin links wait for server grants and redirects preserve servic
 test('strict Vercel route matching redirects canonical service URLs instead of serving main files or 404s',async()=>{
   const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
   assert.equal(config.trailingSlash,true);
-  const redirect=path=>{
-    for(const rule of config.redirects){const match=routePattern(rule.source).exec(path);if(match)return {status:rule.permanent?308:307,location:rule.destination.replace(':path*',match[1]||'')};}
+  const redirect = (path, host = 'taithai.app') => {
+    for (const rule of config.redirects) {
+      if (rule.has?.some(condition => condition.type === 'host' && condition.value !== host)) continue;
+      const match = routePattern(rule.source).exec(path);
+      if (match) return { status: rule.permanent ? 308 : 307, location: rule.destination.replace(/:path\*?/, () => match[1] || '') };
+    }
     return null;
   };
+  for (const path of ['/', '/S/g-Abc123/', '/linktree/owner/', '/mail/inbox/', '/QR%20Code%20Reader/']) {
+    assert.deepEqual(redirect(path, 'taith.app'), { status: 307, location: 'https://taithai.app' + path });
+  }
   for(const service of ['mail','admin']) {
     for(const suffix of ['', '/', '/inbox/', '/nested/item/', '/encoded%2Fpart/', '/asset.txt']) {
       const path=`/${service}${suffix}`;
