@@ -67,6 +67,23 @@ test('malformed, partial settings and encoded path confusion fail closed', async
   }
 });
 
+test('Meemon requires the owner session on documents, assets, and timer API routes', async () => {
+  const gate = createAppGate({ loadSettings: async () => { throw new Error('offline'); }, verifyOwner: fakeOwner });
+  const result = await gate(request('/meemon/'));
+  assert.equal(result.response.status, 303);
+  const next = new URL(result.response.headers.get('Location'), origin);
+  assert.equal(next.searchParams.get('app'), 'meemon');
+  assert.equal(next.searchParams.get('next'), '/meemon/');
+  for (const path of ['/meemon/live.js', '/MEEMON/live-stats.js', '/api/live', '/api/live/start', '/api/live.js/stop']) {
+    const denied = await gate(request(path, { headers: { 'x-user-email': ownerEmail, cookie: `${OWNER_COOKIE}=member-token` } }));
+    assert.equal(denied.response.status, 403, path);
+    const allowed = await gate(request(path, { headers: { cookie: `${OWNER_COOKIE}=${ownerToken}` } }));
+    assert.equal(allowed.response, null, path);
+    assert.match(allowed.headers['Cache-Control'], /private, no-store/, path);
+  }
+  assert.equal((await gate(request('/linktree/ada'))).response, null);
+});
+
 test('Firebase lookup is authoritative: owner claims alone cannot authenticate, expiration and project are checked', async () => {
   const success = { users: [{ localId: claims.sub, email: ownerEmail, emailVerified: true }] };
   let calls = 0;

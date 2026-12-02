@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="146" viewBox="0 0 218 146">
+  <defs>
+    <pattern id="taithai" width="109" height="73" patternUnits="userSpaceOnUse">
+      <g fill="#4d4a46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="550">
+        <text x="54.5" y="22" transform="rotate(-23 54.5 18)">taithai.app</text>
+        <text x="0" y="58" transform="rotate(-23 0 54.5)">taithai.app</text>
+        <text x="109" y="58" transform="rotate(-23 109 54.5)">taithai.app</text>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="218" height="146" fill="url(#taithai)" opacity=".62"/>
+</svg>

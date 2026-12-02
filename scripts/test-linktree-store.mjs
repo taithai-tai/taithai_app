@@ -1,0 +1,189 @@
+import { test, before, beforeEach, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { createProfileStore, isInitialAccountProfile, isValidUsername, normalizeProfile, normalizeLinkUrl, normalizeUsername, PROFILE_LIMITS } from '../linktree/store.js';
+
+const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+if (emulator && !/^(127\.0\.0\.1|localhost):\d+$/.test(emulator)) {
+  throw new Error('Tests require a local FIRESTORE_EMULATOR_HOST.');
+}
+const firebaseTest = emulator ? test : test.skip;
+const users = {
+  alice: { uid: 'alice', email: 'alice@example.com', emailVerified: true, displayName: 'Alice Example' },
+  bob: { uid: 'bob', email: 'bob@example.com', emailVerified: true, displayName: 'Alice Example' },
+  thai: { uid: 'thai', email: 'sensitive@example.com', emailVerified: true, displayName: 'ณัฐ โชคดี' },
+  mailAsName: { uid: 'mail-as-name', email: 'sensitive@another.test', emailVerified: true, displayName: 'sensitive@another.test' },
+  unverified: { uid: 'carol', email: 'carol@example.com', emailVerified: false },
+};
+let env, sdk, db, stores;
+
+function profile(overrides = {}) {
+  return { username: 'alice-links', displayName: 'อลิซ', bio: 'Studio\nBangkok', links: [{ label: 'Website', url: 'example.com' }], ...overrides };
+}
+
+before(async () => {
+  if (!emulator) return;
+  const require = createRequire(new URL('package.json', 'file://' + (process.env.TAITHAI_RULES_TEST_DEPS || '/tmp/taithai-rules-test') + '/'));
+  const { initializeTestEnvironment } = require('@firebase/rules-unit-testing');
+  sdk = require('firebase/firestore');
+  sdk.setLogLevel('silent');
+  const [host, port] = emulator.split(':');
+  env = await initializeTestEnvironment({
+    projectId: 'demo-taithai-linktree',
+    firestore: { host, port: Number(port), rules: await readFile(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  });
+  db = Object.fromEntries(Object.entries(users).map(([name, user]) => [
+    name, env.authenticatedContext(user.uid, { email: user.email, email_verified: user.emailVerified }).firestore(),
+  ]));
+  db.guest = env.unauthenticatedContext().firestore();
+  stores = Object.fromEntries(Object.entries(db).map(([name, instance]) => [name, createProfileStore(instance, sdk, () => users[name])]));
+});
+beforeEach(async () => { await env?.clearFirestore(); });
+after(async () => { await env?.cleanup(); });
+
+test('validates English URL usernames, safe URLs, and public fields', () => {
+  assert.equal(normalizeUsername('  Alice_2 '), 'alice_2');
+  for (const invalid of ['อริสา', 'ab', 'alice/bob', '-alice', 'alice-', 'alice\n', 'ALICE', 'a'.repeat(31)]) {
+    assert.equal(isValidUsername(invalid), false);
+  }
+  assert.equal(normalizeLinkUrl('example.com/bio'), 'https://example.com/bio');
+  for (const invalid of ['javascript:alert(1)', 'data:text/html,hi', '//example.com', 'https://victim.com@redirect.com']) {
+    assert.equal(normalizeLinkUrl(invalid), '');
+  }
+  const saved = normalizeProfile(profile({ email: 'private@example.com', ownerUid: 'private-owner' }));
+  assert.equal(saved.displayName, 'อลิซ');
+  assert.equal(saved.bio, 'Studio\nBangkok');
+  assert.equal(saved.theme, 'monogram');
+  assert.equal(saved.textTone, 'dark');
+  assert.equal(saved.email, undefined);
+  assert.equal(saved.ownerUid, undefined);
+  assert.throws(() => normalizeProfile(profile({ avatar: 'data:image/svg+xml;base64,PHN2Zz4=' })), { code: 'INVALID_IMAGE' });
+  assert.throws(() => normalizeProfile(profile({ glass: 121 })), { code: 'INVALID_APPEARANCE' });
+});
+
+firebaseTest('drafts are private and only verified owners can save a profile', async () => {
+  assert.equal(await stores.alice.loadOwnProfile(users.alice), null);
+  const draft = await stores.alice.saveProfile(users.alice, profile());
+  assert.deepEqual(await stores.alice.loadOwnProfile(users.alice), draft);
+  assert.equal(await stores.guest.loadPublicProfile(draft.username), null);
+  await assert.rejects(sdk.getDoc(sdk.doc(db.bob, 'linktreeAccounts', 'alice')), { code: 'permission-denied' });
+  await assert.rejects(sdk.getDoc(sdk.doc(db.bob, 'linktreeNames', draft.username)), { code: 'permission-denied' });
+  await assert.rejects(stores.bob.saveProfile(users.bob, profile()), { code: 'USERNAME_TAKEN' });
+  await assert.rejects(stores.unverified.saveProfile(users.unverified, profile()), { code: 'EMAIL_NOT_VERIFIED' });
+  await assert.rejects(stores.guest.saveProfile(null, profile()), { code: 'SIGN_IN_REQUIRED' });
+  const published = await stores.alice.saveProfile(users.alice, { ...draft, published: true }, draft.username);
+  assert.deepEqual(await stores.guest.loadPublicProfile(draft.username), published);
+});
+
+firebaseTest('published profiles are readable by username and unpublishing clears the public document', async () => {
+  const publicProfile = await stores.alice.saveProfile(users.alice, profile({ published: true }));
+  assert.deepEqual(await stores.guest.loadPublicProfile(publicProfile.username), publicProfile);
+  await assert.rejects(sdk.getDocs(sdk.collection(db.guest, 'linktreeProfiles')), { code: 'permission-denied' });
+  await assert.rejects(sdk.getDocs(sdk.collection(db.bob, 'linktreeNames')), { code: 'permission-denied' });
+  await assert.rejects(sdk.deleteDoc(sdk.doc(db.alice, 'linktreeProfiles', publicProfile.username)), { code: 'permission-denied' });
+  await stores.alice.saveProfile(users.alice, { ...publicProfile, published: false }, publicProfile.username);
+  assert.equal(await stores.guest.loadPublicProfile(publicProfile.username), null);
+  await assert.rejects(stores.bob.saveProfile(users.bob, profile()), { code: 'USERNAME_TAKEN' });
+});
+
+firebaseTest('rename is atomic and an out-of-date editor cannot replace a newer revision', async () => {
+  const original = await stores.alice.saveProfile(users.alice, profile({ published: true }));
+  const renamed = await stores.alice.saveProfile(users.alice, { ...original, username: 'new-alice' }, original.username);
+  assert.equal(renamed.revision, 2);
+  assert.equal(await stores.guest.loadPublicProfile(original.username), null);
+  assert.equal((await stores.guest.loadPublicProfile(renamed.username)).displayName, original.displayName);
+  await assert.rejects(stores.alice.saveProfile(users.alice, original, original.username), { code: 'PROFILE_CHANGED' });
+  await assert.rejects(stores.alice.saveProfile(users.alice, { ...renamed, revision: 1 }, renamed.username), { code: 'PROFILE_CHANGED' });
+  assert.equal((await stores.bob.saveProfile(users.bob, profile())).username, original.username);
+});
+
+firebaseTest('simultaneous reservations give the username to exactly one account', async () => {
+  const claims = await Promise.allSettled([
+    stores.alice.saveProfile(users.alice, profile({ published: true, displayName: 'Alice' })),
+    stores.bob.saveProfile(users.bob, profile({ published: true, displayName: 'Bob' })),
+  ]);
+  const winner = claims.find(result => result.status === 'fulfilled');
+  const loser = claims.find(result => result.status === 'rejected');
+  assert.ok(winner);
+  assert.equal(loser?.reason.code, 'USERNAME_TAKEN');
+  assert.deepEqual(await stores.guest.loadPublicProfile(winner.value.username), winner.value);
+});
+
+firebaseTest('Google accounts receive one private username each, even with identical display names', async () => {
+  const [alice, repeat, bob, thai, hiddenEmail] = await Promise.all([
+    stores.alice.ensureAccountUsername(users.alice),
+    stores.alice.ensureAccountUsername(users.alice),
+    stores.bob.ensureAccountUsername(users.bob),
+    stores.thai.ensureAccountUsername(users.thai),
+    stores.mailAsName.ensureAccountUsername(users.mailAsName),
+  ]);
+  assert.deepEqual(repeat, alice);
+  assert.equal(alice.displayName, bob.displayName);
+  assert.notEqual(alice.username, bob.username);
+  assert.ok([alice.username, bob.username].includes('alice-example'));
+  assert.match(thai.username, /^member-[a-f0-9]{8}$/);
+  assert.equal(thai.displayName, 'ณัฐ โชคดี');
+  assert.match(hiddenEmail.username, /^member-[a-f0-9]{8}$/);
+  assert.equal(hiddenEmail.displayName, hiddenEmail.username);
+  assert.equal(isInitialAccountProfile(alice), true);
+  assert.equal(await stores.guest.loadPublicProfile(alice.username), null);
+  assert.equal((await stores.alice.ensureAccountUsername({ ...users.alice, displayName: 'Another Name' })).username, alice.username);
+});
+
+firebaseTest('account username edits preserve draft and published content and use the same reservation', async () => {
+  const initial = await stores.alice.ensureAccountUsername(users.alice);
+  const existingBob = await stores.bob.ensureAccountUsername(users.bob);
+  await assert.rejects(stores.alice.renameAccountUsername(users.alice, existingBob.username), { code: 'USERNAME_TAKEN' });
+  await assert.rejects(stores.alice.renameAccountUsername(users.alice, 'ภาษาไทย'), { code: 'INVALID_USERNAME' });
+  const renamedDraft = await stores.alice.renameAccountUsername(users.alice, 'Studio-Alice');
+  assert.equal(renamedDraft.username, 'studio-alice');
+  assert.equal(renamedDraft.revision, initial.revision + 1);
+  assert.equal(isInitialAccountProfile(renamedDraft), true);
+  assert.equal(await stores.guest.loadPublicProfile(renamedDraft.username), null);
+
+  const custom = await stores.alice.saveProfile(users.alice, { ...renamedDraft, bio: 'My bio', published: true }, renamedDraft.username);
+  assert.equal(isInitialAccountProfile(custom), false);
+  await assert.rejects(sdk.updateDoc(sdk.doc(db.alice, 'linktreeAccounts', 'alice'), {
+    revision: custom.revision + 1, published: false, initialAccount: true,
+  }), { code: 'permission-denied' });
+  const renamedPublic = await stores.alice.renameAccountUsername(users.alice, 'alice-studio');
+  assert.equal(await stores.guest.loadPublicProfile(renamedDraft.username), null);
+  assert.deepEqual(await stores.guest.loadPublicProfile(renamedPublic.username), {
+    ...custom, username: renamedPublic.username, revision: custom.revision + 1,
+  });
+  assert.deepEqual(await stores.alice.renameAccountUsername(users.alice, 'ALICE-STUDIO'), renamedPublic);
+});
+
+firebaseTest('rules enforce identical private and public data, one claim, bounded image data and every link', async () => {
+  const links = Array.from({ length: PROFILE_LIMITS.links }, (_, index) => ({ label: 'เว็บไซต์ ' + index, url: 'https://example.com/' + index }));
+  const base = normalizeProfile(profile({
+    published: true,
+    links,
+    avatar: 'data:image/jpeg;base64,' + 'A'.repeat(63000),
+    background: 'data:image/webp;base64,' + 'A'.repeat(419976),
+  }));
+  const accountDoc = sdk.doc(db.alice, 'linktreeAccounts', 'alice');
+  const nameDoc = sdk.doc(db.alice, 'linktreeNames', base.username);
+  const publicDoc = sdk.doc(db.alice, 'linktreeProfiles', base.username);
+  const full = { ...base, revision: 1 };
+  for (const entry of [
+    { payload: full, publicData: { ...full, displayName: 'Different' } },
+    { payload: { ...full, email: users.alice.email } },
+    { payload: { ...full, initialAccount: true } },
+    { payload: { ...full, links: [...links.slice(0, 11), { ...links[11], url: 'javascript:alert(1)' }] } },
+    { payload: { ...full, background: 'data:image/jpeg;base64,' + 'A'.repeat(420000) } },
+  ]) {
+    const batch = sdk.writeBatch(db.alice);
+    batch.set(accountDoc, entry.payload);
+    batch.set(nameDoc, { uid: 'alice' });
+    batch.set(publicDoc, entry.publicData || entry.payload);
+    await assert.rejects(batch.commit(), { code: 'permission-denied' });
+  }
+  const saved = await stores.alice.saveProfile(users.alice, base);
+  assert.equal((await stores.guest.loadPublicProfile(saved.username)).background, saved.background);
+  await assert.rejects(sdk.setDoc(sdk.doc(db.alice, 'linktreeNames', 'second-alice'), { uid: 'alice' }), { code: 'permission-denied' });
+  await assert.rejects(sdk.deleteDoc(nameDoc), { code: 'permission-denied' });
+  const renamed = await stores.alice.saveProfile(users.alice, { ...saved, username: 'alice-renamed' }, saved.username);
+  assert.equal((await stores.guest.loadPublicProfile(renamed.username)).avatar, saved.avatar);
+});

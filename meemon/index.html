@@ -25,7 +25,8 @@
     </div>
   </header>
 
-  <main class="shell">
+  <p class="shell" id="meemon-loading" role="status">กำลังตรวจสอบสิทธิ์ผู้ดูแล…</p>
+  <main class="shell" id="meemon-app" hidden>
     <section class="page-heading" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">มีมนต์ <span class="game-title">16 บิต<span aria-hidden="true">.</span></span></h1>
@@ -43,9 +44,8 @@
     <div class="account-strip">
       <p id="account-status" role="status">กำลังเชื่อมต่อบัญชี ThaiThai.app…</p>
       <div class="account-actions">
-        <button class="button button-quiet" id="sign-in" type="button" hidden>เข้าสู่ระบบ Google</button>
         <button class="button button-quiet" id="settings-button" type="button" hidden>ตั้งค่าเงินเดือนและทีม</button>
-        <button class="button button-quiet" id="sign-out" type="button" hidden>ออกจากระบบ</button>
+        <button class="button button-quiet" id="sign-out" type="button">ออกจากระบบ</button>
       </div>
     </div>
 

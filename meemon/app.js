@@ -1,4 +1,5 @@
 import { drawSprite } from './sprites.js';
+import { isAppOwner } from '../assets/site-owner-session.js';
 import { drawStage } from './stage.js';
 import { calculatePayroll, payrollAllocations, targetMinutes } from './payroll.js';
 import { initializeLiveClock } from './live.js';
@@ -56,7 +57,6 @@ let poseIndex = -1;
 let previewPose;
 let live;
 let authUser;
-let authResolved = false;
 let authApi;
 let firestoreRequest;
 let clock;
@@ -279,6 +279,17 @@ function clearSharedData() {
   render();
 }
 
+function releaseApp() {
+  authUser = null;
+  $('#meemon-app').hidden = true;
+  $('#meemon-loading').hidden = false;
+  clearSharedData();
+  clock?.destroy();
+  clock = null;
+  $('#live-clock').replaceChildren();
+  $('#live-history').replaceChildren();
+}
+
 async function request(path, options = {}) {
   const identity = authUser;
   if (!identity) return Response.json({ message: 'เข้าสู่ระบบด้วย Google เพื่อใช้ระบบตอกบัตร' }, { status: 401 });
@@ -312,14 +323,13 @@ function loadSettings() {
 }
 
 function acceptSnapshot(snapshot) {
-  if (!authUser) return;
-  if (!live && !snapshot.isOwner && characters[snapshot.memberId]) selected = snapshot.memberId;
+  if (!isAppOwner(authUser) || !snapshot.isOwner) return;
   live = snapshot;
   snapshotTime = performance.now();
   activePeople = new Set(snapshot.sessions.find((entry) => !entry.voided && entry.endedAt === null)?.participants);
   updatePeriods();
   aggregates = summarizeMonth(snapshot.sessions, period.value, serverTime());
-  accessStatus(snapshot.isOwner ? 'ผู้ดูแลทีมมีมนต์' : `สมาชิกทีม · ${characters[snapshot.memberId] ?? ''}`);
+  accessStatus('ผู้ดูแลทีมมีมนต์');
   loadSettings();
   render();
 }
@@ -371,27 +381,24 @@ async function initializeAuth() {
     const db = sdk.getFirestore(authApi.auth.app, 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb');
     firestoreRequest = createMeemonRequest({ db, sdk, getUser: () => authUser });
     authApi.subscribeAuth((user) => {
-      if (authResolved && user?.uid === authUser?.uid) return;
-      authResolved = true;
+      if (!isAppOwner(user)) {
+        releaseApp();
+        window.location.replace('/app-access/?app=meemon&next=%2Fmeemon%2F');
+        return;
+      }
+      if (user.uid === authUser?.uid) return;
       authUser = user;
       clearSharedData();
-      setVisible($('#sign-in'), !user);
-      setVisible($('#sign-out'), Boolean(user));
-      accessStatus(user ? 'กำลังตรวจสิทธิ์ทีม…' : 'เข้าสู่ระบบด้วยบัญชี Google ของทีม');
+      $('#meemon-loading').hidden = true;
+      $('#meemon-app').hidden = false;
+      accessStatus('กำลังเชื่อมต่อข้อมูลทีม…');
       if (clock) clock.refresh({ clear: true });
       else clock = initializeLiveClock(acceptSnapshot, { request });
     });
   } catch {
-    accessStatus('ระบบล็อกอินยังไม่พร้อม ลองโหลดหน้าใหม่');
+    text($('#meemon-loading'), 'ระบบล็อกอินยังไม่พร้อม ลองโหลดหน้าใหม่');
   }
 }
-$('#sign-in').addEventListener('click', async () => {
-  try {
-    await authApi.loginWithGoogle();
-  } catch {
-    accessStatus('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง');
-  }
-});
 $('#sign-out').addEventListener('click', async () => {
   try {
     await authApi.logout();
@@ -402,6 +409,8 @@ $('#sign-out').addEventListener('click', async () => {
 
 motion.addEventListener('change', setAnimation);
 document.addEventListener('visibilitychange', setAnimation);
+window.addEventListener('pagehide', releaseApp);
+window.addEventListener('pageshow', event => { if (event.persisted) window.location.reload(); });
 drawStage($('#stage-art'));
 showPayrollAllocations();
 initializeChart();

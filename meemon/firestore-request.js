@@ -143,7 +143,7 @@ export function createMeemonRequest({ db, sdk, getUser }) {
   }
 
   function requireOwner(user) {
-    if (!user.isOwner) throw new RequestError(403, 'เฉพาะไทยไทยที่แก้ไขการตั้งค่านี้ได้');
+    if (!user.isOwner) throw new RequestError(403, 'เฉพาะบัญชีผู้ดูแลที่มีสิทธิ์ใช้งานส่วนนี้');
   }
 
   async function allDocuments(name, constraints = []) {
@@ -160,6 +160,7 @@ export function createMeemonRequest({ db, sdk, getUser }) {
   }
 
   async function getAttendance(user) {
+    requireOwner(user);
     const clock = snapshotData(await getDocFromServer(clockRef));
     const revision = clock?.revision ?? 0;
     if (!cache || cache.revision !== revision) {
@@ -194,6 +195,7 @@ export function createMeemonRequest({ db, sdk, getUser }) {
   }
 
   async function saveAttendance(user, action, id, body) {
+    requireOwner(user);
     const sessionId = action === 'start' ? crypto.randomUUID() : id;
     const eventId = crypto.randomUUID();
     if (!idPattern.test(sessionId) || (!body || typeof body !== 'object' || Array.isArray(body))) {

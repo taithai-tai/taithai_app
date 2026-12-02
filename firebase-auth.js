@@ -94,9 +94,29 @@ const authReady = setPersistence(auth, browserLocalPersistence).catch((error) =>
 });
 const ownerAppSession = getOwnerSessionManager(auth);
 export const refreshOwnerAppSession = user => ownerAppSession.refresh(user);
+let usernameProvisioning;
+function provisionAccountUsername(user) {
+  if (!user?.uid || !user.emailVerified) {
+    usernameProvisioning = null;
+    return;
+  }
+  if (usernameProvisioning?.uid === user.uid) return;
+  const attempt = { uid: user.uid };
+  usernameProvisioning = attempt;
+  void import('/linktree/store.js').then(({ ensureAccountUsername }) => {
+    if (usernameProvisioning === attempt && auth.currentUser?.uid === user.uid) {
+      return ensureAccountUsername(user);
+    }
+  }).catch(() => {
+    // Account settings can retry independently of sign-in.
+    if (usernameProvisioning === attempt) usernameProvisioning = null;
+  });
+}
+
 authReady.then(() => onIdTokenChanged(auth, user => {
   // A failed background refresh is retried by the restricted app's access page.
   void ownerAppSession.refresh(user).catch(() => {});
+  provisionAccountUsername(user);
 }));
 
 const googleProvider = new GoogleAuthProvider();

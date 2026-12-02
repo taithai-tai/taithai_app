@@ -258,13 +258,22 @@
       <div id="appCatalogError" class="app-search-empty" role="status" hidden><p data-th="โหลดรายการแอปไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง" data-en="We could not load the app collection. Check your connection and try again.">We could not load the app collection. Check your connection and try again.</p><button type="button" id="reloadAppCatalog" class="browse-button" data-th="ลองอีกครั้ง" data-en="Try again">Try again</button></div>
       <noscript><p class="app-search-empty">เปิด JavaScript เพื่อโหลดรายการแอปที่เผยแพร่อยู่ / Enable JavaScript to load the published apps.</p></noscript>
       <div class="apps-grid" id="appDirectory" aria-labelledby="gridLabel" data-catalog-pending="true" hidden>
-        <a class="app-card meemon-launcher" href="/meemon/">
+        <a class="app-card meemon-launcher" href="/meemon/" hidden>
           <div class="app-icon" aria-hidden="true"><span class="meemon-pixel-icon"></span></div>
           <div>
             <h3 class="app-name" data-th="มีมนต์ 16 บิต" data-en="Meemon 16-bit">Meemon 16-bit</h3>
             <p class="app-desc" data-th="ตอกบัตรไลฟ์ ติดตามเป้ารายเดือน และดูประวัติการแก้ไขของทีม" data-en="Clock in for livestreams, track monthly goals, and review the team’s edit history.">Clock in for livestreams, track monthly goals, and review the team’s edit history.</p>
           </div>
-          <div class="app-card-footer"><span class="app-tag" data-th="สำหรับสมาชิกทีม" data-en="Team access">Team access</span></div>
+          <div class="app-card-footer"><span class="app-tag" data-th="สำหรับผู้ดูแล" data-en="Admin access">Admin access</span></div>
+        </a>
+
+        <a class="app-card" href="/linktree/">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7.2l4.2-4.1a4 4 0 0 0-5.6-5.7L12 5.8"/><path d="M14 11a4 4 0 0 0-5.7-.2l-4.2 4.1a4 4 0 0 0 5.6 5.7l2.3-2.4"/></svg></div>
+          <div>
+            <h3 class="app-name">Linktree</h3>
+            <p class="app-desc" data-th="รวมลิงก์ไว้ในโปรไฟล์ Liquid Glass ที่ปรับแต่งและแชร์ได้" data-en="Create and share a customizable Liquid Glass profile for all your links.">Create and share a customizable Liquid Glass profile for all your links.</p>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" data-th="โปรไฟล์" data-en="Profile">Profile</span></div>
         </a>
 
         <a class="app-card" href="./temporary%20chat/">

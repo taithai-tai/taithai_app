@@ -68,6 +68,113 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
     }
 
+    function linktreeVerified() {
+      return request.auth != null
+             && request.auth.token.get('email_verified', false) == true
+             && request.auth.token.get('email', '') != '';
+    }
+    function linktreeUsername(value) {
+      return value is string && value.matches('[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]');
+    }
+    function linktreeDoc(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+    function linktreeImage(value, maxSize) {
+      return value is string && value.size() <= maxSize
+             && (value == '' || value.matches('data:image/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}'));
+    }
+    function linktreeText(value, minSize, maxSize) {
+      return value is string && value.size() >= minSize && value.size() <= maxSize
+             && value.matches('[^\\x00-\\x1F\\x7F]*')
+             && (minSize == 0 || value.matches('.*\\S.*'));
+    }
+    function linktreeLink(value) {
+      let label = value.label;
+      let url = value.url;
+      return value.keys().hasOnly(['label', 'url'])
+             && label.size() <= 80 && label.matches('[^\\x00-\\x1F\\x7F]*[^\\x00-\\x20\\x7F][^\\x00-\\x1F\\x7F]*')
+             && url.size() <= 1024 && url.matches('https?://[^\\s/?#@]+([/?#][^\\s]*)?');
+    }
+    function linktreeLinks(values) {
+      let count = values.size();
+      return values is list && count <= 12
+             && (count <= 0 || linktreeLink(values[0]))
+             && (count <= 1 || linktreeLink(values[1]))
+             && (count <= 2 || linktreeLink(values[2]))
+             && (count <= 3 || linktreeLink(values[3]))
+             && (count <= 4 || linktreeLink(values[4]))
+             && (count <= 5 || linktreeLink(values[5]))
+             && (count <= 6 || linktreeLink(values[6]))
+             && (count <= 7 || linktreeLink(values[7]))
+             && (count <= 8 || linktreeLink(values[8]))
+             && (count <= 9 || linktreeLink(values[9]))
+             && (count <= 10 || linktreeLink(values[10]))
+             && (count <= 11 || linktreeLink(values[11]));
+    }
+    function linktreePercent(value) {
+      return value is int && value >= 0 && value <= 100;
+    }
+    function linktreeProfileValid(data) {
+      return data.keys().hasOnly(['username', 'displayName', 'bio', 'avatar', 'background',
+                                   'theme', 'accent', 'textTone', 'buttonStyle', 'glass', 'overlay',
+                                   'alignment', 'published', 'links', 'revision', 'initialAccount'])
+             && linktreeUsername(data.username) && linktreeText(data.displayName, 1, 80)
+             && data.bio is string && data.bio.size() <= 360
+             && data.bio.matches('[^\\x00-\\x08\\x0B-\\x1F\\x7F]*')
+             && linktreeImage(data.avatar, 64000) && linktreeImage(data.background, 420000)
+             && data.theme in ['monogram', 'tidal', 'glacier', 'dusk', 'prism', 'ember', 'matcha', 'moon', 'pearl', 'orchid']
+             && data.accent is string && data.accent.matches('#[a-fA-F0-9]{6}')
+             && data.textTone in ['light', 'dark'] && data.buttonStyle in ['glass', 'solid', 'outline']
+             && linktreePercent(data.glass) && linktreePercent(data.overlay)
+             && data.alignment in ['center', 'left'] && data.published is bool
+             && (!data.keys().hasAny(['initialAccount']) || (data.initialAccount == true && !data.published))
+             && linktreeLinks(data.links) && data.revision is int;
+    }
+    function linktreeOwnsAfter(username) {
+      return getAfter(linktreeDoc('linktreeNames', username)).data.uid == request.auth.uid;
+    }
+    function linktreeMirrorValid(data) {
+      let publicDoc = linktreeDoc('linktreeProfiles', data.username);
+      return data.published ? getAfter(publicDoc).data == data : !existsAfter(publicDoc);
+    }
+    function linktreeOldNameReleased(username) {
+      return !existsAfter(linktreeDoc('linktreeNames', username))
+             && !existsAfter(linktreeDoc('linktreeProfiles', username));
+    }
+
+    match /linktreeAccounts/{uid} {
+      allow get: if linktreeVerified() && request.auth.uid == uid;
+      allow create: if linktreeVerified() && request.auth.uid == uid
+                    && linktreeProfileValid(request.resource.data) && request.resource.data.revision == 1
+                    && linktreeOwnsAfter(request.resource.data.username) && linktreeMirrorValid(request.resource.data);
+      allow update: if linktreeVerified() && request.auth.uid == uid
+                    && linktreeProfileValid(request.resource.data)
+                    && request.resource.data.revision == resource.data.revision + 1
+                    && (!request.resource.data.get('initialAccount', false)
+                        || (resource.data.get('initialAccount', false)
+                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'revision'])))
+                    && linktreeOwnsAfter(request.resource.data.username) && linktreeMirrorValid(request.resource.data)
+                    && (request.resource.data.username == resource.data.username || linktreeOldNameReleased(resource.data.username));
+    }
+    match /linktreeNames/{username} {
+      allow get: if linktreeVerified() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if linktreeVerified() && linktreeUsername(username)
+                    && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+                    && getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data.username == username;
+      allow delete: if linktreeVerified() && resource.data.uid == request.auth.uid
+                    && getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data.username != username;
+    }
+    match /linktreeProfiles/{username} {
+      allow get: if true;
+      allow create, update: if linktreeVerified() && linktreeOwnsAfter(username)
+                            && request.resource.data.username == username && request.resource.data.published == true
+                            && getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data == request.resource.data;
+      allow delete: if linktreeVerified()
+                    && get(linktreeDoc('linktreeNames', username)).data.uid == request.auth.uid
+                    && (getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data.username != username
+                        || !getAfter(linktreeDoc('linktreeAccounts', request.auth.uid)).data.published);
+    }
+
     // Site-wide support and analytics; existing app rules above remain unchanged.
     function siteAdmin() {
       return request.auth != null
@@ -220,7 +327,7 @@ service cloud.firestore {
       allow list: if siteAdmin() && request.query.limit != null && request.query.limit <= 50;
       allow update, delete: if false;
     }
-    // Live attendance and payroll for the three Meemon team accounts.
+    // Meemon live attendance is owner-only. Payroll records keep their own access policy.
     function meemonGoogle() {
       return request.auth != null && request.auth.token.email_verified == true
              && request.auth.token.email is string
@@ -243,9 +350,6 @@ service cloud.firestore {
     }
     function meemonMemberId() {
       return meemonOwner() ? 'taithai' : meemonGoogle() ? meemonRole() : null;
-    }
-    function meemonTeamAccess() {
-      return meemonMemberId() != null;
     }
     function meemonUuid(value) {
       return value is string
@@ -324,19 +428,20 @@ service cloud.firestore {
       allow get: if role in ['nay', 'phone'] && meemonMemberId() == role;
     }
     match /meemonClock/current {
-      allow get: if meemonTeamAccess();
-      allow create, update: if meemonTeamAccess() && meemonNewClockAudit(request.resource.data);
+      allow get: if meemonOwner();
+      allow create, update: if meemonOwner() && meemonNewClockAudit(request.resource.data);
     }
     match /meemonSessions/{sessionId} {
-      allow get: if meemonTeamAccess();
-      allow list: if meemonTeamAccess() && request.query.limit <= 250;
-      allow create, update: if meemonTeamAccess() && meemonUuid(sessionId)
+      allow get: if meemonOwner();
+      allow list: if meemonOwner() && request.query.limit <= 250;
+      allow create, update: if meemonOwner() && meemonUuid(sessionId)
                             && meemonNewSessionAudit(sessionId, request.resource.data);
     }
     match /meemonAttendanceAudit/{eventId} {
-      allow get: if meemonTeamAccess();
-      allow list: if meemonTeamAccess() && request.query.limit <= 250;
-      allow create: if meemonAttendanceAuditValid(eventId, request.resource.data, meemonMemberId());
+      allow get: if meemonOwner();
+      allow list: if meemonOwner() && request.query.limit <= 250;
+      allow create: if meemonOwner()
+                    && meemonAttendanceAuditValid(eventId, request.resource.data, 'taithai');
     }
 
     function meemonGrantEmail(value) {

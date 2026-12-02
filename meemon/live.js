@@ -206,6 +206,7 @@ export function initializeLiveClock(onChange = () => {}, { request = (path, opti
   let loadProblem = '';
   let snapshotTime = 0;
   let requestVersion = 0;
+  let destroyed = false;
   let busy = false;
   let view = 'sessions';
   let visibleCount = pageSize;
@@ -310,6 +311,7 @@ export function initializeLiveClock(onChange = () => {}, { request = (path, opti
   }
 
   async function refresh({ clear = false } = {}) {
+    if (destroyed) return;
     const version = ++requestVersion;
     connecting = true;
     if (clear) {
@@ -508,7 +510,10 @@ export function initializeLiveClock(onChange = () => {}, { request = (path, opti
   return {
     refresh,
     destroy() {
+      destroyed = true;
       requestVersion += 1;
+      snapshot = undefined;
+      if (editDialog.open) editDialog.close();
       clearInterval(now);
       clearInterval(polling);
       document.removeEventListener('visibilitychange', poll);

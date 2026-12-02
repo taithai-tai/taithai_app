@@ -14,6 +14,7 @@ test('private-app return paths cannot redirect externally or open an API/script'
   for (const path of ['https://evil.example/', '//evil.example/', '/\\evil.example/', '/api/ace', '/Movie-Memory/app.js', '/Movie-Memory/../../admin/', '/unrecognized/', '/Movie-Memory/\u0000']) assert.equal(safeAppReturnPath(path, origin), null, path);
   assert.equal(safeAppReturnPath('/Movie-Memory/add/?title=Film#view', origin).path, '/Movie-Memory/add/?title=Film#view');
   assert.equal(safeAppReturnPath('/QR%20Code%20Generator%20/', origin).app.id, 'qr-generator');
+  assert.equal(safeAppReturnPath('/meemon/', origin).app.id, 'meemon');
 });
 
 test('a Firebase user without the verified owner identity never requests a cookie grant', async () => {
@@ -51,13 +52,15 @@ function environment() {
 }
 function homeFixture(loadSettings) {
   const { win, doc } = environment(); const nodes = Object.fromEntries(['appDirectory', 'appCatalogError', 'reloadAppCatalog', 'appSearchCount'].map(id => [id, element()]));
-  const cards = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/'), element('QR', './QR%20Code%20Reader/'), element('Meemon 16-bit', '/meemon/')];
+  const cards = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/'), element('QR', './QR%20Code%20Reader/'), element('Meemon 16-bit', '/meemon/'), element('Linktree', '/linktree/')];
   const shortcuts = [element('Movies', './Movie-Memory/'), element('Chat', './temporary%20chat/')];
   const toolkit = element(), total = element(), hero = element();
   doc.getElementById = id => nodes[id];
   doc.querySelectorAll = selector => selector === '.toolkit-item' ? shortcuts : cards;
   doc.querySelector = selector => ({ '.toolkit': toolkit, '.stat-num': total, '.hero': hero })[selector];
-  return { win, doc, nodes, cards, shortcuts, toolkit, total, start: () => initHomeApps({ win, doc, loadSettings }) };
+  let notify;
+  const loadAuth = async () => ({ subscribeAuth(callback) { notify = callback; callback(null); return () => {}; } });
+  return { win, doc, nodes, cards, shortcuts, toolkit, total, start: () => initHomeApps({ win, doc, loadSettings, loadAuth }), setUser: user => notify(user) };
 }
 function settings(overrides) {
   const value = normalizeAppSettings(null);
@@ -69,13 +72,30 @@ test('home discovery hides private/unlisted cards and hero links until a verifie
   const pending = deferred(); const app = homeFixture(() => pending.promise); const setup = app.start();
   assert.equal(app.nodes.appDirectory.hidden, true); assert.ok(app.cards.every(card => card.hidden)); assert.equal(app.toolkit.hidden, true);
   pending.resolve(settings({ 'movie-memory': 'unlisted', 'temporary-chat': 'private' })); const control = await setup;
-  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true', 'true']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
-  assert.equal(app.total.textContent, '8'); control.destroy();
+  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true', 'false', 'true']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
+  assert.equal(app.total.textContent, '8');
+  await tick();
+  app.setUser(owner); assert.equal(app.cards[3].hidden, false); assert.equal(app.total.textContent, '9');
+  app.setUser({ ...owner, email: 'member@example.com' }); assert.equal(app.cards[3].hidden, true);
+  app.setUser(owner); app.setUser(null); assert.equal(app.cards[3].hidden, true);
+  app.setUser(owner);
+  app.win.dispatchEvent(new Event('pagehide'));
+  assert.equal(app.cards[3].hidden, true);
+  app.setUser(owner);
+  assert.equal(app.cards[3].hidden, true);
+  const restored = new Event('pageshow');
+  Object.defineProperty(restored, 'persisted', { value: true });
+  app.win.dispatchEvent(restored);
+  await tick();
+  assert.equal(app.cards[3].hidden, true);
+  app.setUser(owner);
+  assert.equal(app.cards[3].hidden, false);
+  control.destroy();
 });
 
 test('a failed or malformed catalog closes discovery and offers retry without restoring old private links', async () => {
   let value = settings({}); const app = homeFixture(async () => { if (value instanceof Error) throw value; return value; }); const control = await app.start();
-  assert.ok(app.cards.every(card => !card.hidden)); value = Error('offline'); await control.refresh();
+  assert.ok(app.cards.every((card, index) => card.hidden === (index === 3))); value = Error('offline'); await control.refresh();
   assert.ok(app.cards.every(card => card.hidden)); assert.equal(app.nodes.appCatalogError.hidden, false); assert.equal(app.nodes.reloadAppCatalog.disabled, false);
   value = { valid: false }; await control.refresh(); assert.equal(app.nodes.appDirectory.hidden, true);
   value = settings({ 'movie-memory': 'private' }); await control.refresh(); assert.equal(app.nodes.appCatalogError.hidden, true); assert.equal(app.cards[0].hidden, true); assert.equal(app.cards[1].hidden, false); control.destroy();

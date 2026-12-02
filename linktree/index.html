@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5f1">
+  <meta name="description" content="รวมทุกลิงก์ของคุณไว้ในหน้าเดียว ออกแบบโปรไฟล์ Liquid Glass สำหรับแชร์ได้ที่ Taithai Linktree">
+  <title>Linktree Studio · Taithai</title>
+  <link rel="icon" href="/linktree/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/linktree/linktree.css">
+  <script src="/linktree/studio.js" type="module"></script>
+</head>
+<body class="studio">
+  <a class="skip-link" href="#studio-main">ข้ามไปตัวแก้ไข</a>
+  <header class="studio-bar">
+    <div class="studio-bar-inner">
+      <a class="studio-brand" href="/linktree/">
+        <span class="brand-mark" data-icon="link" aria-hidden="true"></span>
+        <span><strong>Linktree</strong><small>by Taithai</small></span>
+      </a>
+      <div class="studio-bar-actions">
+        <a class="home-link" href="/" aria-label="กลับ Taithai Apps"><span data-icon="grid" aria-hidden="true"></span><span>Taithai Apps</span></a>
+        <button class="button button-quiet" id="session-action" type="button" disabled>กำลังตรวจสอบบัญชี</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace" id="studio-main">
+    <div class="workspace-heading">
+      <div>
+        <h1>Linktree Studio</h1>
+        <p>จัดหน้าโปรไฟล์ของคุณ แล้วแชร์ทุกลิงก์ด้วย URL เดียว</p>
+      </div>
+      <button class="button button-quiet preview-jump" id="preview-jump" type="button"><span data-icon="eye" aria-hidden="true"></span>ดูตัวอย่าง</button>
+    </div>
+    <div class="workspace-grid">
+      <form class="glass-panel editor" id="profile-form" autocomplete="off">
+        <div class="editor-top">
+          <div class="editor-tabs" role="tablist" aria-label="ส่วนที่จะแก้ไข">
+            <button id="tab-account" type="button" role="tab" aria-controls="panel-account" aria-selected="true">โปรไฟล์</button>
+            <button id="tab-links" type="button" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1">ลิงก์</button>
+            <button id="tab-design" type="button" role="tab" aria-controls="panel-design" aria-selected="false" tabindex="-1">ดีไซน์</button>
+          </div>
+        </div>
+        <fieldset class="editor-fields" id="editor-fields">
+          <div class="editor-panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">
+            <div class="panel-heading"><h2>ข้อมูลที่ผู้เข้าชมเห็น</h2></div>
+            <div class="image-row">
+              <span class="avatar-tile" id="avatar-tile" data-icon="person" aria-hidden="true"></span>
+              <div class="image-row-copy"><strong>รูปโปรไฟล์</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
+              <div class="image-row-actions">
+                <button class="button button-quiet" type="button" data-pick="avatar"><span data-icon="upload" aria-hidden="true"></span>อัปโหลด</button>
+                <button class="button icon-button button-quiet" id="remove-avatar" type="button" aria-label="ลบรูปโปรไฟล์" title="ลบรูปโปรไฟล์" data-icon="close" hidden></button>
+              </div>
+              <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            </div>
+            <label class="field" for="display-name"><span>ชื่อที่แสดง</span><input type="text" id="display-name" maxlength="80" placeholder="ชื่อของคุณ" autocomplete="nickname"></label>
+            <label class="field" for="username">
+              <span>ชื่อผู้ใช้ของบัญชี</span>
+              <span class="input-prefix"><span aria-hidden="true">taithai.app/linktree/</span><input type="text" id="username" placeholder="username" readonly aria-describedby="username-hint"></span>
+            </label>
+            <div class="field-note">
+              <small id="username-hint">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google</small>
+              <a href="/account/#accountUsername" id="manage-username" hidden>เปลี่ยนในหน้าบัญชี</a>
+            </div>
+            <label class="field" for="bio"><span>เกี่ยวกับคุณ</span><textarea id="bio" maxlength="360" rows="3" placeholder="เขียนแนะนำตัวสั้น ๆ"></textarea></label>
+          </div>
+          <div class="editor-panel" id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden>
+            <div class="panel-heading"><h2>ลิงก์ของคุณ</h2><p>เพิ่มเว็บไซต์ โซเชียล หรือผลงาน แล้วจัดลำดับได้ตามใจ</p></div>
+            <div class="link-fields" id="link-fields"></div>
+            <button class="button button-quiet add-link" id="add-link" type="button"><span data-icon="plus" aria-hidden="true"></span>เพิ่มลิงก์</button>
+          </div>
+          <div class="editor-panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+            <div class="panel-heading"><h2>เทมเพลต</h2><p>เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ</p></div>
+            <div class="theme-grid" id="theme-grid" role="group" aria-label="เลือกเทมเพลต"></div>
+            <div class="image-row background-row">
+              <span class="avatar-tile background-tile" id="background-tile" data-icon="image" aria-hidden="true"></span>
+              <div class="image-row-copy"><strong>พื้นหลังของคุณ</strong><small>JPG, PNG, WebP หรือ AVIF</small></div>
+              <div class="image-row-actions">
+                <button class="button button-quiet" type="button" data-pick="background"><span data-icon="upload" aria-hidden="true"></span>อัปโหลด</button>
+                <button class="button icon-button button-quiet" id="remove-background" type="button" aria-label="ลบรูปพื้นหลัง" title="ลบรูปพื้นหลัง" data-icon="close" hidden></button>
+              </div>
+              <input type="file" id="background-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            </div>
+            <div class="design-grid">
+              <label class="field" for="accent"><span>สีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
+              <label class="field" for="text-tone"><span>สีข้อความ</span><select id="text-tone"><option value="light">สว่าง</option><option value="dark">เข้ม</option></select></label>
+              <label class="field" for="button-style"><span>รูปแบบปุ่ม</span><select id="button-style"><option value="glass">Liquid Glass</option><option value="solid">สีทึบ</option><option value="outline">ขอบบาง</option></select></label>
+              <label class="field" for="alignment"><span>การจัดวาง</span><select id="alignment"><option value="center">กึ่งกลาง</option><option value="left">ชิดซ้าย</option></select></label>
+              <label class="field range-field" for="glass"><span>ความขุ่นของกระจก <output id="glass-value" for="glass"></output></span><input type="range" id="glass" min="0" max="100"></label>
+              <label class="field range-field" for="overlay"><span>ความเข้มของม่านพื้นหลัง <output id="overlay-value" for="overlay"></output></span><input type="range" id="overlay" min="0" max="100"></label>
+            </div>
+          </div>
+        </fieldset>
+        <footer class="editor-footer">
+          <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
+          <div class="editor-actions">
+            <button class="button button-quiet" id="save-draft" type="button" disabled>บันทึกฉบับร่าง</button>
+            <button class="button button-bright" id="publish" type="submit" disabled><span data-icon="globe" aria-hidden="true"></span><span id="publish-label">เผยแพร่</span></button>
+          </div>
+        </footer>
+      </form>
+      <section class="glass-panel preview-panel" id="live-preview" aria-labelledby="preview-title">
+        <div class="preview-header">
+          <div><h2 id="preview-title" tabindex="-1">ตัวอย่างหน้าโปรไฟล์</h2><p id="preview-caption">ข้อมูลตัวอย่าง</p></div>
+          <div class="device-switch" role="group" aria-label="ขนาดหน้าตัวอย่าง" data-mode="phone">
+            <button type="button" aria-pressed="true" aria-label="มุมมองมือถือ" title="มุมมองมือถือ" data-device="phone" data-icon="phone"></button>
+            <button type="button" aria-pressed="false" aria-label="มุมมองเดสก์ท็อป" title="มุมมองเดสก์ท็อป" data-device="desktop" data-icon="desktop"></button>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview-stage" data-device="phone">
+          <div class="device-shell"><div class="profile-view" id="profile-preview"></div></div>
+        </div>
+        <div class="preview-address">
+          <span data-icon="globe" aria-hidden="true"></span>
+          <span id="profile-address"><span>taithai.app/linktree/</span><strong id="address-username">your-name</strong></span>
+          <button class="button icon-button button-quiet" id="copy-url" aria-label="คัดลอกลิงก์โปรไฟล์" title="คัดลอกลิงก์โปรไฟล์" data-icon="copy" type="button" hidden></button>
+          <a class="button icon-button button-quiet" id="open-profile" aria-label="เปิดหน้าที่เผยแพร่" title="เปิดหน้าที่เผยแพร่" data-icon="external" target="_blank" rel="noopener" hidden></a>
+        </div>
+        <button type="button" class="unpublish" id="unpublish" hidden>ยกเลิกเผยแพร่</button>
+      </section>
+    </div>
+  </main>
+  <noscript><p class="noscript">กรุณาเปิด JavaScript เพื่อใช้ Linktree Studio</p></noscript>
+</body>
+</html>

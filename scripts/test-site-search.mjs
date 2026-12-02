@@ -45,11 +45,26 @@ test('app search always obeys the public server policy, including for a site own
   assert.deepEqual(filterSearchApps(settings,'qr'),[]);
   assert.deepEqual(filterSearchApps(settings,'Private'),[]);
   assert.equal(filterSearchApps(settings,'memory')[0].id,'movie-memory');
-  assert.equal(filterSearchApps(settings,'มีมนต์')[0].href,'/meemon/');
-  assert.equal(filterSearchApps(settings,'livestream clock')[0].href,'/meemon/');
+  assert.deepEqual(filterSearchApps(settings,'มีมนต์'),[]);
+  assert.deepEqual(filterSearchApps(settings,'livestream clock'),[]);
+  assert.equal(filterSearchApps(settings,'มีมนต์',{isOwner:true})[0].href,'/meemon/');
+  assert.deepEqual(filterSearchApps(settings,'Private',{isOwner:true}),[]);
+  assert.equal(filterSearchApps(settings,'รวมลิงก์')[0].href,'/linktree/');
   assert.deepEqual(filterSearchApps({...settings,valid:false},'memory'),[]);
   assert.deepEqual(filterSearchApps(null,'memory'),[]);
   assert.deepEqual(filterSearchApps(policy(),'@movie'),[]);
+});
+
+test('Meemon search results update when the verified owner signs in or switches account',async()=>{
+  const setupResult=await setup();
+  const meemon=()=>setupResult.options().some(option=>option.href==='https://taithai.app/meemon/');
+  await setupResult.type('Meemon');
+  assert.equal(meemon(),false);
+  await setupResult.notify({uid:'owner',email:'taithai5002@gmail.com',emailVerified:true});
+  assert.equal(meemon(),true);
+  await setupResult.notify({uid:'member',email:'member@example.com',emailVerified:true});
+  assert.equal(meemon(),false);
+  setupResult.app.destroy();
 });
 
 test('public profile search keeps an allowlisted DTO and discards malformed or duplicate identities',()=>{

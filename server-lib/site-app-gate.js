@@ -115,10 +115,13 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
     if (pathname === null || !unambiguousPath(url.pathname)) return { response: error('INVALID_PATH', 400), headers: {}, app: null };
     const app = resolveApp(url.pathname);
     if (!app) return { response: null, headers: {}, app: null };
-    let settings;
-    try { settings = await loadSettings(); } catch { return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app }; }
-    if (!settings?.valid || !settings.apps?.[app.id]) return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };
-    const visibility = app.locked ? 'private' : settings.apps[app.id].visibility;
+    let visibility = app.fixedVisibility;
+    if (!visibility) {
+      let settings;
+      try { settings = await loadSettings(); } catch { return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app }; }
+      if (!settings?.valid || !settings.apps?.[app.id]) return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };
+      visibility = app.locked ? 'private' : settings.apps[app.id].visibility;
+    }
     const headers = { ...(isDocumentRequest(request, pathname) ? NO_STORE_HEADERS : {}), ...(visibility !== 'public' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}) };
     if (visibility === 'public' || visibility === 'unlisted') return { response: null, headers, app, visibility };
     if (visibility !== 'private') return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };

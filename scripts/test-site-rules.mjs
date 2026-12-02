@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { normalizeAppSettings } from '../assets/site-app-catalog.js';
+import { createMeemonRequest } from '../meemon/firestore-request.js';
 
 const require = createRequire('/tmp/taithai-rules-test/package.json');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, Timestamp, writeBatch, setLogLevel } = require('firebase/firestore');
+const sdk = require('firebase/firestore');
+const { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, Timestamp, writeBatch, setLogLevel } = sdk;
 setLogLevel('silent'); // Expected permission denials are assertions, not operational errors.
 const PROJECT_ID = 'demo-taithai-rules';
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
@@ -276,4 +278,43 @@ test('private connection config is owner-get only: no public enumeration and no 
     await assertFails(updateDoc(doc(db, 'sitePrivateConfig', 'privateDrive'), { shareUrl: 'https://elsewhere.example.com/' }));
     await assertFails(deleteDoc(doc(db, 'sitePrivateConfig', 'privateDrive')));
   }
+});
+
+test('verified Meemon owner can clock in and out while signed-out and team accounts cannot access attendance', async () => {
+  const memberEmail = 'member@example.com';
+  await seed('meemonTeam', 'config', { members: { nay: memberEmail, phone: null }, revision: 1 });
+  const signedIn = (uid, email, emailVerified = true, provider = 'google.com') =>
+    environment.authenticatedContext(uid, {
+      email, email_verified: emailVerified, firebase: { sign_in_provider: provider },
+    }).firestore();
+  const meemonOwner = signedIn('meemon-owner', OWNER_EMAIL);
+  const member = signedIn('meemon-member', memberEmail);
+  const wrongProvider = signedIn('meemon-password', OWNER_EMAIL, true, 'password');
+  const request = createMeemonRequest({
+    db: meemonOwner,
+    sdk,
+    getUser: () => ({
+      uid: 'meemon-owner', email: OWNER_EMAIL, emailVerified: true,
+      getIdTokenResult: async () => ({ signInProvider: 'google.com' }),
+    }),
+  });
+  const started = await request('/api/live/start', { method: 'POST', body: JSON.stringify({ participants: ['nay'] }) });
+  assert.equal(started.status, 201);
+  const { session } = await started.json();
+  const attendance = await request('/api/live');
+  const { events } = await attendance.json();
+  assert.equal(events.length, 1);
+  const attendanceDocuments = [['meemonClock', 'current'], ['meemonSessions', session.id], ['meemonAttendanceAudit', events[0].id]];
+  await assertSucceeds(getDoc(doc(member, 'meemonMembership', 'nay')));
+  for (const [name, id] of attendanceDocuments) {
+    await assertSucceeds(getDoc(doc(meemonOwner, name, id)));
+    for (const db of [guest, member, alice, unverified, wrongProvider, impostor]) {
+      await assertFails(getDoc(doc(db, name, id)));
+      await assertFails(updateDoc(doc(db, name, id), { revision: 2 }));
+      await assertFails(getDocs(query(collection(db, name), limit(10))));
+    }
+  }
+  const stopped = await request('/api/live/stop', { method: 'POST', body: JSON.stringify({ id: session.id, revision: session.revision }) });
+  assert.equal(stopped.status, 200);
+  assert.ok(Number.isFinite((await stopped.json()).session.endedAt));
 });

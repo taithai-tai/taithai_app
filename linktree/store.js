@@ -1,0 +1,247 @@
+const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const FIRESTORE_DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
+
+export const PROFILE_LIMITS = Object.freeze({
+  avatar: 64000, background: 420000, displayName: 80, bio: 360, links: 12, label: 80, url: 1024,
+});
+export const PROFILE_THEMES = Object.freeze(['monogram', 'tidal', 'glacier', 'dusk', 'prism', 'ember', 'matcha', 'moon', 'pearl', 'orchid']);
+
+const usernamePattern = /^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9](?![\s\S])/;
+const controlCharacters = /[\x00-\x1f\x7f]/;
+const bioControlCharacters = /[\x00-\x08\x0b-\x1f\x7f]/;
+const embeddedImage = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+
+function profileError(code) {
+  return Object.assign(new Error(code), { code });
+}
+
+export function normalizeUsername(value) {
+  return String(value ?? '').trim().replace(/[A-Z]/g, letter => letter.toLowerCase());
+}
+
+export function isValidUsername(value) {
+  return typeof value === 'string' && usernamePattern.test(value);
+}
+
+export function isInitialAccountProfile(profile) {
+  return profile?.initialAccount === true;
+}
+
+function googleDisplayName(user) {
+  const name = String(user.displayName ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').trim();
+  if (name.includes('@')) return '';
+  return [...name].slice(0, PROFILE_LIMITS.displayName).join('').trim();
+}
+
+function usernameStem(user) {
+  return normalizeUsername(googleDisplayName(user).normalize('NFKD').replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-$/, ''));
+}
+
+function suffixedUsername(stem) {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(4));
+  const suffix = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  const prefix = stem.slice(0, 30 - suffix.length - 1).replace(/-$/, '');
+  return prefix + '-' + suffix;
+}
+
+function initialAccountProfile(user, username) {
+  return {
+    ...normalizeProfile({ username, displayName: googleDisplayName(user) || username }),
+    initialAccount: true,
+    revision: 1,
+  };
+}
+
+export function normalizeLinkUrl(value) {
+  let input = String(value ?? '').trim();
+  if (/^[\w-]+(?:\.[\w-]+)+(?:[/:?#]|$)/u.test(input)) {
+    input = `https://${input}`;
+  }
+  if (input.length > PROFILE_LIMITS.url || !/^https?:\/\//i.test(input) || /\s/u.test(input) || controlCharacters.test(input)) return '';
+  try {
+    const url = new URL(input);
+    if (url.username || url.password || !url.hostname || url.href.length > PROFILE_LIMITS.url) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+function profileText(value, limit, controlPattern, code, required = false) {
+  if (typeof value !== 'string') throw profileError(code);
+  const text = value.trim();
+  if ((required && !text) || [...text].length > limit || controlPattern.test(text)) throw profileError(code);
+  return text;
+}
+
+function profileImage(value, limit) {
+  if (value === '') return value;
+  if (typeof value !== 'string' || value.length > limit || !embeddedImage.test(value)) throw profileError('INVALID_IMAGE');
+  return value;
+}
+
+function validateLinks(links) {
+  if (!Array.isArray(links) || links.length > PROFILE_LIMITS.links) throw profileError('INVALID_LINKS');
+  return Array.from(links, link => {
+    const label = profileText(link?.label, PROFILE_LIMITS.label, controlCharacters, 'INVALID_LINK', true);
+    const url = normalizeLinkUrl(link?.url);
+    if (!url) throw profileError('INVALID_LINK');
+    return { label, url };
+  });
+}
+
+/** Return the exact public schema, so private account fields cannot be copied into a profile. */
+export function normalizeProfile(profile) {
+  const username = normalizeUsername(profile?.username);
+  if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
+  const displayName = profileText(profile.displayName, PROFILE_LIMITS.displayName, controlCharacters, 'INVALID_NAME', true);
+  const bio = profileText(String(profile.bio ?? '').replace(/\r\n?/g, '\n'), PROFILE_LIMITS.bio, bioControlCharacters, 'INVALID_BIO');
+  const avatar = profileImage(profile.avatar ?? '', PROFILE_LIMITS.avatar);
+  const background = profileImage(profile.background ?? '', PROFILE_LIMITS.background);
+  const {
+    theme = 'monogram', accent = '#59524b', textTone = 'dark', buttonStyle = 'glass',
+    glass = 55, overlay = 4, alignment = 'center', published = false,
+  } = profile;
+  const validPercent = number => Number.isInteger(number) && number >= 0 && number <= 100;
+  if (!PROFILE_THEMES.includes(theme) || typeof accent !== 'string' || accent.length !== 7 || !/^#[a-f0-9]{6}$/i.test(accent)
+    || !['light', 'dark'].includes(textTone) || !['glass', 'solid', 'outline'].includes(buttonStyle)
+    || !validPercent(glass) || !validPercent(overlay) || !['center', 'left'].includes(alignment)
+    || typeof published !== 'boolean') throw profileError('INVALID_APPEARANCE');
+  const links = validateLinks(profile.links ?? []);
+  return { username, displayName, bio, avatar, background, theme, accent, textTone, buttonStyle, glass, overlay, alignment, published, links };
+}
+
+export function createProfileStore(db, { doc, getDocFromServer, runTransaction }, currentUser) {
+  const ownerRef = uid => doc(db, 'linktreeAccounts', uid);
+  const nameRef = username => doc(db, 'linktreeNames', username);
+  const publicRef = username => doc(db, 'linktreeProfiles', username);
+
+  function requireOwner(user) {
+    if (!user?.uid || currentUser()?.uid !== user.uid) throw profileError('SIGN_IN_REQUIRED');
+    if (!user.email || !user.emailVerified) throw profileError('EMAIL_NOT_VERIFIED');
+  }
+
+  async function requireAvailableUsername(transaction, username) {
+    const reservation = await transaction.get(nameRef(username)).catch(error => {
+      if (error?.code === 'permission-denied') throw profileError('USERNAME_TAKEN');
+      throw error;
+    });
+    if (reservation.exists()) throw profileError('USERNAME_TAKEN');
+  }
+
+  function writeProfile(transaction, user, previous, saved) {
+    requireOwner(user);
+    const changingName = previous?.username !== saved.username;
+    if (changingName) {
+      transaction.set(nameRef(saved.username), { uid: user.uid });
+      if (previous) transaction.delete(nameRef(previous.username));
+    }
+    if (previous?.published && (changingName || !saved.published)) {
+      transaction.delete(publicRef(previous.username));
+    }
+    transaction.set(ownerRef(user.uid), saved);
+    if (saved.published) transaction.set(publicRef(saved.username), saved);
+    return saved;
+  }
+
+  async function assignUsername(user, username, keepExisting) {
+    return runTransaction(db, async transaction => {
+      const previous = (await transaction.get(ownerRef(user.uid))).data();
+      requireOwner(user);
+      if (previous && (keepExisting || previous.username === username)) return previous;
+      await requireAvailableUsername(transaction, username);
+      const saved = previous
+        ? { ...previous, username, revision: previous.revision + 1 }
+        : initialAccountProfile(user, username);
+      return writeProfile(transaction, user, previous, saved);
+    });
+  }
+
+  return {
+    async loadOwnProfile(user) {
+      requireOwner(user);
+      const snapshot = await getDocFromServer(ownerRef(user.uid));
+      requireOwner(user);
+      return snapshot.exists() ? snapshot.data() : null;
+    },
+
+    async loadPublicProfile(username) {
+      if (!isValidUsername(username)) return null;
+      const snapshot = await getDocFromServer(publicRef(username));
+      return snapshot.data()?.published === true ? snapshot.data() : null;
+    },
+
+    async ensureAccountUsername(user) {
+      requireOwner(user);
+      const stem = usernameStem(user);
+      const useStem = isValidUsername(stem);
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const username = attempt === 0 && useStem ? stem : suffixedUsername(useStem ? stem : 'member');
+        try {
+          return await assignUsername(user, username, true);
+        } catch (error) {
+          if (error?.code !== 'USERNAME_TAKEN' || attempt === 5) throw error;
+        }
+      }
+    },
+
+    async renameAccountUsername(user, value) {
+      requireOwner(user);
+      const username = normalizeUsername(value);
+      if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
+      return assignUsername(user, username, false);
+    },
+
+    async saveProfile(user, profile, previousUsername = '') {
+      requireOwner(user);
+      const next = normalizeProfile(profile);
+      const account = ownerRef(user.uid);
+
+      return runTransaction(db, async transaction => {
+        const previous = (await transaction.get(account)).data();
+        if ((previous?.username || '') !== previousUsername || (previous?.revision || 0) !== (profile.revision || 0)) {
+          throw profileError('PROFILE_CHANGED');
+        }
+
+        if (previous?.username !== next.username) await requireAvailableUsername(transaction, next.username);
+        const saved = { ...next, revision: (previous?.revision || 0) + 1 };
+        return writeProfile(transaction, user, previous, saved);
+      });
+    },
+  };
+}
+
+let browserStore;
+function getBrowserStore() {
+  if (!browserStore) {
+    browserStore = Promise.all([import('../firebase-auth.js'), import(FIRESTORE_SDK)])
+      .then(([{ auth }, sdk]) => createProfileStore(sdk.getFirestore(auth.app, FIRESTORE_DATABASE), sdk, () => auth.currentUser))
+      .catch(error => {
+        browserStore = null;
+        throw error;
+      });
+  }
+  return browserStore;
+}
+
+export async function loadOwnProfile(user) {
+  return (await getBrowserStore()).loadOwnProfile(user);
+}
+
+export async function loadPublicProfile(username) {
+  if (!isValidUsername(username)) return null;
+  return (await getBrowserStore()).loadPublicProfile(username);
+}
+
+export async function saveProfile(user, profile, previousUsername) {
+  return (await getBrowserStore()).saveProfile(user, profile, previousUsername);
+}
+
+export async function ensureAccountUsername(user) {
+  return (await getBrowserStore()).ensureAccountUsername(user);
+}
+
+export async function renameAccountUsername(user, username) {
+  return (await getBrowserStore()).renameAccountUsername(user, username);
+}

@@ -47,12 +47,18 @@ test('unlisted apps remain outside public discovery and saved objects cannot mut
   assert.equal(settings.apps.ace.visibility, 'public');
 });
 
-test('Meemon is discoverable while the stored visibility schema remains valid', () => {
+test('Meemon is admin-only and Linktree is public without changing stored visibility', () => {
   const raw = stored();
   assert.equal(Object.hasOwn(raw.apps, 'meemon'), false);
+  assert.equal(Object.hasOwn(raw.apps, 'linktree'), false);
   assert.equal(validAppVisibilityMap(raw.apps), true);
-  assert.equal(resolveApp('/meemon/'), null);
-  assert.equal(getDiscoverableApps(normalizeAppSettings(raw))[0].href, '/meemon/');
+  assert.equal(resolveApp('/meemon/').fixedVisibility, 'private');
+  assert.equal(resolveApp('/api/live/start').id, 'meemon');
+  assert.equal(resolveApp('/linktree/username').fixedVisibility, 'public');
+  const settings = normalizeAppSettings(raw);
+  assert.ok(getDiscoverableApps(settings).some(app => app.id === 'linktree'));
+  assert.ok(!getDiscoverableApps(settings).some(app => app.id === 'meemon'));
+  assert.ok(getDiscoverableApps(settings, { isOwner: true }).some(app => app.id === 'meemon'));
 });
 
 test('partial, unsupported or corrupt stored configuration fails closed instead of restoring public defaults', () => {

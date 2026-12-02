@@ -18,6 +18,7 @@ function createDOM(language = 'en') {
   const document = { documentElement: { lang: language }, activeElement: null };
   const root = new Element('section', document); root.id = 'accountPanel';
   document.createElement = tag => new Element(tag, document);
+  document.createTextNode = text => Object.assign(new Element('#text', document), { textContent: text });
   document.getElementById = id => {
     function find(element) { if (element.id === id) return element; for (const child of element.children) { const result = find(child); if (result) return result; } return null; }
     return find(root);
@@ -31,6 +32,7 @@ function createDOM(language = 'en') {
   return { root, document, window, language(value) { currentLanguage = value; window.dispatchEvent(new CustomEvent('taithai:preferences')); } };
 }
 const person = () => ({ uid: 'u1', displayName: 'Taithai', email: 'test@example.com', emailVerified: true, providerData: [{ providerId: 'google.com' }], metadata: { creationTime: '2026-01-01T12:00:00Z', lastSignInTime: '2026-11-21T05:00:00Z' } });
+const tick = () => new Promise(resolve => setImmediate(resolve));
 async function setup(user = null, options = {}) {
   const dom = createDOM(); let callback;
   const auth = {
@@ -38,7 +40,11 @@ async function setup(user = null, options = {}) {
     async loginWithGoogle() { user ||= person(); callback(user); return user; },
     async logout() { user = null; callback(null); },
   };
-  const controller = await initAccountPage({ ...dom, loadAuth: async () => auth, loadUpdater: async () => ({ updateProfile: async (target, changes) => Object.assign(target, changes) }), ...options });
+  const usernameStore = {
+    ensureAccountUsername: async () => ({ username: 'taithai', published: false }),
+    renameAccountUsername: async (_, username) => ({ username, published: false }),
+  };
+  const controller = await initAccountPage({ ...dom, loadAuth: async () => auth, loadUpdater: async () => ({ updateProfile: async (target, changes) => Object.assign(target, changes) }), usernameStore, ...options });
   return { ...dom, auth, controller, notify: value => { user = value; callback(value); } };
 }
 
@@ -136,5 +142,82 @@ test('blocked SDK loading renders a retry action rather than a dead account page
   const app = await setup(null, { loadAuth: async () => { throw new Error('blocked'); } });
   assert.ok(app.document.getElementById('accountRetry'));
   assert.equal(app.root.attributes['aria-busy'], 'false');
+  app.controller.destroy();
+});
+
+test('account username loads on Google sign-in and renaming updates the published Linktree address', async () => {
+  const loads = [], renames = [];
+  const app = await setup(null, { usernameStore: {
+    ensureAccountUsername: async user => { loads.push(user.uid); return { username: 'taithai-7', published: true }; },
+    renameAccountUsername: async (user, username) => { renames.push([user.uid, username]); return { username, published: true }; },
+  } });
+  assert.deepEqual(loads, []);
+  await app.document.getElementById('accountSignIn').fire('click');
+  assert.deepEqual(loads, ['u1']);
+  assert.equal(app.document.getElementById('accountUsernameInput').value, 'taithai-7');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/taithai-7');
+  const input = app.document.getElementById('accountUsernameInput');
+  input.value = '  New_Name '; await input.fire('input');
+  app.language('th');
+  assert.equal(app.document.getElementById('accountUsernameInput').value, '  New_Name ');
+  await app.document.getElementById('accountUsernameForm').fire('submit');
+  assert.deepEqual(renames, [['u1', 'new_name']]);
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/new_name');
+  assert.equal(app.document.getElementById('accountDisplayName').value, 'Taithai');
+  assert.equal(app.document.getElementById('accountUsernameNotice').textContent, 'บันทึกชื่อผู้ใช้แล้ว');
+  app.controller.destroy();
+});
+
+test('unavailable usernames can retry and invalid or taken drafts remain editable without changing the profile', async () => {
+  let attempts = 0, writes = 0;
+  const app = await setup(person(), { usernameStore: {
+    ensureAccountUsername: async () => {
+      if (++attempts === 1) throw Error('KEY_INTERNAL');
+      return { username: 'taithai', published: false };
+    },
+    renameAccountUsername: async () => { writes++; throw Object.assign(Error('KEY_INTERNAL'), { code: 'USERNAME_TAKEN' }); },
+  } });
+  await tick();
+  assert.ok(app.document.getElementById('accountSignOut'));
+  await app.document.getElementById('accountUsernameRetry').fire('click');
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, undefined);
+  let input = app.document.getElementById('accountUsernameInput');
+  input.value = 'ชื่อไทย'; await input.fire('input');
+  await app.document.getElementById('accountUsernameForm').fire('submit');
+  assert.equal(writes, 0);
+  input = app.document.getElementById('accountUsernameInput');
+  assert.equal(input.attributes['aria-invalid'], 'true');
+  assert.equal(app.document.activeElement, input);
+  input.value = 'occupied'; await input.fire('input');
+  await app.document.getElementById('accountUsernameForm').fire('submit');
+  assert.equal(writes, 1);
+  assert.equal(app.document.getElementById('accountUsernameInput').value, 'occupied');
+  assert.match(app.document.getElementById('accountUsernameNotice').textContent, /taken/);
+  assert.equal(app.document.getElementById('accountLinktreeUrl').textContent, 'taithai.app/linktree/taithai');
+  app.controller.destroy();
+});
+
+test('username loads and saves from old account sessions cannot replace the active account', async () => {
+  let finishLoad, finishSave;
+  const oldUser = person();
+  const nextUser = { ...person(), uid: 'u2' };
+  const app = await setup(oldUser, { usernameStore: {
+    ensureAccountUsername: user => user.uid === 'u1'
+      ? new Promise(resolve => { finishLoad = resolve; })
+      : Promise.resolve({ username: 'second', published: true }),
+    renameAccountUsername: () => new Promise(resolve => { finishSave = resolve; }),
+  } });
+  app.notify(nextUser);
+  finishLoad({ username: 'old-first', published: true });
+  await tick();
+  assert.equal(app.document.getElementById('accountUsernameInput').value, 'second');
+  const input = app.document.getElementById('accountUsernameInput');
+  input.value = 'new-second'; await input.fire('input');
+  const save = app.document.getElementById('accountUsernameForm').fire('submit');
+  app.notify(oldUser);
+  finishLoad({ username: 'first', published: true });
+  finishSave({ username: 'new-second', published: true }); await save;
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, '/linktree/first');
+  assert.equal(app.document.getElementById('accountUsernameNotice').hidden, true);
   app.controller.destroy();
 });

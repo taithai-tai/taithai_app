@@ -1,6 +1,7 @@
 /* Shared search for public apps and explicitly published social profiles.
    Craft informed by Unslop, Damir Sokolovsky / @heydamir (CC BY 4.0). */
 import { getDiscoverableApps } from './site-app-catalog.js';
+import { isAppOwner } from './site-owner-session.js';
 
 export const SOCIAL_SEARCH_ENDPOINT = 'https://taithai-app.netlify.app/api/social/';
 const COPY = {
@@ -10,10 +11,10 @@ const COPY = {
 export function normalizeSearchTerm(value) {
   return typeof value === 'string' ? value.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase().slice(0,80) : '';
 }
-export function filterSearchApps(settings, value) {
+export function filterSearchApps(settings, value, { isOwner = false } = {}) {
   const term=normalizeSearchTerm(value);
   if (!term || term.startsWith('@') || settings?.valid !== true) return [];
-  return getDiscoverableApps(settings).filter(app=>[app.id,app.name.th,app.name.en,...app.aliases].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
+  return getDiscoverableApps(settings, { isOwner }).filter(app=>[app.id,app.name.th,app.name.en,...app.aliases].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
 }
 export function publicSearchProfiles(value) {
   const rows=Array.isArray(value?.items)?value.items:[];
@@ -71,7 +72,7 @@ export function initSiteSearch({window:win=globalThis.window,document:doc=win?.d
     if(disposed)return;const text=t(),query=normalizeSearchTerm(input.value),activeHref=query===renderedQuery?options[active]?.href:null;renderedQuery=query;label.textContent=text.label;input.placeholder=text.placeholder;form.setAttribute('aria-label',text.label);list.setAttribute('aria-label',text.label);clear.setAttribute('aria-label',text.clear);clear.hidden=!query;footer.textContent=text.community;privacy.textContent=text.publicOnly;retry.textContent=text.retry;
     list.replaceChildren();options=[];active=-1;input.removeAttribute('aria-activedescendant');
     if(!query){close();return;}
-    const apps=filterSearchApps(settings,query);
+    const apps=filterSearchApps(settings,query,{isOwner:isAppOwner(user)});
     function group(name,rows,kind){if(!rows.length)return;const block=el('div',undefined,'site-search-group');block.setAttribute('role','group');block.setAttribute('aria-label',name);const title=el('p',name,'site-search-group-label');title.setAttribute('aria-hidden','true');block.append(title);for(const row of rows){const option=el('a',undefined,'site-search-option');option.id=id+'Option'+options.length;option.tabIndex=-1;option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.href=kind==='app'?'https://taithai.app'+row.href:'https://taithai.app/profile/?'+new URLSearchParams({uid:row.uid});
       const mark=el('span',kind==='app'?'t.':(row.displayName || row.handle).trim().slice(0,1).toUpperCase(),'site-search-avatar');mark.setAttribute('aria-hidden','true');const words=el('span',undefined,'site-search-words');words.append(el('span',kind==='app'?row.name[language()]:row.displayName || row.handle,'site-search-name'),el('span',kind==='app'?row.name[language()==='th'?'en':'th']:'@'+row.handle,'site-search-meta'));option.append(mark,words);const index=options.length;option.addEventListener('pointermove',()=>setActive(index));option.addEventListener('click',()=>close());options.push(option);block.append(option);}list.append(block);}
     group(text.apps,apps,'app');group(text.accounts,people,'account');
@@ -110,7 +111,7 @@ export function initSiteSearch({window:win=globalThis.window,document:doc=win?.d
   const onPreferences=()=>render();const onCompositionStart=()=>{composing=true;cancel();};const onCompositionEnd=()=>{composing=false;search();};
   const onShortcut=event=>{if((event.metaKey||event.ctrlKey)&&!event.altKey&&event.key?.toLowerCase()==='k'){event.preventDefault();input.focus();input.select?.();}};
   const onWindowFocus=()=>{settings=null;settingsAt=0;if(open)search(true);};
-  function attachAuth(){const current=++authGeneration;Promise.resolve().then(loadAuth).then(auth=>{if(disposed||suspended||current!==authGeneration)return;unsubscribe=auth.subscribeAuth(value=>{if(disposed||suspended||current!==authGeneration)return;const changed=(user?.uid||'')!==(value?.uid||'');user=value || null;if(changed){cancel();people=[];if(open)search(true);else render();}});}).catch(()=>{});}
+  function attachAuth(){const current=++authGeneration;Promise.resolve().then(loadAuth).then(auth=>{if(disposed||suspended||current!==authGeneration)return;unsubscribe=auth.subscribeAuth(value=>{if(disposed||suspended||current!==authGeneration)return;const changed=(user?.uid||'')!==(value?.uid||'') || isAppOwner(user)!==isAppOwner(value);user=value || null;if(changed){cancel();people=[];if(open)search(true);else render();}});}).catch(()=>{});}
   function suspend(){suspended=true;cancel();policyGeneration++;authGeneration++;settings=null;settingsAt=0;settingsJob=null;appLoading=false;people=[];unsubscribe();unsubscribe=()=>{};user=null;input.value='';close();render();}
   function restore(event){if(event.persisted&&!disposed){suspended=false;attachAuth();}}
   clear.addEventListener('click',()=>{input.value='';cancel();people=[];render();input.focus();});retry.addEventListener('click',()=>{settings=null;settingsAt=0;search(true);});input.addEventListener('input',onInput);input.addEventListener('focus',onFocus);input.addEventListener('keydown',onKey);input.addEventListener('compositionstart',onCompositionStart);input.addEventListener('compositionend',onCompositionEnd);form.addEventListener('submit',onSubmit);form.addEventListener('focusout',onFocusOut);doc.addEventListener('pointerdown',onOutside);doc.addEventListener('keydown',onShortcut);win.addEventListener('taithai:preferences',onPreferences);win.addEventListener('focus',onWindowFocus);win.addEventListener('pagehide',suspend);win.addEventListener('pageshow',restore);

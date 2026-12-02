@@ -23,12 +23,22 @@ const meemonLauncher = Object.freeze({
   id: 'meemon',
   name: Object.freeze({ th: 'มีมนต์ 16 บิต', en: 'Meemon 16-bit' }),
   href: '/meemon/',
+  fixedVisibility: 'private',
+  locked: true,
   aliases: Object.freeze(['ตอกบัตรไลฟ์', 'livestream clock'])
 });
+const linktreeLauncher = Object.freeze({
+  id: 'linktree',
+  name: Object.freeze({ th: 'Linktree', en: 'Linktree' }),
+  href: '/linktree/',
+  fixedVisibility: 'public',
+  aliases: Object.freeze(['รวมลิงก์', 'link in bio', 'profile links'])
+});
+const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher]);
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
   shortlinks: 'shortlinks', 'movie-poster': 'movie-memory', 'analyze-movie-ticket': 'movie-memory',
-  chordly: 'chordly', ace: 'ace'
+  chordly: 'chordly', ace: 'ace', live: 'meemon'
 });
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const only = (value, keys) => isObject(value) && Object.keys(value).every(key => keys.includes(key));
@@ -60,8 +70,11 @@ export function resolveApp(pathname) {
   const path = normalizeCatalogPath(pathname);
   if (path === null) return null;
   const [, first, second] = path.split('/');
-  if (first === 'api') return APP_CATALOG.find(app => app.id === apiApps[(second || '').replace(/\.js$/, '')]) || null;
-  return APP_CATALOG.find(app => app.aliases.includes(first)) || null;
+  if (first === 'api') {
+    const id = apiApps[(second || '').replace(/\.js$/, '')];
+    return fixedApps.find(app => app.id === id) || APP_CATALOG.find(app => app.id === id) || null;
+  }
+  return fixedApps.find(app => app.id === first) || APP_CATALOG.find(app => app.aliases.includes(first)) || null;
 }
 
 function defaultApps(failClosed = false) {
@@ -105,7 +118,8 @@ export function getVisibleApps(settings, { isOwner = false } = {}) {
 }
 export const getPublicApps = settings => getVisibleApps(settings);
 
-/** The Meemon launcher is discoverable while its app authorizes team access separately. */
-export function getDiscoverableApps(settings) {
-  return settings?.valid === true ? [meemonLauncher, ...getPublicApps(settings)] : [];
+/** Fixed launchers share discovery without changing saved visibility documents. */
+export function getDiscoverableApps(settings, { isOwner = false } = {}) {
+  if (settings?.valid !== true) return [];
+  return [...fixedApps.filter(app => app.fixedVisibility === 'public' || isOwner), ...getPublicApps(settings)];
 }

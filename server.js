@@ -105,6 +105,9 @@ async function resolveFile(requestPath) {
   if (/^\/Movie-Memory\/@[^/]+\/?$/.test(pathname)) {
     return path.join(root, 'Movie Memory', 'profile.html');
   }
+  if (/^\/linktree\/[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]\/?$/.test(pathname)) {
+    return path.join(root, 'linktree', '_profile.html');
+  }
   let target = safePath(requestPath);
   if (!target) return null;
 
