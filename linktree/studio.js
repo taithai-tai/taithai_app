@@ -10,7 +10,7 @@ const get = id => document.getElementById(id);
 const form = get('profile-form');
 const fields = {
   username: get('username'), displayName: get('display-name'), bio: get('bio'), accent: get('accent'),
-  textTone: get('text-tone'), buttonStyle: get('button-style'), alignment: get('alignment'),
+  textTone: get('text-tone'), buttonStyle: get('button-style'), alignment: get('alignment'), linkLayout: get('link-layout'), socialLabel: get('social-label'),
   glass: get('glass'), overlay: get('overlay'),
 };
 const fieldsWrapper = get('editor-fields');
@@ -20,7 +20,6 @@ const linkFields = get('link-fields');
 const preview = get('profile-preview');
 const sessionAction = get('session-action');
 const publishButton = get('publish');
-const draftButton = get('save-draft');
 const addLinkButton = get('add-link');
 const copyButton = get('copy-url');
 const shareQrButton = get('share-qr');
@@ -30,12 +29,12 @@ const unpublishButton = get('unpublish');
 const defaultTheme = 'monogram';
 const configFields = [
   'displayName', 'bio', 'avatar', 'background', 'theme', 'accent',
-  'textTone', 'buttonStyle', 'glass', 'overlay', 'alignment', 'links',
+  'textTone', 'buttonStyle', 'glass', 'overlay', 'alignment', 'linkLayout', 'socialLabel', 'links',
 ];
 const defaults = () => ({
   username: '', displayName: '', bio: '', avatar: '', background: '',
   theme: defaultTheme, accent: THEMES[defaultTheme].accent, textTone: 'dark', buttonStyle: 'glass',
-  glass: 55, overlay: 4, alignment: 'center', published: false, revision: 0, links: [],
+  glass: 55, overlay: 4, alignment: 'center', linkLayout: 'list', socialLabel: 'name', published: false, revision: 0, links: [],
 });
 const example = () => ({
   displayName: 'Mira Studio', username: 'mira-studio', bio: t('งานออกแบบ และเรื่องเล็ก ๆ ที่ชอบ', "Design and little things I love"),
@@ -93,6 +92,9 @@ let accountLoading = false;
 let accountFailed = false;
 let authAction = false;
 let saving = false;
+let autoSaving = false;
+let saveTimer;
+let editVersion = 0;
 let imageJobs = new Map();
 let previewFrame = 0;
 let sessionVersion = 0;
@@ -107,6 +109,8 @@ function message(text = '', kind = '') {
 }
 function markEdited() {
   dirty = true;
+  editVersion++;
+  queueAutosave();
   message();
   refreshControls();
   updatePreview();
@@ -117,16 +121,15 @@ function refreshControls() {
   addLinkButton.disabled = profile.links.length >= PROFILE_LIMITS.links;
   get('link-editor-count').textContent = profile.links.length + ' / ' + PROFILE_LIMITS.links + t(' รายการ', " items");
   const canSave = sessionKnown && !blocked && !accountFailed && !authAction && imageJobs.size === 0;
-  publishButton.disabled = !canSave;
-  draftButton.disabled = !canSave;
-  draftButton.hidden = Boolean(saved?.published);
-  unpublishButton.disabled = !canSave;
+  publishButton.disabled = !canSave || autoSaving;
+  publishButton.hidden = Boolean(saved?.published);
+  unpublishButton.disabled = !canSave || autoSaving;
   unpublishButton.hidden = !saved?.published;
   get('publish-label').textContent = saving ? t('กำลังบันทึก…', "Saving…") : saved?.published ? t('บันทึกการแก้ไข', "Save changes") : t('เผยแพร่', "Publish");
   sessionAction.textContent = authLoading || authAction ? t('กำลังตรวจสอบบัญชี…', "Checking account…")
     : !authClient ? t('ลองเชื่อมต่อบัญชี', "Reconnect account")
     : user ? t('ออกจากระบบ', "Sign out") : t('เข้าสู่ระบบด้วย Google', "Sign in with Google");
-  sessionAction.disabled = authLoading || authAction || accountLoading || saving;
+  sessionAction.disabled = authLoading || authAction || accountLoading || saving || autoSaving;
   get('manage-username').hidden = !user;
   get('username-hint').textContent = user
     ? t('ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์', "This username is part of your public URL")
@@ -201,7 +204,7 @@ function renderImages() {
   }
 }
 function syncForm() {
-  for (const [key, input] of Object.entries(fields)) input.value = profile[key];
+  for (const [key, input] of Object.entries(fields)) input.value = profile[key] ?? defaults()[key];
   renderAppearanceControls();
   renderImages();
   renderLinkFields();
@@ -446,6 +449,7 @@ function linkOptions(link, index, row, status) {
     fields.append(makeLinkField(index, link, 'subtitle', copy?.subtitle || t('ข้อความประกอบ', "Description"),
       PROFILE_LIMITS.subtitle, copy?.hint || t('รายละเอียดสั้น ๆ', "Short description")));
   }
+  if (link.kind === 'social') fields.append(makeLinkField(index, link, 'subtitle', t('ชื่อผู้ใช้โซเชียล (ถ้ามี)', 'Social username (optional)'), 80, '@username'));
   fields.append(checks);
   if (imageLink(link)) fields.append(linkThumbnail(link, index));
   options.append(summary, fields);
@@ -655,6 +659,7 @@ async function useAccount(nextUser, force = false) {
     if (version === sessionVersion) {
       accountLoading = false;
       syncForm();
+      queueAutosave();
     }
   }
 }
@@ -700,42 +705,64 @@ async function changeSession() {
   } finally {
     authAction = false;
     refreshControls();
+    queueAutosave();
   }
 }
 sessionAction.addEventListener('click', () => void changeSession());
 
-async function persist(published, hidePublished = false) {
-  if (saving || accountLoading || imageJobs.size || accountFailed) return;
+function queueAutosave() {
+  clearTimeout(saveTimer);
+  if (!dirty || !user || accountLoading || accountFailed || authAction) return;
+  saveTimer = setTimeout(() => void persist(Boolean(saved?.published), false, true), 650);
+}
+window.addEventListener('online', queueAutosave);
+
+async function persist(published, hidePublished = false, automatic = false) {
+  if (autoSaving || saving || accountLoading || imageJobs.size || accountFailed) return;
   const candidate = hidePublished ? saved : profile;
   if (!candidate) return;
   if (!user) {
     await changeSession();
     return;
   }
+  clearTimeout(saveTimer);
   const version = sessionVersion;
+  const edits = editVersion;
   try {
     const links = candidate.links.filter(linkHasContent);
     const normalized = normalizeProfile({ ...candidate, links, published });
-    saving = true;
+    autoSaving = automatic;
+    saving = !automatic;
     refreshControls();
     message(t('กำลังบันทึก…', "Saving…"));
     try {
       const next = await saveProfile(user, { ...normalized, revision: candidate.revision }, saved?.username || '');
       if (version !== sessionVersion) return;
       saved = next;
+      if (automatic) {
+        profile.revision = next.revision;
+        profile.published = next.published;
+        dirty = edits !== editVersion;
+        refreshControls();
+        updatePreview();
+        if (!dirty) message(t('บันทึกอัตโนมัติแล้ว', 'Saved automatically'), 'success');
+        return;
+      }
       profile = hidePublished ? { ...profile, published: false, revision: next.revision } : structuredClone(next);
       if (!hidePublished) dirty = false;
       syncForm();
       message(hidePublished ? t('ยกเลิกเผยแพร่แล้ว', "Unpublished") : published ? t('บันทึกและเผยแพร่แล้ว', "Saved and published") : t('บันทึกฉบับร่างแล้ว', "Draft saved"), 'success');
     } finally {
       saving = false;
+      autoSaving = false;
       refreshControls();
+      if (automatic && edits !== editVersion) queueAutosave();
     }
   } catch (error) {
     if (version !== sessionVersion) return;
     const code = error?.code;
     message(errors()[code] || t('บันทึกไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', "Couldn't save. Check your connection and retry"), 'error');
-    focusInvalid(code);
+    if (!automatic) focusInvalid(code);
     if (code === 'PROFILE_CHANGED') addReloadButton();
   }
 }
@@ -743,7 +770,6 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   void persist(true);
 });
-draftButton.addEventListener('click', () => void persist(false));
 unpublishButton.addEventListener('click', () => void persist(false, true));
 copyButton.addEventListener('click', async () => {
   if (!saved?.published) return;

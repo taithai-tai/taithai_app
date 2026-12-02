@@ -285,8 +285,12 @@ firebaseTest('all supported rich blocks publish with maximum encoded images', as
     links,
     avatar: maxImage('png', PROFILE_LIMITS.avatar),
     background: maxImage('webp', PROFILE_LIMITS.background),
+    linkLayout: 'grid',
+    socialLabel: 'handle',
   }));
   assert.equal(saved.links.length, PROFILE_LIMITS.links);
+  assert.equal((await stores.guest.loadPublicProfile(saved.username)).linkLayout, 'grid');
+  assert.equal((await stores.guest.loadPublicProfile(saved.username)).socialLabel, 'handle');
   assert.deepEqual((await stores.guest.loadPublicProfile(saved.username)).links, links.filter(block => !block.hidden));
   assert.deepEqual((await stores.alice.loadOwnProfile(users.alice)).links, links);
   const next = await stores.alice.saveProfile(users.alice, {

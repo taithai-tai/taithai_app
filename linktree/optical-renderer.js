@@ -30,6 +30,7 @@ uniform float u_dark;
 uniform float u_deep;
 uniform float u_press;
 uniform bool u_lens;
+uniform vec3 u_tint;
 varying vec2 v_pixel;
 
 vec3 sceneAt(vec2 pixel) {
@@ -85,6 +86,7 @@ void main() {
   float darkFace = mix(0.085, mix(0.12, 0.36, sourceTone), 1.0 - u_glass * 0.22);
   float faceTone = mix(lightFace, darkFace, u_dark);
   vec3 faceColor = vec3(faceTone) + (transmission - sourceTone) * mix(0.57, 0.48, u_dark);
+  faceColor += u_tint * mix(.16, .22, u_dark);
   vec3 material = mix(faceColor, transmission, pow(shoulder, 2.2) * mix(0.85, 0.66, u_glass));
 
   vec3 reflected = sceneAt(v_pixel + outward * (8.0 + lip * shoulder));
@@ -128,7 +130,7 @@ function buildProgram(gl) {
 
 const uniforms = [
   'origin', 'extent', 'viewport', 'scene', 'bounds', 'light', 'radius',
-  'coverage', 'glass', 'dark', 'deep', 'press', 'lens',
+  'coverage', 'glass', 'dark', 'deep', 'press', 'lens', 'tint',
 ];
 
 /** CSS-pixel geometry; top-left origin. Pass a new scene object when its pixels change. */
@@ -209,11 +211,15 @@ export function createOpticalRenderer(canvas) {
       gl.uniform1i(uniform.lens, 1);
       gl.uniform1f(uniform.coverage, 0.8 / dpr);
       gl.uniform1f(uniform.glass, Math.min(1, Math.max(0, glass ?? 0.55)));
+      gl.uniform1f(uniform.dark, Number(Boolean(dark)));
       const bleed = Math.max(1, 1 / dpr);
       for (const panel of panels) {
-        const { x, y, width: w, height: h, radius, kind, press = 0, lightX = 0, lightY = 0, dark: panelDark = dark } = panel;
+        const { x, y, width: w, height: h, radius, kind, press = 0, lightX = 0, lightY = 0, tint } = panel;
         if (w <= 0 || h <= 0 || x + w < 0 || x > width || y + h < 0 || y > height) continue;
-        gl.uniform1f(uniform.dark, Number(Boolean(panelDark)));
+        if (tint) {
+          const tone = tint[0] * .2126 + tint[1] * .7152 + tint[2] * .0722;
+          gl.uniform3f(uniform.tint, tint[0] - tone, tint[1] - tone, tint[2] - tone);
+        } else gl.uniform3f(uniform.tint, 0, 0, 0);
         gl.uniform4f(uniform.bounds, x, y, w, h);
         gl.uniform1f(uniform.radius, Math.max(0, Math.min(w / 2, h / 2, radius)));
         gl.uniform1f(uniform.deep, Number(kind === 'identity'));

@@ -30,7 +30,9 @@ function makeQrCanvas(generator, url) {
   canvas.setAttribute('aria-label', t('QR Code สำหรับเปิดโปรไฟล์', "QR code for this profile"));
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.beginPath();
+  context.roundRect(0, 0, canvas.width, canvas.height, cellSize * 2.5);
+  context.fill();
   context.fillStyle = '#171715';
   for (let row = 0; row < count; row += 1) {
     for (let col = 0; col < count; col += 1) {

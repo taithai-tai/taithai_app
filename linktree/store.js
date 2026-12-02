@@ -150,15 +150,19 @@ export function normalizeProfile(profile) {
   const background = profileImage(profile.background ?? '', PROFILE_LIMITS.background);
   const {
     theme = 'monogram', accent = '#59524b', textTone = 'dark', buttonStyle = 'glass',
-    glass = 55, overlay = 4, alignment = 'center', published = false,
+    glass = 55, overlay = 4, alignment = 'center', linkLayout, socialLabel, published = false,
   } = profile;
   const validPercent = number => Number.isInteger(number) && number >= 0 && number <= 100;
   if (!PROFILE_THEMES.includes(theme) || typeof accent !== 'string' || accent.length !== 7 || !/^#[a-f0-9]{6}$/i.test(accent)
     || !['light', 'dark'].includes(textTone) || !['glass', 'solid', 'outline'].includes(buttonStyle)
     || !validPercent(glass) || !validPercent(overlay) || !['center', 'left'].includes(alignment)
+    || (linkLayout !== undefined && !['list', 'grid'].includes(linkLayout))
+    || (socialLabel !== undefined && !['name', 'handle'].includes(socialLabel))
     || typeof published !== 'boolean') throw profileError('INVALID_APPEARANCE');
   const links = validateLinks(profile.links ?? []);
-  return { username, displayName, bio, avatar, background, theme, accent, textTone, buttonStyle, glass, overlay, alignment, published, links };
+  return { username, displayName, bio, avatar, background, theme, accent, textTone, buttonStyle, glass, overlay, alignment, published, links,
+    ...(linkLayout === undefined ? {} : { linkLayout }),
+    ...(socialLabel === undefined ? {} : { socialLabel }) };
 }
 
 export function createProfileStore(db, { doc, getDocFromServer, runTransaction }, currentUser) {

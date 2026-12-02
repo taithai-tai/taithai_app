@@ -42,7 +42,7 @@ for (const [key, th, en, options] of controls) {
 }
 
 function apply() {
-  root.dataset.linktreeMaterial = material;
+  root.dataset.linktreeMaterial = mount ? material : 'glass';
   for (const [key, select] of strings) select.value = key === 'material' ? material : prefs.get()[key];
   for (const node of document.querySelectorAll('[data-en][data-th]')) node.textContent = node.dataset[root.lang] || node.dataset.en;
   for (const attribute of ['placeholder', 'aria-label', 'title']) {

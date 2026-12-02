@@ -152,7 +152,18 @@ function renderStory(link, preview, label) {
   return story;
 }
 
-function profileLink(link, preview) {
+function socialHandle(url, override) {
+  const supplied = override?.trim().replace(/^@/, '');
+  if (supplied && /^[\p{L}\p{N}_.-]+$/u.test(supplied)) return '@' + supplied;
+  try {
+    const parts = new URL(url).pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    const segment = parts.find(part => part.startsWith('@')) || (parts.length === 1 ? parts[0] : '');
+    const name = segment?.replace(/^@/, '');
+    return name && /^[\p{L}\p{N}_.-]+$/u.test(name) ? '@' + name : '';
+  } catch { return ''; }
+}
+
+function profileLink(link, preview, socialLabel) {
   const label = String(link?.label ?? '').trim();
   if (!label || link.hidden) return null;
   if (link.kind === 'heading') {
@@ -176,7 +187,8 @@ function profileLink(link, preview) {
     card.rel = 'noopener noreferrer ugc';
   }
   const social = link.kind === 'social';
-  const image = embeddedRaster(link.thumbnail);
+  const service = serviceFor(href);
+  const image = !(social && socialLabel === 'handle' && service) && embeddedRaster(link.thumbnail);
   if (social) card.classList.add('profile-social-link');
   if (link.featured && !social) card.classList.add('profile-featured-link');
   if (image) {
@@ -187,13 +199,15 @@ function profileLink(link, preview) {
     card.append(thumbnail);
   } else {
     const icon = element('span', 'profile-link-icon');
-    const service = serviceFor(href);
     if (service) icon.append(serviceIcon(service));
     else addIcon(icon, { social: 'social', youtube: 'play', spotify: 'music' }[link.kind] || 'link');
     card.append(icon);
   }
   const text = element('span', 'profile-link-copy');
-  text.append(element('span', 'profile-link-name', label));
+  const handle = social && socialLabel === 'handle' ? socialHandle(href, link.subtitle) : '';
+  const displayLabel = handle || label;
+  text.append(element('span', 'profile-link-name', displayLabel));
+  if (handle && !preview) card.setAttribute('aria-label', (service?.[0] || label) + ' ' + handle);
   if (link.subtitle && !social) text.append(element('span', 'profile-link-subtitle', link.subtitle));
   card.append(text);
   const player = renderPlayer(link, preview, href, label);
@@ -203,14 +217,14 @@ function profileLink(link, preview) {
   return group;
 }
 
-export function renderProfile(target, profile, { preview = false, visitorTheme = 'system' } = {}) {
+export function renderProfile(target, profile, { preview = false } = {}) {
   const theme = Object.hasOwn(THEMES, profile.theme) ? profile.theme : 'monogram';
   const accent = /^#[a-f0-9]{6}$/i.test(profile.accent) ? profile.accent : THEMES[theme].accent;
   const caption = String(profile.displayName ?? '').trim();
   target.dataset.theme = theme;
-  target.dataset.visitorTheme = visitorTheme;
   target.dataset.tone = profile.textTone === 'light' ? 'light' : 'dark';
   target.dataset.buttonStyle = profile.buttonStyle || 'glass';
+  target.dataset.linkLayout = profile.linkLayout === 'grid' ? 'grid' : 'list';
   target.dataset.alignment = profile.alignment === 'left' ? 'left' : 'center';
   const hasCustomBackground = embeddedRaster(profile.background);
   target.toggleAttribute('data-custom-background', hasCustomBackground);
@@ -260,7 +274,7 @@ export function renderProfile(target, profile, { preview = false, visitorTheme =
 
   let group;
   for (const link of profile.links || []) {
-    const card = profileLink(link, preview);
+    const card = profileLink(link, preview, profile.socialLabel);
     if (!card) continue;
     const social = link.kind === 'social';
     if (!group || social !== group.social) {
@@ -274,13 +288,22 @@ export function renderProfile(target, profile, { preview = false, visitorTheme =
     group.list.append(item);
   }
 
-  const footer = element(preview ? 'span' : 'a', 'profile-brand');
-  if (!preview) footer.href = '/#apps';
-  footer.classList.add('profile-glass', 'profile-navigation-glass');
-  const brandIcon = element('span');
-  addIcon(brandIcon, 'link');
-  footer.append(brandIcon, document.createTextNode(t('สำรวจแอปอื่นของ Taithai', 'Explore more Taithai apps')));
+  const footer = element(preview ? 'div' : 'nav', 'profile-footer');
+  if (!preview) footer.setAttribute('aria-label', t('แอป Taithai', 'Taithai apps'));
+  const actions = [
+    ['/linktree/', 'link', t('สร้าง Linktree ของคุณ', 'Create your own Linktree')],
+    ['/#apps', 'grid', t('สำรวจแอปอื่นของ Taithai', 'Explore other Taithai apps')],
+  ];
+  for (const [url, icon, label] of actions) {
+    const action = element(preview ? 'span' : 'a', 'profile-brand profile-glass profile-navigation-glass');
+    if (!preview) action.href = url;
+    const symbol = element('span');
+    addIcon(symbol, icon);
+    action.append(symbol, document.createTextNode(label));
+    footer.append(action);
+  }
   content.append(footer);
   updateProfileOptics(target, wall, content, { theme, background: hasCustomBackground ? profile.background : '',
-    dark: profile.textTone === 'light', overlay: visitorTheme === 'dark' ? Math.max(overlay, .43) : overlay, glass });
+    accent: rgb.map((_, index) => parseInt(accent.slice(1 + index * 2, 3 + index * 2), 16) / 255),
+    dark: profile.textTone === 'light', overlay, glass });
 }

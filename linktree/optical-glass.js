@@ -38,7 +38,6 @@ function installOptics(target, studio = false) {
   const publicPage = target.id === 'public-profile';
   const fixed = publicPage || studio;
   const selector = studio ? '.studio-bar' : glassSelector;
-  const toolbar = publicPage ? document.querySelector('.public-toolbar') : null;
   const motionOff = () => reducedMotion.matches || document.documentElement.dataset.motion === 'reduce';
   let renderer;
   let scene;
@@ -58,7 +57,7 @@ function installOptics(target, studio = false) {
   function paint(now) {
     frame = 0;
     if (!settings || !target.isConnected || !content?.isConnected) return;
-    if (opaque.matches || contextLost || materialMode() !== 'glass') {
+    if (opaque.matches || contextLost || (!publicPage && materialMode() !== 'glass')) {
       target.removeAttribute('data-optical-ready');
       return;
     }
@@ -107,9 +106,9 @@ function installOptics(target, studio = false) {
     }
 
     const panels = [];
-    for (const node of [...content.querySelectorAll(selector), ...(toolbar ? [toolbar] : [])]) {
+    for (const node of content.querySelectorAll(selector)) {
       const identity = node.classList.contains('profile-identity');
-      if (!studio && node !== toolbar && !identity && !node.classList.contains('profile-navigation-glass') && target.dataset.buttonStyle !== 'glass') continue;
+      if (!studio && !identity && !node.classList.contains('profile-navigation-glass') && target.dataset.buttonStyle !== 'glass') continue;
       const rect = node.getBoundingClientRect();
       const x = rect.left - bounds.left;
       const y = rect.top - bounds.top;
@@ -117,7 +116,7 @@ function installOptics(target, studio = false) {
       const radius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0;
       const motion = motions.get(node);
       panels.push({ x, y, width: rect.width, height: rect.height, radius,
-        kind: identity || studio || node === toolbar ? 'identity' : 'link', dark: node === toolbar ? document.documentElement.dataset.theme === 'dark' : next.dark, press: motion?.press || 0,
+        kind: identity || studio ? 'identity' : 'link', tint: node.classList.contains('profile-link') ? settings.accent : undefined, press: motion?.press || 0,
         lightX: motion?.lightX || 0, lightY: motion?.lightY || 0 });
     }
     target.toggleAttribute('data-optical-ready', renderer.draw({ width, height, scale, scene, panels,
@@ -190,7 +189,6 @@ function installOptics(target, studio = false) {
   const resize = new ResizeObserver(schedule);
   resize.observe(target);
   resize.observe(layer);
-  if (toolbar) resize.observe(toolbar);
 
   return {
     layer,

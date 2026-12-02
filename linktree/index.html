@@ -91,9 +91,11 @@
               <input type="file" id="background-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
             </div>
             <div class="design-grid">
-              <label class="field" for="accent"><span data-th="สีเน้น" data-en="Accent color">สีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
+              <label class="field" for="accent"><span data-th="สีปุ่มและสีเน้น" data-en="Button and accent color">สีปุ่มและสีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
               <label class="field" for="text-tone"><span data-th="สีข้อความ" data-en="Text color">สีข้อความ</span><select id="text-tone"><option value="light" data-th="สว่าง" data-en="Light">สว่าง</option><option value="dark" data-th="เข้ม" data-en="Dark">เข้ม</option></select></label>
               <label class="field" for="button-style"><span data-th="รูปแบบปุ่ม" data-en="Button style">รูปแบบปุ่ม</span><select id="button-style"><option value="glass">Liquid Glass</option><option value="solid" data-th="สีทึบ" data-en="Solid">สีทึบ</option><option value="outline" data-th="ขอบบาง" data-en="Outline">ขอบบาง</option></select></label>
+              <label class="field" for="link-layout"><span data-th="การเรียงลิงก์" data-en="Link layout">การเรียงลิงก์</span><select id="link-layout"><option value="list" data-th="แนวตั้ง" data-en="Vertical list">แนวตั้ง</option><option value="grid" data-th="กริดสองคอลัมน์" data-en="Two-column grid">กริดสองคอลัมน์</option></select></label>
+              <label class="field" for="social-label"><span data-th="ป้ายลิงก์โซเชียล" data-en="Social link labels">ป้ายลิงก์โซเชียล</span><select id="social-label"><option value="name" data-th="ชื่อแอป" data-en="App name">ชื่อแอป</option><option value="handle" data-th="โลโก้และ @username" data-en="Logo and @username">โลโก้และ @username</option></select></label>
               <label class="field" for="alignment"><span data-th="การจัดวาง" data-en="Alignment">การจัดวาง</span><select id="alignment"><option value="center" data-th="กึ่งกลาง" data-en="Center">กึ่งกลาง</option><option value="left" data-th="ชิดซ้าย" data-en="Left">ชิดซ้าย</option></select></label>
               <label class="field range-field" for="glass"><span> <span data-th="ความขุ่นของกระจก" data-en="Glass opacity">ความขุ่นของกระจก</span><output id="glass-value" for="glass"></output></span><input type="range" id="glass" min="0" max="100"></label>
               <label class="field range-field" for="overlay"><span> <span data-th="ความเข้มของม่านพื้นหลัง" data-en="Background overlay">ความเข้มของม่านพื้นหลัง</span><output id="overlay-value" for="overlay"></output></span><input type="range" id="overlay" min="0" max="100"></label>
@@ -111,7 +113,6 @@
         <footer class="editor-footer">
           <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
           <div class="editor-actions">
-            <button class="button button-quiet" id="save-draft" type="button" disabled data-th="บันทึกฉบับร่าง" data-en="Save draft">บันทึกฉบับร่าง</button>
             <button class="button button-bright" id="publish" type="submit" disabled><span data-icon="globe" aria-hidden="true"></span><span id="publish-label" data-th="เผยแพร่" data-en="Publish">เผยแพร่</span></button>
           </div>
         </footer>
@@ -142,6 +143,7 @@
     <h2 id="qr-title" data-th="QR Code โปรไฟล์" data-en="Profile QR code">QR Code โปรไฟล์</h2>
     <p id="qr-url" class="qr-url"></p>
     <div id="qr-image" class="qr-image" aria-live="polite"></div>
+    <p class="qr-credit"><a href="/QR%20Code%20Generator%20/" data-th="สร้างคิวอาร์โค้ดด้วย Taithai.app" data-en="Create QR codes with Taithai.app">สร้างคิวอาร์โค้ดด้วย Taithai.app</a></p>
     <form class="qr-actions" method="dialog">
       <button type="submit" class="button button-quiet" autofocus data-th="ปิด" data-en="Close">ปิด</button>
       <a id="download-qr" class="button button-bright" hidden data-th="ดาวน์โหลด PNG" data-en="Download PNG">ดาวน์โหลด PNG</a>

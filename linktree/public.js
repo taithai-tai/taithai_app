@@ -46,9 +46,7 @@ async function load() {
 void load();
 
 function renderVisitorProfile() {
-  const theme = window.TaithaiPreferences.get().theme;
-  const textTone = theme === 'system' ? visibleProfile.textTone : theme === 'dark' ? 'light' : 'dark';
-  renderProfile(target, { ...visibleProfile, textTone }, { visitorTheme: theme });
+  renderProfile(target, visibleProfile);
 }
 
 window.addEventListener('linktree:appearance', () => {
