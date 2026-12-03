@@ -141,7 +141,31 @@ test('account changed while a profile operation loads cannot save into another a
 test('blocked SDK loading renders a retry action rather than a dead account page', async () => {
   const app = await setup(null, { loadAuth: async () => { throw new Error('blocked'); } });
   assert.ok(app.document.getElementById('accountRetry'));
+  assert.ok(app.root.children[0].children.some(child => child.href === '/linktree/'));
   assert.equal(app.root.attributes['aria-busy'], 'false');
+  app.controller.destroy();
+});
+
+test('an unavailable username leaves account details and Linktree accessible, then retries the original profile', async () => {
+  const dom = createDOM();
+  const timers = new Set();
+  dom.window.setTimeout = callback => { timers.add(callback); return callback; };
+  dom.window.clearTimeout = timer => timers.delete(timer);
+  let finishFirst;
+  let attempts = 0;
+  const app = await setup(person(), { ...dom, usernameStore: {
+    ensureAccountUsername: () => ++attempts === 1
+      ? new Promise(resolve => { finishFirst = resolve; })
+      : Promise.resolve({ username: 'original-profile', published: true }),
+  } });
+  for (const callback of [...timers]) callback();
+  await tick();
+  assert.equal(dom.document.getElementById('accountDisplayName').value, 'Taithai');
+  assert.ok(dom.document.getElementById('accountUsername').children.some(child => child.href === '/linktree/'));
+  await dom.document.getElementById('accountUsernameRetry').fire('click');
+  finishFirst({ username: 'late-response', published: false });
+  await tick();
+  assert.equal(dom.document.getElementById('accountLinktreeUrl').href, 'https://taith.app/linktree/original-profile');
   app.controller.destroy();
 });
 

@@ -6,7 +6,7 @@ const AUTH_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 const copy = {
   en: {
     loading: 'Checking your account…', retry: 'Try again', loadFailed: 'We could not load your account. Check your connection, then try again.',
-    signedOutTitle: 'One account for Taithai', signedOutText: 'Sign in with Google to use account features in supported apps. Website appearance and language can also be set without signing in.',
+    signedOutTitle: 'One account for Taithai', signedOutText: 'Sign in with Google to manage your Taithai account. To open a saved Linktree, choose the account you used to create it.',
     signIn: 'Sign in with Google', signingIn: 'Opening Google…', signOut: 'Sign out', signingOut: 'Signing out…',
     profile: 'Your profile', displayName: 'Display name', nameHint: '1–80 characters. This changes your name in Taithai, not your Google account.',
     save: 'Save name', saving: 'Saving…', nameRequired: 'Enter a display name using 1–80 characters.', nameControl: 'Use a name without control characters.',
@@ -32,7 +32,7 @@ const copy = {
   },
   th: {
     loading: 'กำลังตรวจสอบบัญชี…', retry: 'ลองอีกครั้ง', loadFailed: 'โหลดบัญชีไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
-    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เข้าสู่ระบบด้วย Google เพื่อใช้ฟีเจอร์บัญชีในแอปที่รองรับ ส่วนธีมและภาษาของเว็บไซต์ตั้งค่าได้โดยไม่ต้องเข้าสู่ระบบ',
+    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เข้าสู่ระบบด้วย Google เพื่อจัดการบัญชี Taithai หากเคยสร้าง Linktree ไว้ ให้เลือกบัญชีเดิมเพื่อเปิดโปรไฟล์ของคุณ',
     signIn: 'เข้าสู่ระบบด้วย Google', signingIn: 'กำลังเปิด Google…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
     profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: '1–80 ตัวอักษร เปลี่ยนชื่อใน Taithai โดยไม่เปลี่ยนชื่อบัญชี Google',
     save: 'บันทึกชื่อ', saving: 'กำลังบันทึก…', nameRequired: 'ระบุชื่อที่แสดง 1–80 ตัวอักษร', nameControl: 'ชื่อไม่สามารถมีอักขระควบคุมได้',
@@ -163,9 +163,11 @@ export async function initAccountPage(options = {}) {
     const heading = element('h2', 'Linktree');
     heading.id = 'accountUsernameHeading';
     section.replaceChildren(heading);
+    const manage = link(text.manageLinktree, '/linktree/');
+    manage.className = 'button button-secondary';
     section.setAttribute('aria-busy', String(Boolean(username.pending)));
     if (!user.emailVerified) {
-      section.append(element('p', text.usernameVerify, 'muted'));
+      section.append(element('p', text.usernameVerify, 'muted'), manage);
       return;
     }
     if (!username.profile) {
@@ -173,6 +175,7 @@ export async function initAccountPage(options = {}) {
       message.setAttribute('role', 'status');
       section.append(message);
       if (username.notice) section.append(button('accountUsernameRetry', text.retry, loadUsername));
+      section.append(manage);
       return;
     }
     const form = element('form');
@@ -223,8 +226,6 @@ export async function initAccountPage(options = {}) {
     address.style.overflowWrap = 'anywhere';
     const addressLine = element('p');
     addressLine.append(element('strong', text.usernameUrl), doc.createTextNode(' · '), address);
-    const manage = link(text.manageLinktree, '/linktree/');
-    manage.className = 'button button-secondary';
     section.append(form, addressLine, element('p', text.usernameUrlNote, 'field-hint'), manage);
   }
   async function loadUsername() {
@@ -234,14 +235,19 @@ export async function initAccountPage(options = {}) {
     state.pending = 'load';
     state.notice = '';
     renderUsername();
+    let timer;
     try {
-      const profile = await usernameStore.ensureAccountUsername(targetUser);
+      const deadline = new Promise((_, reject) => {
+        timer = win.setTimeout(() => reject(Error('USERNAME_UNAVAILABLE')), 12000);
+      });
+      const profile = await Promise.race([usernameStore.ensureAccountUsername(targetUser), deadline]);
       if (!linktreeStore.isValidUsername(profile?.username)) throw Error('INVALID_USERNAME');
       state.profile = profile;
       state.draft = profile.username;
     } catch {
       state.notice = 'usernameUnavailable';
     } finally {
+      win.clearTimeout(timer);
       state.pending = '';
       if (!disposed && username === state) renderUsername();
     }
@@ -292,6 +298,7 @@ export async function initAccountPage(options = {}) {
       const loading = panel('', failed ? text.loadFailed : text.loading);
       loading.setAttribute('role', 'status');
       if (failed) loading.append(button('accountRetry', text.retry, start));
+      loading.append(link(text.manageLinktree, '/linktree/'));
       root.append(loading);
       return;
     }
@@ -305,7 +312,7 @@ export async function initAccountPage(options = {}) {
       const signedOut = panel(text.signedOutTitle, text.signedOutText);
       signedOut.append(button('accountSignIn', busy === 'signIn' ? text.signingIn : text.signIn, signIn, true));
       const settings = element('p');
-      settings.append(link(text.settings, '/settings/'));
+      settings.append(link(text.manageLinktree, '/linktree/'), doc.createTextNode(' · '), link(text.settings, '/settings/'));
       signedOut.append(settings);
       root.append(signedOut);
     } else {

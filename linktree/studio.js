@@ -1,4 +1,4 @@
-import { mountStudioOptics } from './optical-glass.js';
+import { clearProfileOptics, mountStudioOptics } from './optical-glass.js';
 import { services, serviceIcon } from './services.js';
 import { t } from './preferences.js';
 import {
@@ -117,7 +117,7 @@ function markEdited() {
 }
 function refreshControls() {
   const blocked = accountLoading || saving;
-  fieldsWrapper.disabled = blocked;
+  fieldsWrapper.disabled = blocked || (accountFailed && !saved);
   addLinkButton.disabled = profile.links.length >= PROFILE_LIMITS.links;
   get('link-editor-count').textContent = profile.links.length + ' / ' + PROFILE_LIMITS.links + t(' รายการ', " items");
   const canSave = sessionKnown && !blocked && !accountFailed && !authAction && imageJobs.size === 0;
@@ -133,7 +133,7 @@ function refreshControls() {
     : !authClient ? t('ลองใหม่', 'Retry') : user ? t('ออก', 'Sign out') : t('เข้าใช้', 'Sign in');
   sessionAction.title = get('session-label').textContent;
   sessionAction.disabled = authLoading || authAction || accountLoading || saving || autoSaving;
-  get('manage-username').hidden = !user;
+  get('manage-username').href = user ? '/account/#accountUsername' : '/account/';
   get('username-hint').textContent = user
     ? t('ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์', "This username is part of your public URL")
     : t('ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google', "Your username is assigned when you sign in with Google");
@@ -179,10 +179,30 @@ function updatePreview() {
   previewFrame = requestAnimationFrame(() => {
     previewFrame = 0;
     const username = profile.username;
+    const checkingSession = authLoading && !sessionKnown && !dirty;
+    const waitingForSaved = checkingSession || (!saved && Boolean(user) && (accountLoading || accountFailed));
+    get('profile-address').hidden = waitingForSaved;
+    if (waitingForSaved) {
+      clearProfileOptics(preview);
+      let state = t('กำลังเปิด Linktree ของคุณ…', 'Opening your Linktree…');
+      if (checkingSession) state = t('กำลังตรวจสอบบัญชี…', 'Checking account…');
+      if (accountFailed) state = t('ยังเปิด Linktree เดิมของคุณไม่ได้', 'Your saved Linktree is unavailable');
+      get('preview-caption').textContent = state;
+      const notice = element('div', 'public-state', state);
+      if (accountFailed) {
+        const retry = element('button', 'button button-quiet', t('ลองอีกครั้ง', 'Try again'));
+        retry.type = 'button';
+        prependIcon(retry, 'reload');
+        retry.addEventListener('click', () => void useAccount(user, true));
+        notice.append(retry);
+      }
+      preview.replaceChildren(notice);
+      return;
+    }
     const isExample = !saved && !username && !profile.displayName && !profile.bio && !profile.avatar
       && !profile.links.some(linkHasContent);
     get('address-username').textContent = username || (isExample ? example().username : 'username');
-    get('preview-caption').textContent = isExample ? t('ข้อมูลตัวอย่าง', "Sample profile")
+    get('preview-caption').textContent = isExample ? t('ตัวอย่าง · เข้าสู่ระบบด้วยบัญชีเดิมเพื่อเปิด Linktree ของคุณ', 'Sample · Sign in with your original account to open your Linktree')
       : saved?.published ? (dirty ? t('การแก้ไขยังไม่ได้บันทึก', "Unsaved changes") : t('เผยแพร่แล้ว', "Published")) : (saved ? t('ฉบับร่าง', "Draft") : t('ยังไม่ได้เผยแพร่', "Unpublished"));
     renderProfile(preview, isExample ? { ...profile, ...example() } : profile, { preview: true });
   });
@@ -651,11 +671,8 @@ async function useAccount(nextUser, force = false) {
     saved = null;
     dirty = false;
   }
-  refreshControls();
-  if (!user) {
-    syncForm();
-    return;
-  }
+  syncForm();
+  if (!user) return;
 
   message(t('กำลังโหลดโปรไฟล์…', "Loading profile…"));
   try {
@@ -708,6 +725,7 @@ async function connectAuth() {
   } finally {
     authLoading = false;
     refreshControls();
+    updatePreview();
   }
 }
 async function changeSession() {
