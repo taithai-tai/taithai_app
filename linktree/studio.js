@@ -622,6 +622,18 @@ function focusInvalid(code) {
   }
 }
 
+async function waitForAccount(request) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Account request timed out')), 12000);
+  });
+  try {
+    return await Promise.race([request, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function useAccount(nextUser, force = false) {
   const identityChanged = user?.uid !== nextUser?.uid;
   if (sessionKnown && !force && !identityChanged) return;
@@ -647,7 +659,7 @@ async function useAccount(nextUser, force = false) {
 
   message(t('กำลังโหลดโปรไฟล์…', "Loading profile…"));
   try {
-    const own = await ensureAccountUsername(user);
+    const own = await waitForAccount(ensureAccountUsername(user));
     if (version !== sessionVersion) return;
     saved = own;
     const mergeGuest = guestDraft && isInitialAccountProfile(own) && (dirty || imageJobs.size > 0);
@@ -666,7 +678,7 @@ async function useAccount(nextUser, force = false) {
   } catch (error) {
     if (version !== sessionVersion) return;
     accountFailed = true;
-    message(errors()[error?.code] || t('โหลดโปรไฟล์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่', "Couldn't load your profile. Check your connection and retry"), 'error');
+    message(errors()[error?.code] || t('ยังโหลดโปรไฟล์ของคุณไม่ได้ กรุณาลองอีกครั้ง', "Your profile is unavailable. Please try again."), 'error');
     if (error?.code !== 'EMAIL_NOT_VERIFIED') addReloadButton();
   } finally {
     if (version === sessionVersion) {
@@ -689,7 +701,7 @@ async function connectAuth() {
   authLoading = true;
   refreshControls();
   try {
-    authClient = await import('../firebase-auth.js');
+    authClient = await waitForAccount(import('../firebase-auth.js'));
     authClient.subscribeAuth(nextUser => void useAccount(nextUser));
   } catch {
     message(t('เชื่อมต่อระบบบัญชีไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', "Couldn't connect to sign-in. Check your connection and retry"), 'error');

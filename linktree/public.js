@@ -27,7 +27,13 @@ function showStatus(title, copy, canRetry = false) {
 }
 
 async function load() {
+  if (target.getAttribute('aria-busy') === 'true') return;
   target.setAttribute('aria-busy', 'true');
+  const retry = target.querySelector('button');
+  if (retry) {
+    retry.disabled = true;
+    retry.textContent = t('กำลังโหลด…', 'Loading…');
+  }
   try {
     const profile = isValidUsername(username) ? await loadPublicProfile(username) : null;
     if (!profile) {
@@ -38,8 +44,11 @@ async function load() {
     visibleProfile = profile;
     renderVisitorProfile();
     target.removeAttribute('aria-live');
-  } catch {
-    showStatus(['เปิดโปรไฟล์ไม่ได้', 'Profile unavailable'], ['ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'Check your connection and try again'], true);
+  } catch (error) {
+    const copy = error?.code === 'PROFILE_SERVICE_UNAVAILABLE'
+      ? ['ระบบโปรไฟล์ยังไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง', 'The profile service is temporarily unavailable. Please try again later.']
+      : ['ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'Check your connection and try again'];
+    showStatus(['เปิดโปรไฟล์ไม่ได้', 'Profile unavailable'], copy, true);
   } finally {
     target.removeAttribute('aria-busy');
   }

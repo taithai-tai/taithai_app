@@ -2,7 +2,7 @@ import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { createProfileStore, isInitialAccountProfile, isValidUsername, normalizeProfile, normalizeLinkUrl, normalizeUsername, PROFILE_LIMITS } from '../linktree/store.js';
+import { createProfileStore, isInitialAccountProfile, isValidUsername, loadPublicProfile, normalizeProfile, normalizeLinkUrl, normalizeUsername, PROFILE_LIMITS } from '../linktree/store.js';
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 if (emulator && !/^(127\.0\.0\.1|localhost):\d+$/.test(emulator)) {
@@ -42,6 +42,33 @@ before(async () => {
 });
 beforeEach(async () => { await env?.clearFirestore(); });
 after(async () => { await env?.cleanup(); });
+
+test('public page reads one published document and distinguishes missing profiles from service failures', async t => {
+  const fields = { displayName: { stringValue: 'Alice' }, published: { booleanValue: true },
+    links: { arrayValue: { values: [{ mapValue: { fields: { label: { stringValue: 'Portfolio' } } } }] } },
+    glass: { integerValue: '50' } };
+  let outcome = 'found';
+  const request = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const { documents } = JSON.parse(options.body);
+    assert.equal(documents.length, 1);
+    const [name] = documents;
+    assert.match(name, /\/documents\/linktreeProfiles\/alice-links$/);
+    assert.equal(url, 'https://firestore.googleapis.com/v1/' + name.split('/linktreeProfiles/')[0] + ':batchGet');
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.cache, 'no-store');
+    if (outcome === 'forbidden') return new Response(null, { status: 403 });
+    return Response.json([outcome === 'missing' ? { missing: name } : { found: { name, fields } }]);
+  });
+  assert.equal(await loadPublicProfile('alice/bob'), null);
+  assert.equal(request.mock.callCount(), 0);
+  assert.deepEqual(await loadPublicProfile('alice-links'), { displayName: 'Alice', published: true, links: [{ label: 'Portfolio' }], glass: 50 });
+  fields.published.booleanValue = false;
+  assert.equal(await loadPublicProfile('alice-links'), null);
+  outcome = 'missing';
+  assert.equal(await loadPublicProfile('alice-links'), null);
+  outcome = 'forbidden';
+  await assert.rejects(loadPublicProfile('alice-links'), { code: 'PROFILE_SERVICE_UNAVAILABLE' });
+});
 
 test('validates English URL usernames, safe URLs, and public fields', () => {
   assert.equal(normalizeUsername('  Alice_2 '), 'alice_2');

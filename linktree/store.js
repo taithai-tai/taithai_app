@@ -1,5 +1,6 @@
 const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const FIRESTORE_DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
+const PUBLIC_DOCUMENTS = 'projects/gen-lang-client-0141234491/databases/' + FIRESTORE_DATABASE + '/documents';
 
 export const PROFILE_LIMITS = Object.freeze({
   avatar: 64000, background: 420000, displayName: 80, bio: 360,
@@ -283,9 +284,35 @@ export async function loadOwnProfile(user) {
   return (await getBrowserStore()).loadOwnProfile(user);
 }
 
+function publicField(value) {
+  if ('mapValue' in value) {
+    return Object.fromEntries(Object.entries(value.mapValue.fields || {}).map(([key, field]) => [key, publicField(field)]));
+  }
+  if ('arrayValue' in value) return (value.arrayValue.values || []).map(publicField);
+  if ('integerValue' in value) return Number(value.integerValue);
+  return value.stringValue ?? value.booleanValue ?? value.doubleValue ?? null;
+}
+
 export async function loadPublicProfile(username) {
   if (!isValidUsername(username)) return null;
-  return (await getBrowserStore()).loadPublicProfile(username);
+  const name = PUBLIC_DOCUMENTS + '/linktreeProfiles/' + username;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    // A single anonymous read follows the same document rules without opening a realtime listener.
+    const response = await fetch('https://firestore.googleapis.com/v1/' + PUBLIC_DOCUMENTS + ':batchGet', {
+      method: 'POST', credentials: 'omit', cache: 'no-store', signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documents: [name] }),
+    });
+    if (!response.ok) throw profileError('PROFILE_SERVICE_UNAVAILABLE');
+    const [result] = await response.json();
+    if (result?.missing === name) return null;
+    if (result?.found?.name !== name || !result.found.fields) throw profileError('PROFILE_SERVICE_UNAVAILABLE');
+    if (result.found.fields.published?.booleanValue !== true) return null;
+    return publicField({ mapValue: result.found });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function saveProfile(user, profile, previousUsername) {

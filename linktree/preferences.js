@@ -5,6 +5,9 @@ export function t(th, en) {
   return root.lang === 'th' ? th : en;
 }
 
+// Older cached glass modules still import this named export during startup.
+export function materialMode() { return 'glass'; }
+
 const themeToggle = document.getElementById('theme-toggle');
 themeToggle?.addEventListener('click', () => {
   prefs.set({ theme: root.dataset.theme === 'dark' ? 'light' : 'dark' });
