@@ -245,3 +245,24 @@ test('username loads and saves from old account sessions cannot replace the acti
   assert.equal(app.document.getElementById('accountUsernameNotice').hidden, true);
   app.controller.destroy();
 });
+
+test('manual signup opens on the shared account, and private settings target the signed-in owner', async () => {
+  let current = null;
+  let notify;
+  const calls = [];
+  const module = {
+    subscribeAuth(fn) { notify = fn; fn(current); return () => {}; },
+    async loginWithGoogle(mode) { calls.push(mode); return null; },
+    async openCredentialSettings(owner, setting) { calls.push([owner.uid, setting]); return true; }
+  };
+  const app = await setup(null, { loadAuth: async () => module });
+  assert.equal(app.document.getElementById('accountGoogleUnavailable').disabled, true);
+  assert.equal(app.document.getElementById('accountChangePassword'), null);
+  await app.document.getElementById('accountSignUp').fire('click');
+  current = person(); notify(current);
+  await app.document.getElementById('accountChangeEmail').fire('click');
+  await app.document.getElementById('accountChangePassword').fire('click');
+  assert.deepEqual(calls, ['signup', [current.uid,'email'], [current.uid,'password']]);
+  assert.match(app.document.getElementById('accountStatus').textContent, /password is ready/);
+  app.controller.destroy();
+});

@@ -1,4 +1,4 @@
-// Taithai account page. Loads the existing Firebase session only when this page is used.
+// Taithai account page. Loads the shared sign-in session only when this page is used.
 import * as linktreeStore from '../linktree/store.js';
 
 const AUTH_MODULE = '/firebase-auth.js?v=20260725-2';
@@ -6,7 +6,7 @@ const AUTH_SDK = '/assets/taithai-auth.js';
 const copy = {
   en: {
     loading: 'Checking your account…', retry: 'Try again', loadFailed: 'We could not load your account. Check your connection, then try again.',
-    signedOutTitle: 'One account for Taithai', signedOutText: 'Sign in with an email code. Existing Linktree profiles are being recovered.',
+    signedOutTitle: 'One account for Taithai', signedOutText: 'Use the same email across your Taithai apps.',
     signIn: 'Sign in with email', signingIn: 'Opening sign-in…', signOut: 'Sign out', signingOut: 'Signing out…',
     profile: 'Your profile', displayName: 'Display name', nameHint: 'Choose a name to display across Taithai.',
     save: 'Save name', saving: 'Saving…', nameRequired: 'Enter a display name using 1–80 characters.', nameControl: 'Use a name without control characters.',
@@ -18,7 +18,11 @@ const copy = {
     manageLinktree: 'Edit your Linktree',
     details: 'Account details', email: 'Email', provider: 'Sign-in method', verified: 'Email verification', verifiedYes: 'Verified by your sign-in provider', verifiedNo: 'Not verified',
     created: 'Account created', lastSignIn: 'Last sign-in', missing: 'Not available', google: 'Google', other: 'Other provider',
-    emailNote: 'A one-time code verifies your email each time you sign in.', googleAccount: 'Open Google account',
+    signUp: 'Create account', changeEmail: 'Change email', changePassword: 'Set or change password',
+    passwordSaved: 'Your new password is ready to use.', pendingEmail: 'Waiting for confirmation of',
+    callbackFailed: 'Open the confirmation link in the browser where you started, or sign in with your email to check your account.',
+    callbackDone: 'Your account has been verified.', confirmBoth: 'Open the link in the other inbox to finish changing your email.',
+    emailNote: 'You can also use an email code if you forget your password.', googleAccount: 'Open Google account',
     session: 'Your session', sessionNote: 'Signing out ends the Taithai session in this browser. Your saved movies, files, and website preferences are kept.',
     appData: 'Your app data', appDataNote: 'Each app manages its own saved content. Signing in here does not move local files or browser data to the cloud.',
     movies: 'Movie Memory account', privacy: 'Privacy and data', support: 'Get help', settings: 'Website settings',
@@ -32,7 +36,7 @@ const copy = {
   },
   th: {
     loading: 'กำลังตรวจสอบบัญชี…', retry: 'ลองอีกครั้ง', loadFailed: 'โหลดบัญชีไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
-    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เข้าสู่ระบบด้วยรหัสที่ส่งทางอีเมล โปรไฟล์ Linktree ที่สร้างไว้ก่อนหน้านี้อยู่ระหว่างกู้คืน',
+    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'ใช้อีเมลเดียวกันเพื่อเข้าถึงโปรไฟล์และแอปต่าง ๆ ของ Taithai',
     signIn: 'เข้าสู่ระบบด้วยอีเมล', signingIn: 'กำลังเปิดหน้าเข้าสู่ระบบ…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
     profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: 'เลือกชื่อที่จะแสดงใน Taithai ได้ 1–80 ตัวอักษร',
     save: 'บันทึกชื่อ', saving: 'กำลังบันทึก…', nameRequired: 'ระบุชื่อที่แสดง 1–80 ตัวอักษร', nameControl: 'ชื่อไม่สามารถมีอักขระควบคุมได้',
@@ -44,7 +48,11 @@ const copy = {
     manageLinktree: 'แก้ไข Linktree ของคุณ',
     details: 'ข้อมูลบัญชี', email: 'อีเมล', provider: 'วิธีเข้าสู่ระบบ', verified: 'การยืนยันอีเมล', verifiedYes: 'ยืนยันแล้วโดยผู้ให้บริการเข้าสู่ระบบ', verifiedNo: 'ยังไม่ยืนยัน',
     created: 'สร้างบัญชีเมื่อ', lastSignIn: 'เข้าสู่ระบบล่าสุด', missing: 'ไม่มีข้อมูล', google: 'Google', other: 'ผู้ให้บริการอื่น',
-    emailNote: 'ยืนยันอีเมลด้วยรหัสแบบใช้ครั้งเดียวเมื่อเข้าสู่ระบบ', googleAccount: 'เปิดบัญชี Google',
+    signUp: 'สร้างบัญชี', changeEmail: 'เปลี่ยนอีเมล', changePassword: 'ตั้งหรือเปลี่ยนรหัสผ่าน',
+    passwordSaved: 'บันทึกรหัสผ่านใหม่แล้ว', pendingEmail: 'รอยืนยันอีเมลใหม่',
+    callbackFailed: 'เปิดลิงก์ยืนยันในเบราว์เซอร์ที่เริ่มไว้ หรือเข้าสู่ระบบด้วยอีเมลเพื่อตรวจบัญชี',
+    callbackDone: 'ยืนยันบัญชีเรียบร้อยแล้ว', confirmBoth: 'เปิดลิงก์ในกล่องจดหมายอีกกล่องเพื่อเปลี่ยนอีเมลให้เสร็จ',
+    emailNote: 'หากลืมรหัสผ่าน คุณยังรับ OTP ทางอีเมลเพื่อเข้าสู่บัญชีเดิมได้', googleAccount: 'เปิดบัญชี Google',
     session: 'การเข้าสู่ระบบ', sessionNote: 'การออกจากระบบจะสิ้นสุดการเข้าสู่ระบบ Taithai ในเบราว์เซอร์นี้ โดยยังเก็บหนัง ไฟล์ และการตั้งค่าเว็บไซต์ไว้',
     appData: 'ข้อมูลในแอปของคุณ', appDataNote: 'แต่ละแอปจัดการข้อมูลของตัวเอง การเข้าสู่ระบบที่นี่ไม่ได้ย้ายไฟล์หรือข้อมูลในเบราว์เซอร์ขึ้นคลาวด์โดยอัตโนมัติ',
     movies: 'บัญชี Movie Memory', privacy: 'ความเป็นส่วนตัวและข้อมูล', support: 'ขอความช่วยเหลือ', settings: 'ตั้งค่าเว็บไซต์',
@@ -100,6 +108,8 @@ export async function initAccountPage(options = {}) {
   const language = () => win.TaithaiPreferences?.get?.().language === 'th' || (!win.TaithaiPreferences && doc.documentElement.lang === 'th') ? 'th' : 'en';
   let authModule;
   let user = null;
+  let googleEnabled = false;
+  let callbackShown = false;
   let checked = false;
   let failed = false;
   let busy = '';
@@ -310,10 +320,13 @@ export async function initAccountPage(options = {}) {
     root.append(statusBox);
     if (!user) {
       const signedOut = panel(text.signedOutTitle, text.signedOutText);
-      signedOut.append(button('accountSignIn', busy === 'signIn' ? text.signingIn : text.signIn, signIn, true));
-      const google = button('accountGoogleUnavailable', language() === 'th' ? 'Google · ยังไม่พร้อมใช้งาน' : 'Google · temporarily unavailable', () => {});
-      google.disabled = true;
-      signedOut.append(google);
+      const actions = element('div', undefined, 'button-row');
+      actions.append(button('accountSignIn', busy === 'signIn' ? text.signingIn : text.signIn, () => signIn('code'), true),
+        button('accountSignUp', text.signUp, () => signIn('signup')));
+      const google = button(googleEnabled ? 'accountGoogle' : 'accountGoogleUnavailable',
+        googleEnabled ? text.google : language() === 'th' ? 'Google · ยังไม่พร้อมใช้งาน' : 'Google · temporarily unavailable', () => signIn('google'));
+      google.disabled = !googleEnabled || Boolean(busy);
+      actions.append(google); signedOut.append(actions);
       const settings = element('p');
       settings.append(link(text.manageLinktree, '/linktree/'), doc.createTextNode(' · '), link(text.settings, '/settings/'));
       signedOut.append(settings);
@@ -391,6 +404,11 @@ export async function initAccountPage(options = {}) {
         list.append(row);
       }
       details.append(list, element('p', text.emailNote, 'field-hint'));
+      if (user.pendingEmail) details.append(element('p', text.pendingEmail + ' · ' + user.pendingEmail, 'notice'));
+      const credentials = element('div', undefined, 'button-row');
+      credentials.append(button('accountChangeEmail', text.changeEmail, () => credentialsDialog('email')),
+        button('accountChangePassword', text.changePassword, () => credentialsDialog('password')));
+      details.append(credentials);
       if (user.providerData?.some(item => item.providerId === 'google.com')) details.append(link(text.googleAccount, 'https://myaccount.google.com/'));
       root.append(details);
       const session = panel(text.session, text.sessionNote);
@@ -408,13 +426,28 @@ export async function initAccountPage(options = {}) {
     root.append(dataPanel);
     showStatus();
   }
-  async function signIn() {
+  async function credentialsDialog(mode) {
+    const owner = user;
+    if (!owner || busy) return;
+    busy = mode; status = null; render();
+    try {
+      const changed = await authModule.openCredentialSettings(owner,mode);
+      if (changed && user?.uid === owner.uid && mode === 'password') setStatus('passwordSaved');
+    } catch (error) { setStatus(null,error); }
+    finally { busy = ''; render(); }
+  }
+  function refreshPendingEmail() {
+    if (user?.pendingEmail) void authModule?.refreshAccount?.(user).catch(() => {});
+  }
+  async function signIn(mode) {
     if (busy || !authModule) return;
     busy = 'signIn'; status = null; render();
     try {
-      const result = await authModule.loginWithGoogle();
-      if (result) acceptUser(result);
-      else setStatus('pending');
+      if (mode === 'google') await authModule.googleLogin();
+      else {
+        const result = await authModule.loginWithGoogle(mode);
+        if (result) acceptUser(result);
+      }
     } catch (error) { setStatus(null, error); }
     finally { busy = ''; render(); }
   }
@@ -465,9 +498,11 @@ export async function initAccountPage(options = {}) {
     user = nextUser;
     if (!sameUser || !dirty) { draft = user?.displayName || ''; dirty = false; }
     if (!sameUser) status = null;
+    if (!callbackShown && authModule?.callbackNotice) { status = { key: authModule.callbackNotice }; callbackShown = true; }
     if (changedUsernameSession) username = {};
     render();
     if (changedUsernameSession && user?.emailVerified) void loadUsername();
+    if (!sameUser && user?.pendingEmail) refreshPendingEmail();
   }
   async function start() {
     const currentRequest = ++request;
@@ -479,6 +514,9 @@ export async function initAccountPage(options = {}) {
       const module = await loadAuth();
       if (currentRequest !== request || disposed) return;
       authModule = module;
+      if (module.googleAvailable) void module.googleAvailable().then(enabled => {
+        if (!disposed && currentRequest === request && enabled !== googleEnabled) { googleEnabled = enabled; render(); }
+      }).catch(() => {});
       unsubscribe = module.subscribeAuth(next => { if (currentRequest === request) acceptUser(next); });
     } catch {
       if (currentRequest === request && !disposed) { win.clearTimeout(loadingTimer); failed = true; render(); }
@@ -494,6 +532,7 @@ export async function initAccountPage(options = {}) {
     event.preventDefault();
     event.returnValue = '';
   };
+  win.addEventListener('focus',refreshPendingEmail);
   win.addEventListener('beforeunload', beforeUnload);
   win.addEventListener('taithai:preferences', languageChanged);
   await start();
@@ -503,6 +542,7 @@ export async function initAccountPage(options = {}) {
       disposed = true; request++;
       unsubscribe(); win.clearTimeout(loadingTimer);
       win.removeEventListener('taithai:preferences', languageChanged);
+      win.removeEventListener('focus',refreshPendingEmail);
       win.removeEventListener('beforeunload', beforeUnload);
       delete root.dataset.accountInitialized;
     },

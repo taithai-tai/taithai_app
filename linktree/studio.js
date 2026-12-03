@@ -67,7 +67,7 @@ const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'
 const openedLinkOptions = new WeakSet();
 const errors = () => ({
   SIGN_IN_REQUIRED: t('เข้าสู่ระบบด้วยอีเมล เพื่อบันทึกโปรไฟล์', "Sign in with email to save your profile"),
-  EMAIL_NOT_VERIFIED: t('โปรดใช้อีเมลที่ยืนยันอีเมลแล้ว', "Use a Google account with a verified email"),
+  EMAIL_NOT_VERIFIED: t('โปรดใช้อีเมลที่ยืนยันอีเมลแล้ว', "Sign in with a verified email address"),
   INVALID_USERNAME: 'ตั้งชื่อผู้ใช้ 3–30 ตัวด้วย a–z, 0–9, ขีดกลาง หรือขีดล่าง และขึ้นต้นกับลงท้ายด้วยตัวอักษรหรือตัวเลข',
   USERNAME_TAKEN: t('ชื่อผู้ใช้นี้ถูกใช้แล้ว ลองเลือกชื่ออื่น', "That username is taken. Try another"),
   INVALID_NAME: t('กรอกชื่อที่แสดง 1–80 ตัวอักษร', "Enter a display name of 1–80 characters"),

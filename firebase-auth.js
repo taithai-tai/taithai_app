@@ -1,5 +1,6 @@
 import { auth, openSignIn, logout, subscribeAuth, refreshOwnerAppSession } from '/assets/taithai-auth.js';
 export { auth, openSignIn as loginWithGoogle, logout, subscribeAuth, refreshOwnerAppSession };
+export { googleAvailable, googleLogin, openCredentialSettings, refreshAccount, callbackNotice } from '/assets/taithai-auth.js';
 import { callBackend, backendOrigin } from '/assets/taithai-backend.js';
 import { getBackendClient } from '/assets/taithai-auth.js';
 

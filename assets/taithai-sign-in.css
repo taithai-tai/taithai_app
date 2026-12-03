@@ -1,13 +1,35 @@
-.taithai-sign-in { box-sizing:border-box; width:min(26rem,calc(100% - 2rem)); margin:auto; padding:1.6rem; color:var(--text,#252321); background:var(--surface,#faf9f7); border:1px solid var(--border,#c8c4be); border-radius:1.25rem; box-shadow:0 14px 70px #0004; font:inherit }
-.taithai-sign-in::backdrop { background:#1118; backdrop-filter:blur(7px) }
-.taithai-sign-in h2 { margin:.75rem 0 1.3rem; font-size:1.45rem; line-height:1.35 }
-.taithai-sign-in label,.taithai-sign-in input,.taithai-sign-in button { display:block; font:inherit }
-.taithai-sign-in input,.taithai-sign-in button { box-sizing:border-box; width:100%; min-height:44px; padding:.55rem .85rem; border-radius:.65rem; border:1px solid var(--border,#bcb7b0); background:var(--surface,#faf9f7); color:inherit }
-.taithai-sign-in input { margin:.35rem 0 .8rem }
-.taithai-sign-in button[type=submit] { background:#383633; color:white }
-.taithai-sign-in button:disabled { color:#67645f; background:#e5e3df; cursor:default }
-.taithai-sign-in .signin-close { width:auto; margin-inline-start:auto; border:0 }
-.taithai-sign-in [hidden] { display:none }
-.taithai-sign-in p { font-size:.9rem; overflow-wrap:anywhere }
-[data-theme=dark] .taithai-sign-in { color:#eeedeb; background:#191919; border-color:#383838 }
-[data-theme=dark] .taithai-sign-in button:disabled { color:#aaa; background:#2c2c2c }
+.taithai-sign-in {
+  --ink: #262522; --muted-ink: #595750; --line: #cfccc5; --field: #ffffffb5;
+  --glass: #faf9f4ed; --primary: #34342f; --on-primary: #fff;
+  box-sizing: border-box; width: min(27rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem);
+  margin: auto; padding: clamp(1.25rem, 4vw, 1.8rem);
+  color: var(--ink); background: var(--glass); border: 1px solid var(--line);
+  border-radius: 1.5rem; box-shadow: 0 18px 64px #1a1a192b, inset 0 1px 0 #ffffff80;
+  -webkit-backdrop-filter: blur(26px) saturate(1.3); backdrop-filter: blur(26px) saturate(1.3);
+  font: inherit; line-height: 1.5;
+}
+.taithai-sign-in::backdrop { background: #12121260; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+[data-theme=dark] .taithai-sign-in {
+  --ink: #f1efea; --muted-ink: #b4b1ac; --line: #3a3936; --field: #232322d9;
+  --glass: #151514f5; --primary: #d8d6cf; --on-primary: #161615;
+  color-scheme: dark; box-shadow: 0 18px 64px #0008, inset 0 1px 0 #ffffff08;
+}
+.taithai-sign-in header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 0 0 1rem; padding: 0; position: static; background: transparent; border: 0 }
+.taithai-sign-in h2 { font: inherit; font-weight: 650; font-size: 1.4rem; line-height: 1.35; margin: 0; color: var(--ink) }
+.taithai-sign-in form, .taithai-sign-in .signin-actions { display: grid; gap: .65rem; margin: 0 }
+.taithai-sign-in label { display: grid; gap: .3rem; font: inherit; font-weight: 550; font-size: .94rem; color: var(--ink) }
+.taithai-sign-in input, .taithai-sign-in button {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: .55rem .8rem;
+  border-radius: .8rem; border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  font: inherit; line-height: 1.45;
+}
+.taithai-sign-in input { min-width: 0; font-size: max(16px,1em) }
+.taithai-sign-in button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; cursor: pointer }
+.taithai-sign-in svg { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.taithai-sign-in button[type=submit] { margin-top: .35rem; background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600 }
+.taithai-sign-in button:disabled { color: var(--muted-ink); background: transparent; border-style: dashed; cursor: default }
+.taithai-sign-in .signin-close { width: 44px; height: 44px; flex: none; gap: 0; font-size: 0; border-radius: 50% }
+.taithai-sign-in .signin-actions:not(:empty) { margin-top: 1rem }
+.taithai-sign-in .signin-hint, .taithai-sign-in .signin-status { color: var(--muted-ink); font-size: .94rem; margin: .55rem 0 .9rem; overflow-wrap: anywhere }
+.taithai-sign-in [hidden], .taithai-sign-in .signin-status:empty { display: none }
+.taithai-sign-in :is(button,input):focus-visible { outline: 2px solid var(--muted-ink); outline-offset: 2px }
