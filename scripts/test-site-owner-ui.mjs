@@ -117,6 +117,11 @@ test('strict Vercel route matching redirects canonical service URLs instead of s
   }
   for(const path of ['/mailbox/','/administrator/','/account/'])assert.equal(redirect(path),null,path);
   const accountHeaders=config.headers.filter(rule=>routePattern(rule.source).test('/account/')).flatMap(rule=>rule.headers);
+  assert.match(accountHeaders.find(header=>header.key==='Cache-Control')?.value || '',/\bno-store\b/);
   assert.equal(accountHeaders.filter(header=>header.key==='Content-Security-Policy').length,1);
+  const { backendOrigin } = await import('../assets/taithai-backend.js');
+  const connectSources = accountHeaders.find(header=>header.key==='Content-Security-Policy').value
+    .split(';').find(directive=>directive.trim().startsWith('connect-src ')).trim().split(/\s+/);
+  assert.ok(connectSources.includes(backendOrigin));
   assert.match(accountHeaders.find(header=>header.key==='Content-Security-Policy').value,/connect-src [^;]*https:\/\/taithai-app\.netlify\.app(?:;| )/);
 });
