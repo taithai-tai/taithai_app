@@ -128,10 +128,18 @@ test('session endpoint binds cookie to origin and owner token, keeps it HttpOnly
   assert.doesNotMatch(local.headers.get('set-cookie'), /; Secure/);
 });
 
-test('Firestore missing config uses safe deployed defaults; malformed or denied reads do not become public', async () => {
-  const missing = await loadAppVisibility({ fetchImpl: async () => json({}, 404) });
-  assert.equal(missing.apps['private-drive'].visibility, 'private');
-  assert.equal(missing.apps['movie-memory'].visibility, 'public');
-  await assert.rejects(loadAppVisibility({ fetchImpl: async () => json({}, 403) }), /SETTINGS_UNAVAILABLE/);
-  await assert.rejects(loadAppVisibility({ fetchImpl: async () => json({ fields: { schemaVersion: { integerValue: '1' } } }) }), /SETTINGS_INVALID/);
+test('missing, unreadable and malformed policies fail closed', async () => {
+  await assert.rejects(loadAppVisibility({fetchImpl: async () => json({},404)}), /SETTINGS_UNAVAILABLE/);
+  await assert.rejects(loadAppVisibility({fetchImpl: async () => json({},403)}), /SETTINGS_UNAVAILABLE/);
+  await assert.rejects(loadAppVisibility({fetchImpl: async () => json({})}), /SETTINGS_INVALID/);
+});
+
+test('the active database must explicitly authorize every catalog app', async () => {
+  const apps = settings({}).apps;
+  const raw = {schemaVersion:1,revision:1,apps};
+  const read = async (url) => url.includes('.supabase.co/')
+    ? json(raw) : json({error:{details:[{domain:'googleapis.com',reason:'CONSUMER_SUSPENDED'}]}},403);
+  assert.deepEqual((await loadAppVisibility({fetchImpl:read})).apps,apps);
+  delete raw.apps['qr-reader'];
+  await assert.rejects(loadAppVisibility({fetchImpl:read}),/SETTINGS_INVALID/);
 });

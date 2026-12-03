@@ -1,9 +1,9 @@
 // Server-side visibility checks. Browser settings alone never authorize a private app.
+import { readRecoveryVisibility } from './recovery-visibility.js';
 import { createHash } from 'node:crypto';
 import { normalizeAppSettings, normalizeCatalogPath, resolveApp } from '../assets/site-app-catalog.js';
 
 const PROJECT = 'gen-lang-client-0141234491';
-const DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
 // Firebase web API keys identify the project; authorization is checked by Firebase.
 const API_KEY = 'AIzaSyBnHpQONClba7a9G0uM36cI1jcfz5jTVEA';
 const OWNER = 'taithai5002@gmail.com';
@@ -84,24 +84,9 @@ export async function verifyOwnerToken(token, { fetchImpl = fetch, now = Date.no
   return verified;
 }
 
-function firestoreValue(value) {
-  if (!value || typeof value !== 'object') return undefined;
-  if ('stringValue' in value) return value.stringValue;
-  if ('integerValue' in value) return Number(value.integerValue);
-  if ('timestampValue' in value) return value.timestampValue;
-  if ('booleanValue' in value) return value.booleanValue;
-  if ('mapValue' in value) return Object.fromEntries(Object.entries(value.mapValue.fields || {}).map(([key, item]) => [key, firestoreValue(item)]));
-  return undefined;
-}
-export async function loadAppVisibility({ fetchImpl = fetch } = {}) {
-  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DATABASE}/documents/siteConfig/appVisibility?key=${API_KEY}`;
-  const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-  if (response.status === 404) return normalizeAppSettings(null);
-  if (!response.ok) throw new Error('SETTINGS_UNAVAILABLE');
-  const doc = await response.json();
-  const raw = Object.fromEntries(Object.entries(doc.fields || {}).map(([key, item]) => [key, firestoreValue(item)]));
-  const settings = normalizeAppSettings(raw);
-  if (!settings.valid) throw new Error('SETTINGS_INVALID');
+export async function loadAppVisibility({fetchImpl=fetch}={}) {
+  const settings = normalizeAppSettings(await readRecoveryVisibility(fetchImpl));
+  if (!settings.valid) throw Error('SETTINGS_INVALID');
   return settings;
 }
 function isDocumentRequest(request, pathname) {
@@ -177,7 +162,14 @@ export function createAccessSessionHandler({ verifyOwner = verifyOwnerToken, now
     return json({ ok: true, expiresAt: new Date(owner.expiresAt).toISOString() }, 200, { 'Set-Cookie': `${name}=${token}; ${attributes}; Max-Age=${maxAge}` });
   };
 }
-export const handleAccessSession = createAccessSessionHandler();
+const handleSessionChange = createAccessSessionHandler();
+export async function handleAccessSession(request) {
+  if (request.method === 'GET' && new URL(request.url).searchParams.has('visibility')) {
+    try { return json(await loadAppVisibility()); }
+    catch { return error('APP_SETTINGS_UNAVAILABLE', 503); }
+  }
+  return handleSessionChange(request);
+}
 
 export async function sendWebResponse(response, req, res) {
   const headers = Object.fromEntries(response.headers);

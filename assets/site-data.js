@@ -354,5 +354,11 @@ export const trackEvents = (...args) => client().trackEvents(...args);
 export const listEvents = (...args) => client().listEvents(...args);
 
 export const getPrivateDriveConfig = (...args) => client().getPrivateDriveConfig(...args);
-export const getAppVisibilitySettings = (...args) => client().getAppVisibilitySettings(...args);
+export async function getAppVisibilitySettings() {
+  const response = await fetch('/api/app-access?visibility=1', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw fail('site/invalid-config', 'App visibility is temporarily unavailable');
+  const settings = await response.json();
+  if (settings?.valid !== true || !validAppVisibilityMap(settings.apps)) throw fail('site/invalid-config', 'Invalid app visibility');
+  return settings;
+}
 export const updateAppVisibilitySettings = (...args) => client().updateAppVisibilitySettings(...args);
