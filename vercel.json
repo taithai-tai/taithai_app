@@ -219,7 +219,7 @@
   ],
   "rewrites": [
     {
-      "source": "/linktree/:username((?:[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t[.][a-z0-9][a-z0-9_-]{0,25}[a-z0-9]))/",
+      "source": "/linktree/:username((?:[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t[.][a-z0-9][a-z0-9_-]{0,25}[a-z0-9])){/}?",
       "destination": "/linktree/_profile"
     },
     {

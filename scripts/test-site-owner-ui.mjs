@@ -10,6 +10,18 @@ import { createRequire } from 'node:module';
 const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp');
 const routePattern = source => pathToRegexp(source,[],{strict:true,sensitive:true,delimiter:'/'});
 
+test('public Linktree addresses match with or without a trailing slash and leave assets alone', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const rewrites = config.rewrites.filter(rule => rule.destination === '/linktree/_profile');
+  const matchesProfile = pathname => rewrites.some(rule => routePattern(rule.source).test(pathname));
+  for (const handle of ['t.taithai', 't.ab', 't.test-check', 't.name_2', 'ada']) {
+    for (const suffix of ['', '/']) assert.ok(matchesProfile('/linktree/' + handle + suffix), handle + suffix);
+  }
+  for (const asset of ['', 'public.js', 'linktree.css', 'favicon.svg', 't.a', 't.name/extra']) {
+    assert.equal(matchesProfile('/linktree/' + asset), false, asset);
+  }
+});
+
 const owner = { uid: 'owner', email: 'taithai5002@gmail.com', emailVerified: true };
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function fixture(loadAuth) {

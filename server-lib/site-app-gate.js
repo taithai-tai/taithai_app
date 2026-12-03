@@ -105,6 +105,8 @@ export async function loadAppVisibility({fetchImpl=fetch}={}) {
 function isDocumentRequest(request, pathname) {
   if (!['GET', 'HEAD'].includes(request.method) || pathname.startsWith('/api/')) return false;
   if (request.headers.get('sec-fetch-mode') === 'navigate' || request.headers.get('sec-fetch-dest') === 'document') return true;
+  // A dotted Linktree handle is a document even when a preview client omits navigation headers.
+  if (/^\/linktree\/t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9]$/.test(pathname)) return true;
   return /\/$/.test(pathname) || !/\.[a-z0-9]{1,12}$/i.test(pathname) || /\.html?$/i.test(pathname);
 }
 function unambiguousPath(pathname) {
