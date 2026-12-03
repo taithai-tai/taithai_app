@@ -1,304 +1,44 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getOwnerSessionManager } from '/assets/site-owner-session.js';
-import { 
-  getAuth, 
-  signInWithPopup,
-  GoogleAuthProvider, 
-  browserLocalPersistence,
-  setPersistence,
-  signOut, 
-  onAuthStateChanged,
-  onIdTokenChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { auth, openSignIn, logout, subscribeAuth, refreshOwnerAppSession } from '/assets/taithai-auth.js';
+export { auth, openSignIn as loginWithGoogle, logout, subscribeAuth, refreshOwnerAppSession };
+import { callBackend, backendOrigin } from '/assets/taithai-backend.js';
+import { getBackendClient } from '/assets/taithai-auth.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBnHpQONClba7a9G0uM36cI1jcfz5jTVEA",
-  authDomain: "gen-lang-client-0141234491.firebaseapp.com",
-  projectId: "gen-lang-client-0141234491",
-  storageBucket: "gen-lang-client-0141234491.firebasestorage.app",
-  messagingSenderId: "277444220182",
-  appId: "1:277444220182:web:787e8989b557d008152c37"
-};
-
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export let db = null;
-let collection;
-let doc;
-let getDoc;
-let getDocs;
-let onSnapshot;
-let query;
-let orderBy;
-let startAt;
-let endAt;
-let limit;
-let runTransaction;
-let setDoc;
-let serverTimestamp;
-let firestoreReady = null;
-let storage;
-let storageRef;
-let uploadString;
-let getDownloadURL;
-let storageReady = null;
-function ensureFirestore() {
-  if (!firestoreReady) {
-    firestoreReady = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-      .then(module => {
-        ({
-          collection,
-          doc,
-          getDoc,
-          getDocs,
-          onSnapshot,
-          query,
-          orderBy,
-          startAt,
-          endAt,
-          limit,
-          runTransaction,
-          setDoc,
-          serverTimestamp
-        } = module);
-        db = module.getFirestore(app, "ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb");
-        return db;
-      })
-      .catch(error => {
-        firestoreReady = null;
-        throw error;
-      });
-  }
-  return firestoreReady;
+async function own(user, name, body = {}) {
+  if (!user || auth.currentUser?.uid !== user.uid) throw Error('LOGIN_REQUIRED');
+  const result = await callBackend(name, body, await user.getIdToken());
+  if (auth.currentUser?.uid !== user.uid) throw Error('ACCOUNT_CHANGED');
+  return result;
 }
-
-function ensureStorage() {
-  if (!storageReady) {
-    storageReady = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js")
-      .then(module => {
-        storageRef = module.ref;
-        uploadString = module.uploadString;
-        getDownloadURL = module.getDownloadURL;
-        storage = module.getStorage(app);
-        return storage;
-      })
-      .catch(error => {
-        storageReady = null;
-        throw error;
-      });
-  }
-  return storageReady;
-}
-const authReady = setPersistence(auth, browserLocalPersistence).catch((error) => {
-  console.error("Could not enable persistent Firebase session:", error);
-});
-const ownerAppSession = getOwnerSessionManager(auth);
-export const refreshOwnerAppSession = user => ownerAppSession.refresh(user);
-let usernameProvisioning;
-function provisionAccountUsername(user) {
-  if (!user?.uid || !user.emailVerified) {
-    usernameProvisioning = null;
-    return;
-  }
-  if (usernameProvisioning?.uid === user.uid) return;
-  const attempt = { uid: user.uid };
-  usernameProvisioning = attempt;
-  void import('/linktree/store.js').then(({ ensureAccountUsername }) => {
-    if (usernameProvisioning === attempt && auth.currentUser?.uid === user.uid) {
-      return ensureAccountUsername(user);
-    }
-  }).catch(() => {
-    // Account settings can retry independently of sign-in.
-    if (usernameProvisioning === attempt) usernameProvisioning = null;
-  });
-}
-
-authReady.then(() => onIdTokenChanged(auth, user => {
-  // A failed background refresh is retried by the restricted app's access page.
-  void ownerAppSession.refresh(user).catch(() => {});
-  provisionAccountUsername(user);
-}));
-
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: 'select_account'
-});
-
-async function saveUserProfile(user) {
-  if (!user) return;
-  try {
-    await ensureFirestore();
-    const userRef = doc(db, "users", user.uid);
-    await setDoc(userRef, {
-      uid: user.uid,
-      displayName: user.displayName || "",
-      email: user.email || "",
-      photoURL: user.photoURL || "",
-      lastLoginAt: new Date().toISOString(),
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-    await setDoc(doc(db, "publicProfiles", user.uid), {
-      uid: user.uid,
-      displayName: user.displayName || "",
-      photoURL: user.photoURL || "",
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-  } catch (err) {
-    console.warn("Could not save user profile to Firestore:", err);
-  }
-}
-
-export async function loginWithGoogle() {
-  if (window.location.protocol === 'file:') {
-    throw new Error('AUTH_REQUIRES_HTTP');
-  }
-
-  try {
-    await authReady;
-    const result = await signInWithPopup(auth, googleProvider);
-    if (result?.user) {
-      saveUserProfile(result.user);
-      return result.user;
-    }
-    return null;
-  } catch (error) {
-    console.error("Google popup login error:", error);
-    throw error;
-  }
-}
-
-export async function logout() {
-  try {
-    await ownerAppSession.clear();
-    await signOut(auth);
-  } catch (error) {
-    console.error("Logout error:", error);
-    throw error;
-  }
-}
-
-export function subscribeAuth(callback) {
-  let unsubscribe = () => {};
-  authReady.then(() => {
-    unsubscribe = onAuthStateChanged(auth, user => {
-      callback(user);
-      if (user) saveUserProfile(user);
-    });
-  }).catch(() => callback(null));
-  return () => unsubscribe();
-}
-
-function normalizeUsername(value) {
-  return String(value || "").trim().toLowerCase().replace(/\s+/g, "").slice(0, 24);
-}
-
 export async function getMyPublicProfile(user) {
   if (!user) return null;
-  await ensureFirestore();
-  try {
-    const snapshot = await getDoc(doc(db, "publicProfiles", user.uid));
-    if (snapshot.exists() && snapshot.data()?.username) return snapshot.data();
-  } catch (error) {
-    console.warn("Public profile is not available yet, using the private profile:", error);
+  const record = await own(user, 'taithai_my_movies');
+  return record && { uid: record.uid, displayName:record.displayName, username:record.username };
+}
+export function claimUsername(user, requestedUsername) {
+  const handle = String(requestedUsername || '').trim().toLowerCase().replace(/^~/,'');
+  return own(user, 'taithai_movie_name', {handle});
+}
+export function searchPublicProfiles(searchText) {
+  const prefix = String(searchText || '').trim().toLowerCase().replace(/^@/,'');
+  if (!prefix) return Promise.resolve([]);
+  return callBackend('taithai_movie_search', {prefix});
+}
+async function publicMovieProfile(body) {
+  const profile = await callBackend('taithai_movie_profile',body);
+  if (!profile) throw Error('PROFILE_NOT_FOUND');
+  return {profile,movies:[...profile.publicMovies].sort((a,b)=>String(b.watchDate || '').localeCompare(String(a.watchDate || '')))};
+}
+export const getPublicProfile = uid => publicMovieProfile({profile_id:uid});
+export const getPublicProfileByUsername = username => publicMovieProfile({handle:String(username || '').replace(/^@/,'').toLowerCase()});
+
+function ticketReference(value) {
+  if (typeof value !== 'string') return '';
+  const prefix = backendOrigin + '/storage/v1/object/sign/movie-tickets/';
+  if (value.startsWith(prefix)) {
+    const path = value.slice(prefix.length).split('?',1)[0];
+    return 'taithai-ticket:' + decodeURIComponent(path);
   }
-  const privateSnapshot = await getDoc(doc(db, "users", user.uid));
-  return privateSnapshot.exists() ? privateSnapshot.data() : null;
-}
-
-export async function claimUsername(user, requestedUsername) {
-  if (!user) throw new Error("LOGIN_REQUIRED");
-  await ensureFirestore();
-  const username = normalizeUsername(requestedUsername);
-  if (!/^[a-z0-9._ก-๙]{3,24}$/u.test(username)) throw new Error("INVALID_USERNAME");
-
-  await runTransaction(db, async transaction => {
-    const userRef = doc(db, "users", user.uid);
-    const userSnap = await transaction.get(userRef);
-    const oldUsername = normalizeUsername(userSnap.data()?.username);
-    const usernameRef = doc(db, "usernames", username);
-    const usernameSnap = await transaction.get(usernameRef);
-    const publicProfileRef = doc(db, "publicProfiles", user.uid);
-    if (usernameSnap.exists() && usernameSnap.data()?.uid !== user.uid) {
-      throw new Error("USERNAME_TAKEN");
-    }
-
-    transaction.set(usernameRef, { uid: user.uid, username, updatedAt: serverTimestamp() });
-    transaction.set(userRef, {
-      uid: user.uid,
-      username,
-      usernameLower: username,
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-    transaction.set(publicProfileRef, {
-      uid: user.uid,
-      username,
-      usernameLower: username,
-      displayName: user.displayName || "",
-      photoURL: user.photoURL || "",
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-    if (oldUsername && oldUsername !== username) {
-      transaction.delete(doc(db, "usernames", oldUsername));
-    }
-  });
-  return username;
-}
-
-export async function searchPublicProfiles(searchText) {
-  const term = normalizeUsername(searchText);
-  if (!term) return [];
-  await ensureFirestore();
-  const profilesQuery = query(
-    collection(db, "publicProfiles"),
-    orderBy("usernameLower"),
-    startAt(term),
-    endAt(`${term}\uf8ff`),
-    limit(12)
-  );
-  const snapshot = await getDocs(profilesQuery);
-  return snapshot.docs
-    .map(item => item.data())
-    .filter(profile => profile.username && profile.uid);
-}
-
-export async function getPublicProfile(uid) {
-  await ensureFirestore();
-  const profileSnap = await getDoc(doc(db, "publicProfiles", uid));
-  if (!profileSnap.exists()) throw new Error("PROFILE_NOT_FOUND");
-  const profile = profileSnap.data();
-  if (Array.isArray(profile.publicMovies)) {
-    return {
-      profile,
-      movies: profile.publicMovies.slice(0, 200).sort((a, b) => String(b.watchDate || "").localeCompare(String(a.watchDate || "")))
-    };
-  }
-  let movies = [];
-  try {
-    const movieSnap = await getDocs(query(collection(db, "users", uid, "publicMovies"), orderBy("watchDate", "desc"), limit(200)));
-    movies = movieSnap.docs.map(item => item.data());
-  } catch (error) {
-    console.warn("Legacy public movie collection is not readable:", error);
-  }
-  return {
-    profile,
-    movies
-  };
-}
-
-export async function getPublicProfileByUsername(username) {
-  const normalized = normalizeUsername(username).replace(/^@/, "");
-  if (!normalized) throw new Error("PROFILE_NOT_FOUND");
-  await ensureFirestore();
-  const profileQuery = query(
-    collection(db, "publicProfiles"),
-    orderBy("usernameLower"),
-    startAt(normalized),
-    endAt(normalized),
-    limit(1)
-  );
-  const snapshot = await getDocs(profileQuery);
-  if (snapshot.empty) throw new Error("PROFILE_NOT_FOUND");
-  return getPublicProfile(snapshot.docs[0].data().uid);
+  return value.startsWith('https://') || value.startsWith('taithai-ticket:') ? value : '';
 }
 
 function cloudMovieCollection(movies) {
@@ -315,7 +55,7 @@ function cloudMovieCollection(movies) {
     rating: Math.min(5, Math.max(0, Math.round((Number(movie.rating) || 0) * 2) / 2)),
     note: String(movie.note || "").slice(0, 1000),
     posterImg: /^https:\/\//.test(movie.posterImg || "") ? movie.posterImg : "",
-    ticketImg: /^https:\/\//.test(movie.ticketImg || "") ? movie.ticketImg : "",
+    ticketImg: ticketReference(movie.ticketImg),
     viewings: (Array.isArray(movie.viewings) ? movie.viewings : []).slice(-100).map((viewing, index) => ({
       id: String(viewing.id || `viewing_${index}`).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80),
       watchDate: String(viewing.watchDate || "").slice(0, 10),
@@ -324,7 +64,7 @@ function cloudMovieCollection(movies) {
       seat: String(viewing.seat || "").slice(0, 40),
       companion: String(viewing.companion || "").slice(0, 80),
       memory: String(viewing.memory || "").slice(0, 800),
-      ticketImg: /^https:\/\//.test(viewing.ticketImg || "") ? viewing.ticketImg : "",
+      ticketImg: ticketReference(viewing.ticketImg),
       createdAt: String(viewing.createdAt || "").slice(0, 40)
     })),
     updatedAt: String(movie.updatedAt || "").slice(0, 40)
@@ -337,17 +77,13 @@ function safeStorageId(value, fallback) {
 
 async function uploadPrivateTicketImage(user, movieId, viewingId, imageData) {
   if (!/^data:image\/(?:jpeg|png|webp);base64,/i.test(imageData || "")) return imageData || "";
-  await ensureStorage();
-  const mimeType = imageData.slice(5, imageData.indexOf(";")).toLowerCase();
-  const target = storageRef(
-    storage,
-    `users/${safeStorageId(user.uid, "user")}/movie-memory/tickets/${safeStorageId(movieId, "movie")}/${safeStorageId(viewingId, "viewing")}`
-  );
-  const snapshot = await uploadString(target, imageData, "data_url", {
-    contentType: mimeType,
-    cacheControl: "private,max-age=31536000"
-  });
-  return getDownloadURL(snapshot.ref);
+  const client = await getBackendClient();
+  const type = imageData.slice(5, imageData.indexOf(';'));
+  const data = Uint8Array.from(atob(imageData.slice(imageData.indexOf(',') + 1)), c => c.charCodeAt(0));
+  const path = [user.uid, safeStorageId(movieId,'movie'),safeStorageId(viewingId,'viewing')].join('/');
+  const { error } = await client.storage.from('movie-tickets').upload(path,data,{contentType:type,upsert:true});
+  if (error) throw error;
+  return 'taithai-ticket:' + path;
 }
 
 async function cloudMovieCollectionWithTicketImages(user, movies) {
@@ -414,85 +150,52 @@ async function cloudMovieCollectionWithTicketImages(user, movies) {
   };
 }
 
-export async function getMyMovieCollection(user) {
-  if (!user) return { exists: false, source: "none", movies: [] };
-  await ensureFirestore();
-  const userSnapshot = await getDoc(doc(db, "users", user.uid));
-  const privateMovies = userSnapshot.data()?.movieCollection;
-  if (Array.isArray(privateMovies)) {
-    return { exists: true, source: "private", movies: privateMovies };
+async function resolveTicketUrls(movies, user) {
+  const client = await getBackendClient();
+  const holders = movies.flatMap(movie => [movie, ...(movie.viewings || [])]);
+  const prefix = 'taithai-ticket:' + user.uid + '/';
+  const paths = [...new Set(holders.filter(item=>item.ticketImg?.startsWith(prefix)).map(item=>item.ticketImg.slice('taithai-ticket:'.length)))];
+  if (!paths.length) return movies;
+  const {data,error} = await client.storage.from('movie-tickets').createSignedUrls(paths,3600);
+  if (error) throw error;
+  const links = new Map(data.filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
+  for (const item of holders) if (item.ticketImg?.startsWith(prefix)) {
+    item.ticketImg=links.get(item.ticketImg.slice('taithai-ticket:'.length)) || item.ticketImg;
   }
-
-  // Import collections published by older Movie Memory versions once.
-  const publicSnapshot = await getDoc(doc(db, "publicProfiles", user.uid));
-  const legacyMovies = publicSnapshot.data()?.publicMovies;
-  return Array.isArray(legacyMovies)
-    ? { exists: true, source: "legacy", movies: legacyMovies }
-    : { exists: false, source: "none", movies: [] };
+  return movies;
 }
-
+export async function getMyMovieCollection(user) {
+  if (!user) return {exists:false,source:'none',movies:[]};
+  const data = await own(user,'taithai_my_movies');
+  if (!Array.isArray(data?.movies)) return {exists:false,source:'none',movies:[]};
+  return {exists:true,source:'private',movies:await resolveTicketUrls(data.movies,user)};
+}
 export function subscribeMyMovieCollection(user, callback) {
   if (!user) return () => {};
-  let unsubscribe = () => {};
-  let stopped = false;
-  ensureFirestore().then(() => {
-    if (stopped) return;
-    unsubscribe = onSnapshot(doc(db, "users", user.uid), snapshot => {
-      const movies = snapshot.data()?.movieCollection;
-      if (Array.isArray(movies)) callback(movies);
-    }, error => {
-      console.warn("Movie collection live sync failed:", error);
-    });
-  }).catch(error => {
-    console.warn("Movie collection live sync could not start:", error);
-  });
-  return () => {
-    stopped = true;
-    unsubscribe();
+  let stopped=false, last, active=false;
+  const poll=async () => {
+    if (active || stopped || document.hidden || auth.currentUser?.uid !== user.uid) return;
+    active=true;
+    try {
+      const data=await own(user,'taithai_my_movies');
+      const revision=JSON.stringify(data?.movies);
+      if (!stopped && data?.movies && revision!==last) {
+        const movies=await resolveTicketUrls(data.movies,user);
+        if (!stopped && auth.currentUser?.uid===user.uid) { last=revision; callback(movies); }
+      }
+    } catch { /* Keep the current local collection until the next successful read. */ }
+    finally { active=false; }
   };
+  void poll(); const timer=setInterval(poll,15000);
+  return ()=>{stopped=true; clearInterval(timer);};
 }
-
-export async function saveMyMovieCollection(user, movies) {
-  if (!user) throw new Error("LOGIN_REQUIRED");
-  await ensureFirestore();
-  const prepared = await cloudMovieCollectionWithTicketImages(user, movies);
-  const movieCollection = prepared.movies;
-  await setDoc(doc(db, "users", user.uid), {
-    uid: user.uid,
-    movieCollection,
-    movieCollectionUpdatedAt: serverTimestamp()
-  }, { merge: true });
-  await publishMovieCollection(user, movieCollection);
-  return {
-    movies: movieCollection,
-    failedImageUploads: prepared.failedImageUploads
-  };
+export async function saveMyMovieCollection(user,movies) {
+  if (!user) throw Error('LOGIN_REQUIRED');
+  const result = await cloudMovieCollectionWithTicketImages(user,movies);
+  if (result.failedImageUploads) throw Error('TICKET_UPLOAD_FAILED');
+  await own(user,'taithai_save_movies',{items:result.movies,display_name:user.displayName,publish_only:false});
+  return {...result,movies:await resolveTicketUrls(result.movies,user)};
 }
-
-export async function publishMovieCollection(user, movies) {
-  if (!user) return;
-  await ensureFirestore();
-  const publicMovies = cloudMovieCollection(movies).slice(0, 200).map(movie => ({
-    id: movie.id,
-    title: movie.title,
-    tmdbId: movie.tmdbId,
-    watchDate: movie.watchDate,
-    releaseDate: movie.releaseDate,
-    format: movie.format,
-    cinema: movie.cinema,
-    rating: movie.rating,
-    note: String(movie.note || "").slice(0, 1000),
-    posterImg: movie.posterImg,
-    watchCount: Math.max(1, Array.isArray(movie.viewings) ? movie.viewings.length : 0)
-  }));
-
-  await setDoc(doc(db, "publicProfiles", user.uid), {
-    uid: user.uid,
-    displayName: user.displayName || "",
-    photoURL: user.photoURL || "",
-    publicMovies,
-    publicMovieCount: publicMovies.length,
-    publicMoviesUpdatedAt: serverTimestamp()
-  }, { merge: true });
-
+export async function publishMovieCollection(user,movies) {
+  if (user) await own(user,'taithai_save_movies',{items:cloudMovieCollection(movies),display_name:user.displayName,publish_only:true});
 }

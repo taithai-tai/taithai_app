@@ -1,8 +1,5 @@
-/* Firebase-backed support and consent-gated telemetry. The calling UI must obtain consent before telemetry writes. */
+/* Site support and consent-gated telemetry. The calling UI must obtain consent before telemetry writes. */
 import { APP_VISIBILITY_DOCUMENT, normalizeAppSettings, validAppVisibilityMap } from './site-app-catalog.js';
-const APP_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
 const OWNER_EMAIL = 'taithai5002@gmail.com';
 const REPORT_TYPES = ['bug', 'complaint', 'feedback', 'privacy', 'accessibility'];
 const REPORT_STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
@@ -337,10 +334,10 @@ let defaultClient;
 function client() {
   if (!defaultClient) defaultClient = createSiteDataClient({
     async loadDependencies() {
-      const [{ auth }, app, sdk] = await Promise.all([
-        import('../firebase-auth.js?v=20260725-2'), import(APP_SDK), import(FIRESTORE_SDK)
+      const [{ auth }, { siteDatabase }] = await Promise.all([
+        import('./taithai-auth.js'), import('./site-database.js')
       ]);
-      return { auth, sdk, db: sdk.getFirestore(app.getApp(), DATABASE) };
+      return { auth, sdk:siteDatabase, db:null };
     }
   });
   return defaultClient;

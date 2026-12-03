@@ -135,7 +135,7 @@ test('video fallback requests only bounded verified byte ranges after being expl
 });
 
 test('guest feed renders untrusted post/profile text as text and never creates a public account automatically',async()=>{
-  const f=fixture({uid:null,call:async action=>action==='posts'?response({items:[{id:'one',uid:uidB,author:{...profile(uidB),displayName:'<img src=x onerror=alert(1)>',photoURL:'javascript:alert(1)'},text:'<script>private()</script>',attachments:[],createdAt:'2026-11-21T00:00:00Z'}],nextCursor:null}):undefined});const controller=f.start();await flush();assert.match(f.root.textContent,/Sign in with Google/);assert.match(f.root.textContent,/<script>private\(\)<\/script>/);assert.equal(f.all(node=>node.tagName==='SCRIPT'||node.tagName==='IMG').length,0);assert.ok(!f.calls.some(call=>call.data));assert.equal(f.field('socialPostText'),undefined);controller.destroy();
+  const f=fixture({uid:null,call:async action=>action==='posts'?response({items:[{id:'one',uid:uidB,author:{...profile(uidB),displayName:'<img src=x onerror=alert(1)>',photoURL:'javascript:alert(1)'},text:'<script>private()</script>',attachments:[],createdAt:'2026-11-21T00:00:00Z'}],nextCursor:null}):undefined});const controller=f.start();await flush();assert.match(f.root.textContent,/Sign in with email/);assert.match(f.root.textContent,/<script>private\(\)<\/script>/);assert.equal(f.all(node=>node.tagName==='SCRIPT'||node.tagName==='IMG').length,0);assert.ok(!f.calls.some(call=>call.data));assert.equal(f.field('socialPostText'),undefined);controller.destroy();
 });
 
 test('profile setup requires an explicit save and uses verified server photo defaults, not client photo claims',async()=>{

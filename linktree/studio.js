@@ -66,8 +66,8 @@ const linkText = () => ({
 const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const openedLinkOptions = new WeakSet();
 const errors = () => ({
-  SIGN_IN_REQUIRED: t('เข้าสู่ระบบด้วย Google เพื่อบันทึกโปรไฟล์', "Sign in with Google to save your profile"),
-  EMAIL_NOT_VERIFIED: t('โปรดใช้บัญชี Google ที่ยืนยันอีเมลแล้ว', "Use a Google account with a verified email"),
+  SIGN_IN_REQUIRED: t('เข้าสู่ระบบด้วยอีเมล เพื่อบันทึกโปรไฟล์', "Sign in with email to save your profile"),
+  EMAIL_NOT_VERIFIED: t('โปรดใช้อีเมลที่ยืนยันอีเมลแล้ว', "Use a Google account with a verified email"),
   INVALID_USERNAME: 'ตั้งชื่อผู้ใช้ 3–30 ตัวด้วย a–z, 0–9, ขีดกลาง หรือขีดล่าง และขึ้นต้นกับลงท้ายด้วยตัวอักษรหรือตัวเลข',
   USERNAME_TAKEN: t('ชื่อผู้ใช้นี้ถูกใช้แล้ว ลองเลือกชื่ออื่น', "That username is taken. Try another"),
   INVALID_NAME: t('กรอกชื่อที่แสดง 1–80 ตัวอักษร', "Enter a display name of 1–80 characters"),
@@ -128,7 +128,7 @@ function refreshControls() {
   get('publish-label').textContent = saving ? t('กำลังบันทึก…', "Saving…") : saved?.published ? t('บันทึกการแก้ไข', "Save changes") : user ? t('เผยแพร่', 'Publish') : t('เข้าสู่ระบบเพื่อเผยแพร่', 'Sign in to publish');
   get('session-label').textContent = authLoading || authAction ? t('กำลังตรวจสอบบัญชี…', "Checking account…")
     : !authClient ? t('ลองเชื่อมต่อบัญชี', "Reconnect account")
-    : user ? t('ออกจากระบบ', "Sign out") : t('เข้าสู่ระบบด้วย Google', "Sign in with Google");
+    : user ? t('ออกจากระบบ', "Sign out") : t('เข้าสู่ระบบด้วยอีเมล', "Sign in with email");
   sessionAction.querySelector('.session-short').textContent = authLoading || authAction ? t('รอสักครู่', 'Wait')
     : !authClient ? t('ลองใหม่', 'Retry') : user ? t('ออก', 'Sign out') : t('เข้าใช้', 'Sign in');
   sessionAction.title = get('session-label').textContent;
@@ -136,7 +136,7 @@ function refreshControls() {
   get('manage-username').href = user ? '/account/#accountUsername' : '/account/';
   get('username-hint').textContent = user
     ? t('ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์', "This username is part of your public URL")
-    : t('ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วย Google', "Your username is assigned when you sign in with Google");
+    : t('ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วยอีเมล', "Your username is assigned when you sign in with email");
   copyButton.hidden = !saved?.published;
   shareQrButton.hidden = !saved?.published;
   openProfile.hidden = !saved?.published;

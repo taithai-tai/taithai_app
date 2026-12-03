@@ -9,3 +9,5 @@ chordly/.next/
 chordly/out/
 .firebase/
 firebase-debug.log
+
+supabase/.temp/

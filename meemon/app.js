@@ -292,7 +292,7 @@ function releaseApp() {
 
 async function request(path, options = {}) {
   const identity = authUser;
-  if (!identity) return Response.json({ message: 'เข้าสู่ระบบด้วย Google เพื่อใช้ระบบตอกบัตร' }, { status: 401 });
+  if (!identity) return Response.json({ message: 'เข้าสู่ระบบด้วยอีเมล เพื่อใช้ระบบตอกบัตร' }, { status: 401 });
   const response = await firestoreRequest(path, options);
   if (identity !== authUser) return Response.json({}, { status: 401 });
   if (response.status === 401 || response.status === 403) {

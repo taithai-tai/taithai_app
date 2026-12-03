@@ -1,11 +1,5 @@
 import { auth, loginWithGoogle, logout, subscribeAuth } from '../firebase-auth.js';
-import { getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {
-  getFirestore, collection, doc, setDoc, deleteDoc, getDocs, query, orderBy, where,
-  startAfter, limit, serverTimestamp,
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-
-const images = collection(getFirestore(getApp(), 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb'), 'healthcarePublicImages');
+import { callBackend } from '../assets/taithai-backend.js';
 const list = document.querySelector('#history-list');
 const status = document.querySelector('#history-status');
 const more = document.querySelector('#history-more');
@@ -23,8 +17,8 @@ export function galleryUser() {
 
 export async function saveImage(image, imageId) {
   const user = galleryUser();
-  if (!user) throw new Error('ลงชื่อเข้าใช้ Google ก่อนบันทึกรูป');
-  await setDoc(doc(images, imageId), { owner: user.uid, image, createdAt: serverTimestamp() });
+  if (!user) throw new Error('ลงชื่อเข้าใช้ ก่อนบันทึกรูป');
+  await callBackend('taithai_health_save',{image_id:imageId,jpeg:image},await user.getIdToken());
 }
 
 export function mountGallery(onReuse, onAccountChange) {
@@ -35,18 +29,18 @@ export function mountGallery(onReuse, onAccountChange) {
     more.disabled = true;
     status.textContent = 'กำลังโหลดประวัติรูป…';
     try {
-      const constraints = [where('owner', '==', uid), orderBy('createdAt', 'desc')];
-      if (!reset && cursor) constraints.push(startAfter(cursor));
-      const page = await getDocs(query(images, ...constraints, limit(pageSize)));
+      const page = await callBackend('taithai_health_list', {page_size:pageSize,
+        before_time:reset ? null : cursor?.createdAt || null, before_id:reset ? '' : cursor?.id || ''
+      },await galleryUser().getIdToken());
       if (id !== requestId || galleryUser()?.uid !== uid) return;
       if (reset) list.replaceChildren();
-      for (const item of page.docs) {
-        const { image, owner, createdAt } = item.data();
+      for (const item of page) {
+        const { image, createdAt } = item;
         if (typeof image !== 'string' || !image.startsWith('data:image/jpeg;base64,/9j/')) continue;
         const card = document.createElement('article');
         card.className = 'history-entry';
         const date = document.createElement('time');
-        date.textContent = createdAt?.toDate().toLocaleString('th-TH') ?? 'เพิ่งเพิ่ม';
+        date.textContent = new Date(createdAt).toLocaleString('th-TH');
         const thumbnail = new Image();
         thumbnail.alt = 'รูปในประวัติส่วนตัว';
         thumbnail.loading = 'lazy';
@@ -57,13 +51,13 @@ export function mountGallery(onReuse, onAccountChange) {
         reuse.textContent = 'ใช้รูปนี้ถาม AI';
         reuse.onclick = () => { if (galleryUser()?.uid === uid) onReuse(image); };
         actions.append(reuse);
-        if (owner === galleryUser()?.uid) {
+        if (uid === galleryUser()?.uid) {
           const remove = document.createElement('button');
           remove.textContent = 'ลบรูปของฉัน';
           remove.onclick = async () => {
             if (!window.confirm('ลบรูปนี้ออกจากประวัติ?')) return;
             try {
-              await deleteDoc(item.ref);
+              await callBackend('taithai_health_delete',{image_id:item.id},await galleryUser().getIdToken());
               card.remove();
               if (!list.children.length) status.textContent = 'ยังไม่มีรูปในหน้านี้';
             } catch {
@@ -75,8 +69,8 @@ export function mountGallery(onReuse, onAccountChange) {
         card.append(date, thumbnail, actions);
         list.append(card);
       }
-      cursor = page.docs.at(-1) ?? cursor;
-      more.hidden = page.size < pageSize;
+      cursor = page.at(-1) ?? cursor;
+      more.hidden = page.length < pageSize;
       status.textContent = list.children.length ? '' : 'ยังไม่มีรูปในประวัติ';
     } catch {
       if (id === requestId) status.textContent = 'โหลดประวัติไม่ได้ กรุณาลองรีเฟรชหน้า';

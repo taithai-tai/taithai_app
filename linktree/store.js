@@ -1,4 +1,4 @@
-const FIRESTORE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { callBackend } from '../assets/taithai-backend.js';
 const FIRESTORE_DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
 const PUBLIC_DOCUMENTS = 'projects/gen-lang-client-0141234491/databases/' + FIRESTORE_DATABASE + '/documents';
 
@@ -25,7 +25,7 @@ export function normalizeUsername(value) {
 }
 
 export function isValidUsername(value) {
-  return typeof value === 'string' && usernamePattern.test(value);
+  return typeof value === 'string' && (usernamePattern.test(value) || /^t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9](?![\s\S])/.test(value));
 }
 
 export function isInitialAccountProfile(profile) {
@@ -267,21 +267,15 @@ export function createProfileStore(db, { doc, getDocFromServer, runTransaction }
   };
 }
 
-let browserStore;
-function getBrowserStore() {
-  if (!browserStore) {
-    browserStore = Promise.all([import('../firebase-auth.js'), import(FIRESTORE_SDK)])
-      .then(([{ auth }, sdk]) => createProfileStore(sdk.getFirestore(auth.app, FIRESTORE_DATABASE), sdk, () => auth.currentUser))
-      .catch(error => {
-        browserStore = null;
-        throw error;
-      });
-  }
-  return browserStore;
+async function ownerCall(user, method, body = {}) {
+  const { auth } = await import('../assets/taithai-auth.js');
+  if (!user?.uid || auth.currentUser?.uid !== user.uid) throw profileError('SIGN_IN_REQUIRED');
+  const result = await callBackend(method, body, await user.getIdToken());
+  if (auth.currentUser?.uid !== user.uid) throw profileError('SIGN_IN_REQUIRED');
+  return result;
 }
-
-export async function loadOwnProfile(user) {
-  return (await getBrowserStore()).loadOwnProfile(user);
+export function loadOwnProfile(user) {
+  return ownerCall(user, 'taithai_my_linktree');
 }
 
 function publicField(value) {
@@ -295,6 +289,11 @@ function publicField(value) {
 
 export async function loadPublicProfile(username) {
   if (!isValidUsername(username)) return null;
+  try {
+    return await callBackend('taithai_public_linktree', { handle: username });
+  } catch (error) {
+    if (error.code !== 'LEGACY_LOOKUP_PENDING') throw error;
+  }
   const name = PUBLIC_DOCUMENTS + '/linktreeProfiles/' + username;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -315,14 +314,36 @@ export async function loadPublicProfile(username) {
   }
 }
 
-export async function saveProfile(user, profile, previousUsername) {
-  return (await getBrowserStore()).saveProfile(user, profile, previousUsername);
+export async function saveProfile(user, profile) {
+  return ownerCall(user, 'taithai_save_linktree', {
+    candidate: normalizeProfile(profile), expected_revision: profile.revision || 0, provision: false
+  });
 }
 
 export async function ensureAccountUsername(user) {
-  return (await getBrowserStore()).ensureAccountUsername(user);
+  const previous = await loadOwnProfile(user);
+  if (previous) return previous;
+  const chosenStem = usernameStem(user);
+  const stem = chosenStem || 'member';
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const suffix = suffixedUsername(stem.slice(0,18));
+    const name = 't.' + (attempt === 0 && chosenStem.length >= 2 ? stem.slice(0,27).replace(/-$/, '') : suffix);
+    const candidate = initialAccountProfile(user, name);
+    delete candidate.revision;
+    try {
+      return await ownerCall(user, 'taithai_save_linktree', { candidate, expected_revision: 0, provision: true });
+    } catch (error) {
+      if (error.code !== 'USERNAME_TAKEN' || attempt === 5) throw error;
+    }
+  }
 }
 
-export async function renameAccountUsername(user, username) {
-  return (await getBrowserStore()).renameAccountUsername(user, username);
+export async function renameAccountUsername(user, value) {
+  const previous = await ensureAccountUsername(user);
+  let username = normalizeUsername(value);
+  if (previous.username.startsWith('t.') && !username.startsWith('t.')) username = 't.' + username;
+  if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
+  if (previous.username === username) return previous;
+  const { revision, ...candidate } = previous;
+  return ownerCall(user, 'taithai_save_linktree', {candidate:{...candidate,username}, expected_revision:revision, provision:false});
 }

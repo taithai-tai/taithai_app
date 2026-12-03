@@ -1,0 +1,13 @@
+.taithai-sign-in { box-sizing:border-box; width:min(26rem,calc(100% - 2rem)); margin:auto; padding:1.6rem; color:var(--text,#252321); background:var(--surface,#faf9f7); border:1px solid var(--border,#c8c4be); border-radius:1.25rem; box-shadow:0 14px 70px #0004; font:inherit }
+.taithai-sign-in::backdrop { background:#1118; backdrop-filter:blur(7px) }
+.taithai-sign-in h2 { margin:.75rem 0 1.3rem; font-size:1.45rem; line-height:1.35 }
+.taithai-sign-in label,.taithai-sign-in input,.taithai-sign-in button { display:block; font:inherit }
+.taithai-sign-in input,.taithai-sign-in button { box-sizing:border-box; width:100%; min-height:44px; padding:.55rem .85rem; border-radius:.65rem; border:1px solid var(--border,#bcb7b0); background:var(--surface,#faf9f7); color:inherit }
+.taithai-sign-in input { margin:.35rem 0 .8rem }
+.taithai-sign-in button[type=submit] { background:#383633; color:white }
+.taithai-sign-in button:disabled { color:#67645f; background:#e5e3df; cursor:default }
+.taithai-sign-in .signin-close { width:auto; margin-inline-start:auto; border:0 }
+.taithai-sign-in [hidden] { display:none }
+.taithai-sign-in p { font-size:.9rem; overflow-wrap:anywhere }
+[data-theme=dark] .taithai-sign-in { color:#eeedeb; background:#191919; border-color:#383838 }
+[data-theme=dark] .taithai-sign-in button:disabled { color:#aaa; background:#2c2c2c }

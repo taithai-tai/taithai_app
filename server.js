@@ -44,7 +44,8 @@ async function resolveFile(requestPath) {
   const pathname = decodeURIComponent(requestPath.split('?')[0]);
   // Build/server sources are not routes. In particular /public/... must not bypass the app gate.
   const first = pathname.replaceAll('\\', '/').split('/').filter(Boolean)[0] || '';
-  if (first.startsWith('.') || ['public', 'node_modules', 'server-lib', 'scripts', 'api', 'server.js', 'proxy.js', 'vercel.json', 'package.json', 'package-lock.json', 'firebase.json', 'firestore.rules', 'storage.rules'].includes(first)) return null;
+  if (first.startsWith('.') || ['public', 'node_modules', 'supabase', 'server-lib', 'scripts', 'api', 'server.js', 'proxy.js', 'vercel.json', 'package.json', 'package-lock.json', 'firebase.json', 'firestore.rules', 'storage.rules'].includes(first)) return null;
+  if (pathname === '/assets/supabase-sdk.js') return path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
   if (pathname === '/ACE' || pathname.startsWith('/ACE/')) {
     const aceRoot = path.join(root, 'public', 'ACE');
     let target = path.resolve(aceRoot, `.${pathname.slice(4) || '/'}`);
@@ -105,7 +106,7 @@ async function resolveFile(requestPath) {
   if (/^\/Movie-Memory\/@[^/]+\/?$/.test(pathname)) {
     return path.join(root, 'Movie Memory', 'profile.html');
   }
-  if (/^\/linktree\/[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]\/?$/.test(pathname)) {
+  if (/^\/linktree\/(?:[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/.test(pathname)) {
     return path.join(root, 'linktree', '_profile.html');
   }
   let target = safePath(requestPath);

@@ -1,9 +1,11 @@
 // Server-side visibility checks. Browser settings alone never authorize a private app.
 import { readRecoveryVisibility } from './recovery-visibility.js';
+import { backendOrigin, publishableKey } from '../assets/taithai-backend.js';
 import { createHash } from 'node:crypto';
 import { normalizeAppSettings, normalizeCatalogPath, resolveApp } from '../assets/site-app-catalog.js';
 
 const PROJECT = 'gen-lang-client-0141234491';
+const DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
 // Firebase web API keys identify the project; authorization is checked by Firebase.
 const API_KEY = 'AIzaSyBnHpQONClba7a9G0uM36cI1jcfz5jTVEA';
 const OWNER = 'taithai5002@gmail.com';
@@ -20,7 +22,7 @@ const LINKTREE_DOCUMENT_HEADERS = Object.freeze({
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self' https://www.gstatic.com https://apis.google.com",
-    "connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app",
+    "connect-src 'self' https://bilfowwbdpvjvoipftms.supabase.co https://www.gstatic.com https://*.googleapis.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app",
     'frame-src https://accounts.google.com https://*.firebaseapp.com https://www.youtube-nocookie.com https://open.spotify.com',
     "img-src 'self' data: blob:",
     "style-src 'self' 'unsafe-inline'",
@@ -57,13 +59,21 @@ function validClaims(claims, now) {
 
 export async function verifyOwnerToken(token, { fetchImpl = fetch, now = Date.now(), cache = ownerCache } = {}) {
   const claims = tokenClaims(token);
-  if (!validClaims(claims, now)) return null;
+  const replacement = claims?.iss === backendOrigin + '/auth/v1' && claims.aud === 'authenticated'
+    && claims.email === OWNER && typeof claims.sub === 'string' && Number.isInteger(claims.exp)
+    && claims.exp * 1000 > now && Number.isInteger(claims.iat) && claims.iat * 1000 <= now + 30000;
+  if (!replacement && !validClaims(claims, now)) return null;
   const key = createHash('sha256').update(token).digest('hex');
   const previous = cache.get(key);
   if (previous && previous.cacheUntil > now && previous.expiresAt > now) return previous;
   let response;
   try {
-    response = await fetchImpl(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`, {
+    if (replacement) {
+      response = await fetchImpl(backendOrigin + '/auth/v1/user', {
+        headers: { apikey: publishableKey, Authorization: 'Bearer ' + token }, redirect: 'error',
+        cache: 'no-store', signal: AbortSignal.timeout(8000)
+      });
+    } else response = await fetchImpl(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: token }),
       cache: 'no-store', signal: AbortSignal.timeout(8000),
     });
@@ -73,7 +83,10 @@ export async function verifyOwnerToken(token, { fetchImpl = fetch, now = Date.no
     return null;
   }
   const result = await response.json();
-  const user = result?.users?.length === 1 ? result.users[0] : null;
+  const user = replacement ? {
+    localId: result?.id, email: result?.email, emailVerified: Boolean(result?.email_confirmed_at),
+    disabled: result?.is_anonymous === true || Date.parse(result?.banned_until) > now
+  } : result?.users?.length === 1 ? result.users[0] : null;
   if (!user || user.localId !== claims.sub || user.email !== OWNER || user.emailVerified !== true || user.disabled === true) return null;
   const expiresAt = Math.min(claims.exp * 1000, now + 3600000);
   const verified = { uid: user.localId, expiresAt, cacheUntil: Math.min(expiresAt, now + 30000) };
@@ -170,6 +183,8 @@ export async function handleAccessSession(request) {
   }
   return handleSessionChange(request);
 }
+
+
 
 export async function sendWebResponse(response, req, res) {
   const headers = Object.fromEntries(response.headers);

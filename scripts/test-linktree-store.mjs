@@ -49,6 +49,11 @@ test('public page reads one published document and distinguishes missing profile
     glass: { integerValue: '50' } };
   let outcome = 'found';
   const request = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('/rpc/taithai_public_linktree')) {
+      const { handle } = JSON.parse(options.body);
+      if (handle === 't.example') return Response.json({published:true,username:handle});
+      return Response.json({message:'LEGACY_LOOKUP_PENDING'},{status:400});
+    }
     const { documents } = JSON.parse(options.body);
     assert.equal(documents.length, 1);
     const [name] = documents;
@@ -61,6 +66,7 @@ test('public page reads one published document and distinguishes missing profile
   });
   assert.equal(await loadPublicProfile('alice/bob'), null);
   assert.equal(request.mock.callCount(), 0);
+  assert.equal((await loadPublicProfile('t.example')).username,'t.example');
   assert.deepEqual(await loadPublicProfile('alice-links'), { displayName: 'Alice', published: true, links: [{ label: 'Portfolio' }], glass: 50 });
   fields.published.booleanValue = false;
   assert.equal(await loadPublicProfile('alice-links'), null);

@@ -34,7 +34,7 @@ export function createPrivateDriveController({document:doc,window:win,navigator:
     const request = ++generation; user=nextUser; win.clearTimeout(timeout); clearPrivate();
     ui.privateDriveRetry.hidden=true; ui.privateDriveSignIn.disabled=false; ui.privateDriveSignOut.disabled=false;
     ui.privateDriveSignOut.hidden=!user;
-    ui.privateDriveSignIn.hidden=false; ui.privateDriveSignIn.textContent=user?'เปลี่ยนบัญชี Google':'เข้าสู่ระบบด้วย Google';
+    ui.privateDriveSignIn.hidden=false; ui.privateDriveSignIn.textContent=user?'เปลี่ยนบัญชี Google':'เข้าสู่ระบบด้วยอีเมล';
     if (!user) { status('เข้าสู่ระบบด้วยบัญชีเจ้าของเพื่อดูข้อมูลเชื่อมต่อ'); return; }
     if (!isPrivateDriveOwner(user)) { status('บัญชีนี้ไม่มีสิทธิ์ดูไดรฟ์ส่วนตัว ใช้บัญชีเจ้าของที่ยืนยันอีเมลแล้ว'); return; }
     ui.privateDriveSignIn.hidden=true; status('ยืนยันบัญชีเจ้าของแล้ว กำลังโหลดข้อมูลเชื่อมต่อ');

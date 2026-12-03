@@ -19,7 +19,7 @@ export async function initAppAccess({ win = window, doc = document, loadAuth = (
   function render(message) {
     node('appAccessPanel').setAttribute('aria-busy', String(busy));
     node('appAccessName').textContent = destination ? destination.app.name[th() ? 'th' : 'en'] : '';
-    node('appAccessSignIn').textContent = say('เข้าสู่ระบบด้วย Google', 'Sign in with Google');
+    node('appAccessSignIn').textContent = say('เข้าสู่ระบบด้วยอีเมล', 'Sign in with email');
     node('appAccessRetry').textContent = say('ลองอีกครั้ง', 'Try again');
     node('appAccessSwitch').textContent = say('เปลี่ยนบัญชี', 'Switch account');
     node('appAccessContinue').textContent = say('ลองเปิดแอปอีกครั้ง', 'Try opening the app again');
@@ -30,7 +30,7 @@ export async function initAppAccess({ win = window, doc = document, loadAuth = (
     if (destination) node('appAccessContinue').href = destination.path;
     const isMeemon = destination?.app.id === 'meemon';
     node('appAccessHint').textContent = !destination ? '' : isMeemon
-      ? say('แอปนี้เปิดให้เฉพาะบัญชี Google ของผู้ดูแลที่ยืนยันอีเมลแล้ว', 'This app requires the administrator’s verified Google account.')
+      ? say('แอปนี้เปิดให้เฉพาะบัญชีของผู้ดูแลที่ยืนยันอีเมลแล้ว', 'This app requires the administrator’s verified email.')
       : destination.app.locked
         ? say('Private Drive จำกัดเฉพาะบัญชีเจ้าของที่ยืนยันแล้ว และไม่สามารถเปิดเป็นแอปสาธารณะจากหน้าจัดการแอปได้', 'Private Drive is restricted to the verified owner and cannot be made public in Manage apps.')
         : say('โหมดนี้ให้เฉพาะบัญชีเจ้าของที่ยืนยันแล้วเข้าใช้งาน หากต้องการให้คนอื่นทดลอง ให้เจ้าของเปลี่ยนเป็นซ่อนจากรายการในหน้าจัดการแอป', 'Only the verified owner can open this mode. To let others test it through a link, the owner can choose Unlisted in Manage apps.');

@@ -6,11 +6,11 @@
 
   const COPY = {
     th: {
-      openingTitle: "กำลังเข้าสู่ระบบด้วย Google",
+      openingTitle: "กำลังเข้าสู่ระบบด้วยอีเมล",
       openingCopy: "กำลังเปิดหน้าต่างเลือกบัญชี โปรดรอสักครู่…",
       finishingTitle: "เข้าสู่ระบบสำเร็จ",
       finishingCopy: "กำลังพาคุณกลับไปยัง Movie Memory…",
-      errorTitle: "เปิดหน้าต่าง Google ไม่สำเร็จ",
+      errorTitle: "เปิดหน้าเข้าสู่ระบบไม่สำเร็จ",
       errorCopy: "กรุณาลองอีกครั้ง และตรวจว่าบราวเซอร์อนุญาตป๊อปอัปจากเว็บไซต์นี้",
       slowCopy: "ยังทำงานอยู่ หากไม่เห็นหน้าต่าง Google โปรดตรวจว่าบราวเซอร์บล็อกป๊อปอัปหรือไม่",
       hide: "ซ่อนหน้าต่างนี้",
@@ -20,11 +20,11 @@
       stepReturn: "กลับสู่แอป"
     },
     en: {
-      openingTitle: "Signing in with Google",
+      openingTitle: "Signing in to Taithai",
       openingCopy: "Opening the account chooser. This may take a moment…",
       finishingTitle: "You’re signed in",
       finishingCopy: "Taking you back to Movie Memory…",
-      errorTitle: "Couldn’t open Google sign-in",
+      errorTitle: "Couldn’t open sign-in",
       errorCopy: "Please try again and make sure this site is allowed to open pop-ups.",
       slowCopy: "Still working. If Google has not appeared, check whether your browser blocked the pop-up.",
       hide: "Hide this screen",
@@ -124,6 +124,7 @@
   }
 
   function show() {
+    if (window.location.protocol !== "file:") return;
     createOverlay();
     window.clearTimeout(hideTimer);
     window.clearTimeout(slowTimer);

@@ -2,49 +2,49 @@
 import * as linktreeStore from '../linktree/store.js';
 
 const AUTH_MODULE = '/firebase-auth.js?v=20260725-2';
-const AUTH_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const AUTH_SDK = '/assets/taithai-auth.js';
 const copy = {
   en: {
     loading: 'Checking your account…', retry: 'Try again', loadFailed: 'We could not load your account. Check your connection, then try again.',
-    signedOutTitle: 'One account for Taithai', signedOutText: 'Sign in with Google to manage your Taithai account. To open a saved Linktree, choose the account you used to create it.',
-    signIn: 'Sign in with Google', signingIn: 'Opening Google…', signOut: 'Sign out', signingOut: 'Signing out…',
-    profile: 'Your profile', displayName: 'Display name', nameHint: '1–80 characters. This changes your name in Taithai, not your Google account.',
+    signedOutTitle: 'One account for Taithai', signedOutText: 'Sign in with an email code. Existing Linktree profiles are being recovered.',
+    signIn: 'Sign in with email', signingIn: 'Opening sign-in…', signOut: 'Sign out', signingOut: 'Signing out…',
+    profile: 'Your profile', displayName: 'Display name', nameHint: 'Choose a name to display across Taithai.',
     save: 'Save name', saving: 'Saving…', nameRequired: 'Enter a display name using 1–80 characters.', nameControl: 'Use a name without control characters.',
     saved: 'Your display name has been saved', unchanged: 'Your display name is already up to date', unsaved: 'You have an unsaved name change',
-    username: 'ThaiThai username', usernameHint: 'Use 3–30 letters a–z, numbers, underscores or hyphens. Start and end with a letter or number.',
-    usernameLoading: 'Loading your username…', usernameUnavailable: 'Your username could not load. Try again.', usernameVerify: 'Sign in with a verified Google account to use a username.',
+    username: 'ThaiThai username', usernameHint: 'New usernames start with t. while existing names are being restored.',
+    usernameLoading: 'Loading your username…', usernameUnavailable: 'Your username could not load. Try again.', usernameVerify: 'Sign in with a verified email to use a username.',
     usernameSave: 'Save username', usernameSaved: 'Username saved.', usernameSame: 'This is already your username.', usernameTaken: 'That username is taken. Try another one.',
     usernameSaveFailed: 'The username change could not be confirmed. Try again.', usernameUrl: 'Linktree address', usernameUrlNote: 'Your published Linktree uses this address. Changing your username changes the link.',
     manageLinktree: 'Edit your Linktree',
     details: 'Account details', email: 'Email', provider: 'Sign-in method', verified: 'Email verification', verifiedYes: 'Verified by your sign-in provider', verifiedNo: 'Not verified',
     created: 'Account created', lastSignIn: 'Last sign-in', missing: 'Not available', google: 'Google', other: 'Other provider',
-    emailNote: 'Your email, password, and Google profile are managed in your Google account.', googleAccount: 'Open Google account',
+    emailNote: 'A one-time code verifies your email each time you sign in.', googleAccount: 'Open Google account',
     session: 'Your session', sessionNote: 'Signing out ends the Taithai session in this browser. Your saved movies, files, and website preferences are kept.',
     appData: 'Your app data', appDataNote: 'Each app manages its own saved content. Signing in here does not move local files or browser data to the cloud.',
     movies: 'Movie Memory account', privacy: 'Privacy and data', support: 'Get help', settings: 'Website settings',
     publicProfile: 'Your public profile', publicProfileNote: 'Choose a username and publish a profile before posting or following people. Your sign-in email is not shown on your public profile.', openProfile:'Set up or view your profile',community:'Community and posts',messages:'Private messages',
     cancelled: 'Sign-in was cancelled. You can try again whenever you are ready.', blocked: 'Google could not open. Allow pop-ups for this site, then try again.',
-    offline: 'You appear to be offline. Reconnect and try again.', network: 'We could not reach Google. Check your connection and try again.',
+    offline: 'You appear to be offline. Reconnect and try again.', network: 'We could not reach the sign-in service. Check your connection and try again.',
     unauthorized: 'Sign-in is not available on this domain. Please open taithai.app or report the problem.',
     disabled: 'This account is unavailable. Contact support if you need help.', recentLogin: 'Please sign out and sign in again, then retry this change.',
     operation: 'That action could not be completed. Please try again.', notSignedIn: 'Sign in before changing your profile.', signedOut: 'You have signed out',
-    discardSignOut: 'Discard your unsaved changes and sign out?', pending: 'Finish the Google sign-in window to continue', sessionChanged: 'Your account changed while saving. Check the active account and try again.',
+    discardSignOut: 'Discard your unsaved changes and sign out?', pending: 'Enter the code sent to your email', sessionChanged: 'Your account changed while saving. Check the active account and try again.',
   },
   th: {
     loading: 'กำลังตรวจสอบบัญชี…', retry: 'ลองอีกครั้ง', loadFailed: 'โหลดบัญชีไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
-    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เข้าสู่ระบบด้วย Google เพื่อจัดการบัญชี Taithai หากเคยสร้าง Linktree ไว้ ให้เลือกบัญชีเดิมเพื่อเปิดโปรไฟล์ของคุณ',
-    signIn: 'เข้าสู่ระบบด้วย Google', signingIn: 'กำลังเปิด Google…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
-    profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: '1–80 ตัวอักษร เปลี่ยนชื่อใน Taithai โดยไม่เปลี่ยนชื่อบัญชี Google',
+    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เข้าสู่ระบบด้วยรหัสที่ส่งทางอีเมล โปรไฟล์ Linktree ที่สร้างไว้ก่อนหน้านี้อยู่ระหว่างกู้คืน',
+    signIn: 'เข้าสู่ระบบด้วยอีเมล', signingIn: 'กำลังเปิดหน้าเข้าสู่ระบบ…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
+    profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: 'เลือกชื่อที่จะแสดงใน Taithai ได้ 1–80 ตัวอักษร',
     save: 'บันทึกชื่อ', saving: 'กำลังบันทึก…', nameRequired: 'ระบุชื่อที่แสดง 1–80 ตัวอักษร', nameControl: 'ชื่อไม่สามารถมีอักขระควบคุมได้',
     saved: 'บันทึกชื่อที่แสดงแล้ว', unchanged: 'ชื่อที่แสดงเป็นชื่อปัจจุบันอยู่แล้ว', unsaved: 'มีชื่อที่แก้ไขแล้วยังไม่ได้บันทึก',
-    username: 'ชื่อผู้ใช้ ThaiThai', usernameHint: 'ใช้ a–z ตัวเลข ขีดล่าง หรือขีดกลาง รวม 3–30 ตัวอักษร ขึ้นต้นและลงท้ายด้วยตัวอักษรหรือตัวเลข',
-    usernameLoading: 'กำลังโหลดชื่อผู้ใช้…', usernameUnavailable: 'โหลดชื่อผู้ใช้ไม่สำเร็จ ลองอีกครั้งได้', usernameVerify: 'เข้าสู่ระบบด้วยบัญชี Google ที่ยืนยันอีเมลแล้วเพื่อใช้ชื่อผู้ใช้',
+    username: 'ชื่อผู้ใช้ ThaiThai', usernameHint: 'ชื่อใหม่จะขึ้นต้นด้วย t. ระหว่างกู้คืนชื่อเดิม ใช้ตัวอักษรอังกฤษหรือตัวเลข',
+    usernameLoading: 'กำลังโหลดชื่อผู้ใช้…', usernameUnavailable: 'โหลดชื่อผู้ใช้ไม่สำเร็จ ลองอีกครั้งได้', usernameVerify: 'เข้าสู่ระบบด้วยอีเมล ที่ยืนยันอีเมลแล้วเพื่อใช้ชื่อผู้ใช้',
     usernameSave: 'บันทึกชื่อผู้ใช้', usernameSaved: 'บันทึกชื่อผู้ใช้แล้ว', usernameSame: 'นี่คือชื่อผู้ใช้ปัจจุบันของคุณ', usernameTaken: 'ชื่อผู้ใช้นี้มีคนใช้แล้ว ลองเลือกชื่ออื่น',
     usernameSaveFailed: 'ยืนยันการบันทึกชื่อผู้ใช้ไม่สำเร็จ ลองอีกครั้งได้', usernameUrl: 'ที่อยู่ Linktree', usernameUrlNote: 'หน้า Linktree ที่เผยแพร่จะใช้ที่อยู่นี้ เมื่อเปลี่ยนชื่อผู้ใช้ ลิงก์ก็จะเปลี่ยนด้วย',
     manageLinktree: 'แก้ไข Linktree ของคุณ',
     details: 'ข้อมูลบัญชี', email: 'อีเมล', provider: 'วิธีเข้าสู่ระบบ', verified: 'การยืนยันอีเมล', verifiedYes: 'ยืนยันแล้วโดยผู้ให้บริการเข้าสู่ระบบ', verifiedNo: 'ยังไม่ยืนยัน',
     created: 'สร้างบัญชีเมื่อ', lastSignIn: 'เข้าสู่ระบบล่าสุด', missing: 'ไม่มีข้อมูล', google: 'Google', other: 'ผู้ให้บริการอื่น',
-    emailNote: 'อีเมล รหัสผ่าน และโปรไฟล์ Google จัดการได้จากบัญชี Google ของคุณ', googleAccount: 'เปิดบัญชี Google',
+    emailNote: 'ยืนยันอีเมลด้วยรหัสแบบใช้ครั้งเดียวเมื่อเข้าสู่ระบบ', googleAccount: 'เปิดบัญชี Google',
     session: 'การเข้าสู่ระบบ', sessionNote: 'การออกจากระบบจะสิ้นสุดการเข้าสู่ระบบ Taithai ในเบราว์เซอร์นี้ โดยยังเก็บหนัง ไฟล์ และการตั้งค่าเว็บไซต์ไว้',
     appData: 'ข้อมูลในแอปของคุณ', appDataNote: 'แต่ละแอปจัดการข้อมูลของตัวเอง การเข้าสู่ระบบที่นี่ไม่ได้ย้ายไฟล์หรือข้อมูลในเบราว์เซอร์ขึ้นคลาวด์โดยอัตโนมัติ',
     movies: 'บัญชี Movie Memory', privacy: 'ความเป็นส่วนตัวและข้อมูล', support: 'ขอความช่วยเหลือ', settings: 'ตั้งค่าเว็บไซต์',
@@ -54,7 +54,7 @@ const copy = {
     unauthorized: 'โดเมนนี้ยังใช้ระบบเข้าสู่ระบบไม่ได้ กรุณาเปิด taithai.app หรือแจ้งปัญหา',
     disabled: 'บัญชีนี้ไม่พร้อมใช้งาน ติดต่อศูนย์ช่วยเหลือหากต้องการความช่วยเหลือ', recentLogin: 'กรุณาออกจากระบบแล้วเข้าสู่ระบบอีกครั้ง ก่อนลองบันทึกใหม่',
     operation: 'ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง', notSignedIn: 'เข้าสู่ระบบก่อนเปลี่ยนโปรไฟล์', signedOut: 'ออกจากระบบแล้ว',
-    discardSignOut: 'ละทิ้งการแก้ไขที่ยังไม่ได้บันทึกและออกจากระบบหรือไม่', pending: 'ดำเนินการต่อในหน้าต่างเข้าสู่ระบบ Google', sessionChanged: 'บัญชีเปลี่ยนระหว่างบันทึก ตรวจสอบบัญชีที่ใช้งานแล้วลองอีกครั้ง',
+    discardSignOut: 'ละทิ้งการแก้ไขที่ยังไม่ได้บันทึกและออกจากระบบหรือไม่', pending: 'กรอกรหัสยืนยันที่ส่งให้ทางอีเมล', sessionChanged: 'บัญชีเปลี่ยนระหว่างบันทึก ตรวจสอบบัญชีที่ใช้งานแล้วลองอีกครั้ง',
   },
 };
 
@@ -311,6 +311,9 @@ export async function initAccountPage(options = {}) {
     if (!user) {
       const signedOut = panel(text.signedOutTitle, text.signedOutText);
       signedOut.append(button('accountSignIn', busy === 'signIn' ? text.signingIn : text.signIn, signIn, true));
+      const google = button('accountGoogleUnavailable', language() === 'th' ? 'Google · ยังไม่พร้อมใช้งาน' : 'Google · temporarily unavailable', () => {});
+      google.disabled = true;
+      signedOut.append(google);
       const settings = element('p');
       settings.append(link(text.manageLinktree, '/linktree/'), doc.createTextNode(' · '), link(text.settings, '/settings/'));
       signedOut.append(settings);
@@ -381,13 +384,14 @@ export async function initAccountPage(options = {}) {
 
       const details = panel(text.details);
       const list = element('dl', undefined, 'account-grid');
-      const providers = [...new Set((user.providerData || []).map(item => item.providerId === 'google.com' ? text.google : text.other))].join(', ') || text.missing;
+      const providers = [...new Set((user.providerData || []).map(item => item.providerId === 'email' ? text.email : item.providerId === 'google.com' ? text.google : text.other))].join(', ') || text.missing;
       for (const [labelText, value] of [[text.email, user.email || text.missing], [text.provider, providers], [text.verified, user.emailVerified ? text.verifiedYes : text.verifiedNo], [text.created, date(user.metadata?.creationTime)], [text.lastSignIn, date(user.metadata?.lastSignInTime)]]) {
         const row = element('div');
         row.append(element('dt', labelText), element('dd', value));
         list.append(row);
       }
-      details.append(list, element('p', text.emailNote, 'field-hint'), link(text.googleAccount, 'https://myaccount.google.com/'));
+      details.append(list, element('p', text.emailNote, 'field-hint'));
+      if (user.providerData?.some(item => item.providerId === 'google.com')) details.append(link(text.googleAccount, 'https://myaccount.google.com/'));
       root.append(details);
       const session = panel(text.session, text.sessionNote);
       session.append(button('accountSignOut', busy === 'signOut' ? text.signingOut : text.signOut, signOut));

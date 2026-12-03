@@ -11,7 +11,7 @@ const excluded = new Set([
   '.git', '.github', '.agents', '.codex', '.firebase', 'api', '.gitignore', 'node_modules',
   'public', 'scripts', 'chordly', 'package.json', 'package-lock.json', 'server.js',
   'vercel.json', 'README.md', 'docs', 'ace', 'firebase-blueprint.json', 'firebase.json', 'firestore.indexes.json', 'firebase-debug.log',
-  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'server-lib', 'proxy.js'
+  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'supabase', 'server-lib', 'proxy.js'
 ]);
 
 function run(command, args) {
@@ -33,6 +33,7 @@ for (const entry of entries) {
   await cp(path.join(root, entry.name), path.join(output, entry.name), { recursive: true });
 }
 
+await cp(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), path.join(output, 'assets/supabase-sdk.js'));
 await writeFile(path.join(output, 'release-info.js'), `window.TAITHAI_RELEASE = ${JSON.stringify({ updatedAt: new Date().toISOString() })};\n`);
 
 const movieMemorySource = path.join(root, 'Movie Memory');
