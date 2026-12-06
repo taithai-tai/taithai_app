@@ -6,8 +6,8 @@ const AUTH_SDK = '/assets/taithai-auth.js';
 const copy = {
   en: {
     loading: 'Checking your account…', retry: 'Try again', loadFailed: 'We could not load your account. Check your connection, then try again.',
-    signedOutTitle: 'One account for Taithai', signedOutText: 'Use the same email across your Taithai apps.',
-    signIn: 'Sign in with email', signingIn: 'Opening sign-in…', signOut: 'Sign out', signingOut: 'Signing out…',
+    signedOutTitle: 'One account for Taithai', signedOutText: 'Choose Google or email. Use the email address registered to your Taithai account to open your existing profile.',
+    signIn: 'Sign in', signingIn: 'Opening sign-in…', signOut: 'Sign out', signingOut: 'Signing out…',
     profile: 'Your profile', displayName: 'Display name', nameHint: 'Choose a name to display across Taithai.',
     save: 'Save name', saving: 'Saving…', nameRequired: 'Enter a display name using 1–80 characters.', nameControl: 'Use a name without control characters.',
     saved: 'Your display name has been saved', unchanged: 'Your display name is already up to date', unsaved: 'You have an unsaved name change',
@@ -36,8 +36,8 @@ const copy = {
   },
   th: {
     loading: 'กำลังตรวจสอบบัญชี…', retry: 'ลองอีกครั้ง', loadFailed: 'โหลดบัญชีไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
-    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'ใช้อีเมลเดียวกันเพื่อเข้าถึงโปรไฟล์และแอปต่าง ๆ ของ Taithai',
-    signIn: 'เข้าสู่ระบบด้วยอีเมล', signingIn: 'กำลังเปิดหน้าเข้าสู่ระบบ…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
+    signedOutTitle: 'บัญชีเดียวสำหรับ Taithai', signedOutText: 'เลือก Google หรืออีเมล ใช้อีเมลเดียวกับที่สมัคร Taithai เพื่อเข้าโปรไฟล์เดิม',
+    signIn: 'เข้าสู่ระบบ', signingIn: 'กำลังเปิดหน้าเข้าสู่ระบบ…', signOut: 'ออกจากระบบ', signingOut: 'กำลังออกจากระบบ…',
     profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: 'เลือกชื่อที่จะแสดงใน Taithai ได้ 1–80 ตัวอักษร',
     save: 'บันทึกชื่อ', saving: 'กำลังบันทึก…', nameRequired: 'ระบุชื่อที่แสดง 1–80 ตัวอักษร', nameControl: 'ชื่อไม่สามารถมีอักขระควบคุมได้',
     saved: 'บันทึกชื่อที่แสดงแล้ว', unchanged: 'ชื่อที่แสดงเป็นชื่อปัจจุบันอยู่แล้ว', unsaved: 'มีชื่อที่แก้ไขแล้วยังไม่ได้บันทึก',
