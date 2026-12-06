@@ -1,28 +1,28 @@
 # Taithai website operations
 
 ## Production routes
-Settings `/settings/`; account `/account/`; help `/help/`; private support `/support/`; data notice `/privacy/`; about `/about/`; owner dashboard `/admin/`. The homepage and all ten apps link to the shared service pages. Movie Memory retains its separate app settings.
 
-## Owner access
-Sign in through the existing Google/Firebase provider using the owner's verified email. Both the UI helper and Firestore `siteAdmin()` gate the exact owner address configured in source. Frontend visibility is not the access boundary: Firestore denies report/analytics reads to unauthorized accounts even when called directly. To change ownership, update `firestore.rules`, the site-data/admin helpers, their tests and redeploy rules. No new password or token is put in frontend code. Dashboard and app-management navigation starts hidden in HTML and is shown only after Firebase restores the verified owner. The shared owner-UI guard hides links on sign-out, account changes and page-cache suspension; hiding links is separate from the Firestore access boundary.
+The primary account lives at `/account/`. Visitors can use an email code or a password. The account form reads channel availability before offering Google. The public service checks are at `/status/`. Staff review support and ACE submissions at `/support/inbox/`. The separate `/admin/` and `/mail/` entries hand off to Netlify.
 
-## Data collections
-- `siteReports`: acknowledged, private report submissions, optional guest identity, app/type/subject/details/steps/expected/contact, status/public reply and server timestamps
-- `siteEvents`: opt-in bounded page views, app opens, developer-defined control identifiers, preference changes, active-time heartbeats and device category; authenticated identity comes from Firebase
-- `siteAdminAudit`: immutable status/reply history for changes through the admin transaction
+## Current service boundaries
 
-Reports have open/in_progress/resolved/closed states. Signed-in reporters can read their own reports and replies. Guests receive a receipt but cannot enumerate or attach a previous guest report to an account. The browser keeps the form snapshot and stable ID during unconfirmed delivery. Retrying the same pending request does not create another report.
+| Provider | Routes and responsibilities |
+| --- | --- |
+| Vercel | Main and short-domain web entry points, published profile HTML, short link redirects and web APIs |
+| Supabase | Current identity, verified-owner database grants, new Linktree profiles, service settings, support receipts, native short links and Meemon |
+| Project email sender | OTP and verification mail. The status page checks channel configuration. Confirm delivery using a project QA inbox. |
+| Cloudflare Worker and R2 | Public Drive storage, upload ownership and seven-day expiry. Worker health checks storage access. |
+| Netlify and legacy Firebase | Social, mail and other legacy surfaces have independent session and recovery requirements. Verify access on each service before reporting a recovery. |
+
+## Reports and owner access
+
+Use the verified owner's email account to open the support inbox. The authenticated Supabase functions enforce owner access for this workflow. Members see their own reports. New guest receipts hold a private bookmark secret in the URL fragment. The database returns the report's status, staff reply and update time to the holder. Report numbers alone open no private records. The original request ID survives an uncertain write so a retry can return the original receipt.
 
 ## Deploy
-The GitHub main branch continues to trigger the existing Vercel project. `npm run build` preserves its normal production bundler. For restricted local environments only, `TAITHAI_BUILD_BUNDLER=webpack npm run build` uses Webpack to make the same export.
 
-Deploy database rules and indexes independently before publishing clients that use new collections:
+The main branch triggers the existing Vercel project. Run `npm run build` before release. Locally, `TAITHAI_BUILD_BUNDLER=webpack npm run build` also builds the site where the default bundler cannot open a temporary port. The build verifies generated pages and their local assets. Apply any new numbered migration in `scripts/supabase/` to the intended database after checking it against fixtures. Deploy Public Drive Worker changes to the existing R2-backed Worker separately. The recovery procedure covers failure triage, announcements and validation. [Service recovery](service-recovery.md)
 
-```sh
-npx firebase-tools deploy --only firestore:rules,firestore:indexes --project gen-lang-client-0141234491 --non-interactive
-```
-
-Keep the existing named database in firebase.json. Existing movie/profile/public-file rules are preserved. Indexes include reporter UID+createdAt and report status+createdAt. No administrator secret is required in Vercel environment variables.
+The repository retains original Firestore rules and emulator tests for compatibility. When the old project is accessible, reconcile verified identities with the two exports before importing legacy content. Record counts before and after the import.
 
 ## Tests
 `npm run test:site` runs dependency-free UI/data/consent regressions, actual QR decoding and ACE generated-route checks.
@@ -57,9 +57,9 @@ Open `/admin/#apps` with the verified owner account, or follow the owner-only sh
 
 Changes are drafts until **Save visibility** succeeds. Cancel discards the draft. A revision check prevents a second window from silently replacing newer settings. Unconfirmed saves can be checked against the stored version. Private Drive remains locked to its existing owner-only policy. A missing settings document retains the original public apps and owner-only Private Drive; malformed settings or unavailable policy reads close app requests instead of assuming public access.
 
-The single `siteConfig/appVisibility` document contains only app identifiers, visibility, revision and update metadata. It is publicly readable at that exact document path; listing is denied. Firestore permits schema-checked, revision-incrementing writes only by the verified owner. No private connection addresses are included. Deploy the rules before the web client/proxy.
+In the original Firestore deployment, the single `siteConfig/appVisibility` document contains only app identifiers, visibility, revision and update metadata. It is publicly readable at that exact document path; listing is denied. Firestore permits schema-checked, revision-incrementing writes only by the verified owner. No private connection addresses are included. Deploy the rules before the web client/proxy.
 
-Vercel's framework-independent `proxy.js` runs before its static cache and uses the same catalog as the UI. Private app requests require an HttpOnly, Secure, SameSite cookie derived from the existing Firebase ID token. The server verifies identity with Firebase, checks the exact owner, and limits the cookie to the token's remaining lifetime. The shared auth module refreshes this session and clears pending cookie grants before signing out. `/app-access/` handles sign-in, retry and safe return links. The local server uses an HTTP-only development cookie on localhost, never on remote HTTP origins.
+In the legacy Firebase session flow, Vercel's framework-independent `proxy.js` runs before its static cache and uses the same catalog as the UI. Private app requests require an HttpOnly, Secure, SameSite cookie derived from the existing Firebase ID token. The server verifies identity with Firebase, checks the exact owner, and limits the cookie to the token's remaining lifetime. The shared auth module refreshes this session and clears pending cookie grants before signing out. `/app-access/` handles sign-in, retry and safe return links. The local server uses an HTTP-only development cookie on localhost, never on remote HTTP origins.
 
 Homepage search, app counts, hero shortcuts, help guides, app-specific settings and support choices follow the saved policy. Explicitly selected support topics remain available for reporting a known app. Refresh or focus the page after a visibility change. No apps are silently switched by installing this feature.
 

@@ -169,6 +169,8 @@ export function initSiteMotion({ win = window, doc = document } = {}) {
   function transition(event) {
     const effect = event.viewTransition;
     if (!effect) return;
+    // Navigating to a page without view transitions can skip the capture step.
+    effect.ready?.catch(() => {});
     if (reduced()) { effect.skipTransition(); return; }
     nativeTransitions.add(effect);
     effect.finished?.then(() => nativeTransitions.delete(effect), () => nativeTransitions.delete(effect));
