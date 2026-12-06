@@ -46,5 +46,9 @@ begin
   exception when raise_exception then if sqlerrm <> 'USERNAME_TAKEN' then raise; end if; end;
   perform public.taithai_save_linktree('{"username":"X","displayName":"Other","links":[],"published":false}',0,false);
   if public.taithai_my_account_profile()->>'username' is distinct from 'x' then raise exception 'Short ID or case normalization failed'; end if;
+  begin
+    perform public.taithai_save_linktree('{"username":"Index","displayName":"Other","links":[],"published":false}',1,false);
+    raise exception 'Editor URL claimed';
+  exception when raise_exception then if sqlerrm <> 'USERNAME_TAKEN' then raise; end if; end;
 end $checks$;
 rollback;
