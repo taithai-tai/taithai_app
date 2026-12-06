@@ -63,7 +63,7 @@ function uiRuntime() {
   const window = { TaithaiQrDecoder:{async decode(){return '';}}, addEventListener(name,callback){windowListeners[name]=callback;}, open(){throw new Error('Unexpected external navigation');} };
   const navigator = { mediaDevices:{async getUserMedia(){const error=new Error('no');error.name='NotAllowedError';throw error;}}, clipboard:{async writeText(){}} };
   class Image { constructor(){images.push(this);} set src(value){this.url=value;} }
-  const context = vm.createContext({window,document,navigator,Image,URL:{createObjectURL(){return 'blob:test';},revokeObjectURL(){}},setInterval(){return 1;},clearInterval(){}});
+  const context = vm.createContext({window,document,navigator,Image,URL:class extends URL {static createObjectURL(){return 'blob:test';}static revokeObjectURL(){}},setInterval(){return 1;},clearInterval(){}});
   vm.runInContext(inline, context);
   return { context, elements, window, navigator, document, documentListeners, images };
 }
@@ -71,6 +71,12 @@ const denied = uiRuntime(); await denied.context.startCamera();
 assert.match(denied.elements.get('status').textContent, /สแกนจากรูป/); assert.equal(denied.elements.get('startBtn').disabled,false);
 denied.context.setResult('https://taithai.app/'); assert.equal(denied.elements.get('openBtn').disabled,false);
 denied.context.setResult('javascript:alert(1)'); assert.equal(denied.elements.get('openBtn').disabled,true);
+denied.context.setResult('https://taith.app/help/');
+assert.equal(denied.elements.get('resultKind').textContent,'เว็บไซต์ · taith.app');
+assert.equal(denied.elements.get('openBtn').disabled,false);
+denied.context.setResult('WIFI:T:WPA;S:fixture;;');
+assert.equal(denied.elements.get('resultKind').textContent,'เครือข่าย Wi-Fi');
+assert.equal(denied.elements.get('openBtn').disabled,true);
 const stale = uiRuntime(); let finish;
 stale.window.TaithaiQrDecoder.decode = () => new Promise(resolve => {finish=resolve;});
 const pending = stale.context.detectFromSource({}); stale.context.stopCamera(false); finish('stale');

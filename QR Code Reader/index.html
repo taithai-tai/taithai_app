@@ -202,6 +202,7 @@
 
       <aside class="panel">
         <h2 style="margin:0 0 10px; font-size:1.15rem;">ผลการอ่าน QR</h2>
+        <p id="resultKind" hidden></p>
         <div class="result-box" id="resultText" role="status" aria-live="polite">ยังไม่มีผลลัพธ์</div>
         <div class="result-actions">
           <button id="copyBtn" class="secondary" disabled>📋 คัดลอกข้อความ</button>
@@ -246,7 +247,16 @@
       latestValue = value || '';
       resultText.textContent = latestValue || 'ยังไม่มีผลลัพธ์';
       copyBtn.disabled = !latestValue;
-      openBtn.disabled = !/^https?:\/\//i.test(latestValue);
+      let address;
+      try { address = new URL(latestValue); } catch {}
+      const isWeb = address && (address.protocol === 'https:' || address.protocol === 'http:');
+      const kind = document.getElementById('resultKind');
+      const types = [['WIFI:', 'เครือข่าย Wi-Fi'], ['BEGIN:VCARD', 'ข้อมูลติดต่อ'], ['BEGIN:VEVENT', 'กิจกรรม'],
+        ['MAILTO:', 'อีเมล'], ['TEL:', 'เบอร์โทรศัพท์'], ['SMSTO:', 'ข้อความ SMS'], ['GEO:', 'ตำแหน่งแผนที่']];
+      const type = types.find(([prefix]) => latestValue.toUpperCase().startsWith(prefix));
+      kind.hidden = !latestValue;
+      kind.textContent = isWeb ? 'เว็บไซต์ · ' + address.hostname : type?.[1] || 'ข้อความ';
+      openBtn.disabled = !isWeb;
     }
 
     async function detectFromSource(source, generation = scanGeneration) {
@@ -376,7 +386,7 @@
     });
 
     openBtn.addEventListener('click', () => {
-      if (/^https?:\/\//i.test(latestValue)) {
+      if (!openBtn.disabled) {
         window.open(latestValue, '_blank', 'noopener,noreferrer');
       }
     });

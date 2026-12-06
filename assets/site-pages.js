@@ -56,14 +56,59 @@ if (page === 'support') import('./site-support.js').catch(() => { const status =
 if (page === 'home') {
   const search=document.getElementById('appSearch'), clear=document.getElementById('clearAppSearch');
   const cards=[...document.querySelectorAll('.apps-grid > .app-card')];
+  const recentNav = document.getElementById('recentApps');
+  const recentLinks = document.getElementById('recentAppLinks');
+  const historyKey = 'taithai.recentPublicTools.v1';
+  const publicCard = card => card.dataset.catalogVisible === 'true' && !card.matches('.private-app-card,.meemon-launcher');
+  const localPath = card => new URL(card.getAttribute('href'), location.origin + '/').pathname;
+  function recentPaths() {
+    try { const value=JSON.parse(localStorage.getItem(historyKey)); return Array.isArray(value) ? value.slice(0,4) : []; }
+    catch { return []; }
+  }
+  function showRecent() {
+    if (!recentNav || !recentLinks) return;
+    const visibleCards = new Map(cards.filter(publicCard).map(card => [localPath(card), card]));
+    const links = [];
+    for (const path of recentPaths()) {
+      const card = visibleCards.get(path);
+      if (!card) continue;
+      const link = document.createElement('a'); link.href = localPath(card);
+      link.textContent = card.querySelector('.app-name')?.textContent || path;
+      links.push(link);
+    }
+    recentLinks.replaceChildren(...links);
+    recentNav.hidden = !links.length || !!search.value.trim() || document.getElementById('appDirectory').dataset.catalogPending !== 'false';
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || link.origin !== location.origin) return;
+    const card = cards.find(item => publicCard(item) && localPath(item) === link.pathname);
+    if (!card) return;
+    const path = localPath(card);
+    try { localStorage.setItem(historyKey, JSON.stringify([path, ...recentPaths().filter(old => old !== path)].slice(0,4))); } catch {}
+  });
+  document.getElementById('clearRecentApps')?.addEventListener('click', () => {
+    try { localStorage.removeItem(historyKey); } catch {}
+    showRecent(); search.focus();
+  });
+  function rememberSearch() {
+    window.history?.replaceState({...window.history.state, directoryQuery:search.value.slice(0,100)}, '');
+    filterApps();
+  }
+  function restoreSearch() {
+    search.value = typeof window.history?.state?.directoryQuery === 'string' ? window.history.state.directoryQuery : '';
+    filterApps();
+  }
   function filterApps(){
     const term=search.value.trim().toLocaleLowerCase(), pending=document.getElementById('appDirectory').dataset.catalogPending==='true';
     const available=cards.filter(card=>card.dataset.catalogVisible!=='false');let count=0;
     for(const card of cards){card.hidden=pending||card.dataset.catalogVisible==='false'||!card.textContent.toLocaleLowerCase().includes(term);if(!card.hidden)count++;}
+    showRecent();
     clear.hidden=!term;search.disabled=pending||available.length===0;document.getElementById('appSearchEmpty').hidden=pending||available.length===0||count>0;
     document.getElementById('appSearchCount').textContent=pending?say('กำลังโหลดรายการแอป','Loading the app collection'):term?say(`พบ ${count} จาก ${available.length} แอป`,`${count} of ${available.length} apps`):say(`${available.length} แอป พร้อมให้เลือกใช้`,`${available.length} apps to choose from`);
   }
-  search.addEventListener('input',filterApps);clear.addEventListener('click',()=>{search.value='';filterApps();search.focus();});
+  search.addEventListener('input',rememberSearch);clear.addEventListener('click',()=>{search.value='';rememberSearch();search.focus();});
+  window.addEventListener('pageshow',restoreSearch); restoreSearch();
   window.addEventListener('taithai:preferences',()=>queueMicrotask(filterApps));filterApps();
   window.addEventListener('taithai:app-visibility',filterApps);
 }

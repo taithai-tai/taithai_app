@@ -342,10 +342,10 @@
           <div>
             <label for="size">ขนาด</label>
             <select id="size">
-              <option value="256">256 x 256</option>
-              <option value="320" selected>320 x 320</option>
-              <option value="512">512 x 512</option>
-              <option value="768">768 x 768</option>
+              <option value="256">ไอคอน · 256 × 256 px</option>
+              <option value="320" selected>แชร์ในแชต · 320 × 320 px</option>
+              <option value="512">สติกเกอร์ · 512 × 512 px</option>
+              <option value="768">ป้ายพิมพ์ · 768 × 768 px</option>
             </select>
           </div>
           <div>
@@ -731,7 +731,7 @@
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = `${makeSafeFilename(textEl.value)}.png`;
+        link.download = `${makeSafeFilename(textEl.value)}-${currentCanvas.width}px.png`;
         link.href = blobUrl;
         link.click();
         URL.revokeObjectURL(blobUrl);

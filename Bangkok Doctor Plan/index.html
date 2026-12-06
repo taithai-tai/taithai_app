@@ -234,6 +234,21 @@
         <input type="text" class="share-url-input" id="shareUrl" readonly>
         <button class="share-btn" onclick="copyShareURL()">คัดลอก URL</button>
       </div>
+      <details>
+        <summary>สำรองหรือกู้แผนจากไฟล์</summary>
+        <p>ไฟล์เก็บวิชาที่ติ๊ก การจัดเทอม และเกรดที่บันทึกของสาขาปัจจุบัน รวมวิชานอกแผนบนเครื่องนี้ เก็บไฟล์นี้ไว้เป็นส่วนตัว</p>
+        <div class="share-url-wrap">
+          <button type="button" class="share-btn" id="backupPlan">ดาวน์โหลดแผนเป็นไฟล์</button>
+          <button type="button" class="share-btn" id="choosePlanBackup">เลือกไฟล์สำรอง</button>
+          <input type="file" accept=".json,application/json" id="planBackupFile" hidden>
+        </div>
+        <output id="backupStatus" aria-live="polite"></output>
+        <div id="backupPreview" hidden>
+          <p id="backupSummary"></p>
+          <button class="share-btn" type="button" id="restoreBackup">รวมกับแผนในเครื่อง</button>
+          <button class="share-btn" type="button" id="dismissBackup">ยกเลิก</button>
+        </div>
+      </details>
     </div>
 
     <div class="summary-box">
@@ -1084,6 +1099,95 @@
         document.execCommand('copy');
       }
     }
+
+    const backupStatus = document.getElementById('backupStatus');
+    const backupPreview = document.getElementById('backupPreview');
+    const backupInput = document.getElementById('planBackupFile');
+    let pendingBackup = null;
+    let backupRequest = 0;
+
+    document.getElementById('backupPlan').onclick = () => {
+      const data = {format:'taithai-degree-plan', version:1, major:majorSelect.value,
+        completed:getCompleted(), arrangement:getArrangement(), grades:getTranscriptGrades(),
+        extraCodes:getExtraSubjects().map(course => course.code)};
+      const file = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(file);
+      const download = document.createElement('a');
+      download.href = url;
+      download.download = 'taithai-plan-' + data.major + '.json';
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    function cancelBackup() {
+      backupRequest++;
+      pendingBackup = null;
+      backupPreview.hidden = true;
+      backupInput.value = '';
+    }
+    document.getElementById('dismissBackup').onclick = () => { cancelBackup(); backupStatus.textContent = ''; };
+    document.getElementById('choosePlanBackup').onclick = () => { cancelBackup(); backupStatus.textContent = ''; backupInput.click(); };
+    backupInput.onchange = async () => {
+      const request = ++backupRequest;
+      const file = backupInput.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 1024 * 1024) throw Error();
+        const data = JSON.parse(await file.text());
+        if (request !== backupRequest) return;
+        const record = value => value && typeof value === 'object' && !Array.isArray(value);
+        if (data?.format !== 'taithai-degree-plan' || data.version !== 1 || !Object.hasOwn(database, data.major)
+          || !Array.isArray(data.completed) || !Array.isArray(data.extraCodes) || !record(data.arrangement) || !record(data.grades)) throw Error();
+        const catalog = new Map(getAllSubjects().map(course => [course.code, course]));
+        const knownCodes = codes => [...new Set(codes)].filter(code => catalog.has(code));
+        const completed = knownCodes(data.completed);
+        const extra = knownCodes(data.extraCodes).map(code => catalog.get(code));
+        const terms = database[data.major].semesters.length;
+        const arrangement = Object.fromEntries(Object.entries(data.arrangement).filter(([code, index]) =>
+          catalog.has(code) && Number.isInteger(index) && index >= 0 && index < terms));
+        const grades = Object.fromEntries(Object.entries(data.grades).filter(([code, value]) =>
+          catalog.has(code) && record(value) && typeof value.grade === 'string' && /^[A-Z][+-]?$/.test(value.grade)
+          && typeof value.term === 'string' && value.term.length <= 120).map(([code, {grade, term}]) => [code, {grade, term}]));
+        pendingBackup = {major:data.major, completed, extra, arrangement, grades};
+        document.getElementById('backupSummary').textContent =
+          database[data.major].name + ' · วิชาที่ติ๊ก ' + completed.length + ' · วิชานอกแผน ' + extra.length +
+          ' · ตำแหน่งเทอม ' + Object.keys(arrangement).length + ' · เกรด ' + Object.keys(grades).length +
+          ' · เมื่อข้อมูลซ้ำ จะเก็บค่าที่มีอยู่บนเครื่อง';
+        backupPreview.hidden = false;
+        backupStatus.textContent = '';
+        document.getElementById('restoreBackup').focus();
+      } catch {
+        if (request !== backupRequest) return;
+        cancelBackup(); backupStatus.textContent = 'เปิดไฟล์นี้ไม่ได้ กรุณาเลือกไฟล์ JSON ที่สำรองจากแผนการเรียน';
+      }
+    };
+    document.getElementById('restoreBackup').onclick = () => {
+      if (!pendingBackup) return;
+      const saved = pendingBackup;
+      const oldMajor = majorSelect.value;
+      majorSelect.value = saved.major;
+      const changed = new Map();
+      try {
+        const existingExtra = getExtraSubjects();
+        const existingCodes = new Set(existingExtra.map(course => course.code));
+        const updates = new Map([
+          [getStorageKey(), [...new Set([...getCompleted(), ...saved.completed])]],
+          [getExtraStorageKey(), [...existingExtra, ...saved.extra.filter(course => !existingCodes.has(course.code)).map(({code,name,major,credit,type}) => ({code,name,major,credit,type}))]],
+          [getArrangementKey(), {...saved.arrangement, ...getArrangement()}],
+          [getTranscriptStorageKey(), {...saved.grades, ...getTranscriptGrades()}]
+        ]);
+        for (const [key, value] of updates) {
+          const old = localStorage.getItem(key);
+          localStorage.setItem(key, JSON.stringify(value)); changed.set(key, old);
+        }
+      } catch {
+        for (const [key, old] of changed) { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); }
+        majorSelect.value = oldMajor;
+        backupStatus.textContent = 'บันทึกไม่ได้ ตรวจพื้นที่ในเครื่องแล้วลองอีกครั้ง';
+        return;
+      }
+      cancelBackup(); renderMajor(saved.major); renderExtraSubjects(); updateShareURL();
+      backupStatus.textContent = 'รวมวิชาจากไฟล์สำรองแล้ว';
+    };
 
     function loadStateFromURL(){
       const shared = new URLSearchParams(location.hash.slice(1)).get('state') || new URLSearchParams(location.search).get('state');
