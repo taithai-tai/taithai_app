@@ -323,6 +323,7 @@ export async function initAccountPage(options = {}) {
       const actions = element('div', undefined, 'button-row');
       actions.append(button('accountSignIn', busy === 'signIn' ? text.signingIn : text.signIn, () => signIn('code'), true),
         button('accountSignUp', text.signUp, () => signIn('signup')));
+      actions.append(button('accountPasswordSignIn', language() === 'th' ? 'ใช้รหัสผ่าน' : 'Use a password', () => signIn('password')));
       const google = button(googleEnabled ? 'accountGoogle' : 'accountGoogleUnavailable',
         googleEnabled ? text.google : language() === 'th' ? 'Google · ยังไม่พร้อมใช้งาน' : 'Google · temporarily unavailable', () => signIn('google'));
       google.disabled = !googleEnabled || Boolean(busy);

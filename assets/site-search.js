@@ -14,7 +14,15 @@ export function normalizeSearchTerm(value) {
 export function filterSearchApps(settings, value, { isOwner = false } = {}) {
   const term=normalizeSearchTerm(value);
   if (!term || term.startsWith('@') || settings?.valid !== true) return [];
-  return getDiscoverableApps(settings, { isOwner }).filter(app=>[app.id,app.name.th,app.name.en,...app.aliases].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
+  const common = {
+    'qr-generator':['สร้างคิวอาร์','ทำคิวอาร์','คิวอาร์โค้ด'],
+    'qr-reader':['ยิงคิวอาร์','อ่านคิวอาร์','สแกนรูป','สแกนคิวอาร์'],
+    'shortlinks':['ย่อลิงก์','ย่อลิงค์'], 'bu-degree-plan':['ใบเกรด','แผนการเรียน','ตารางเรียน'],
+    'movie-memory':['ตั๋วหนัง','บันทึกหนัง'], 'temporary-chat':['ห้องแชต','แชทชั่วคราว'],
+    'public-drive':['ฝากไฟล์'], 'chordly':['คอร์ดเพลง']
+  };
+  const apps = [...getDiscoverableApps(settings, {isOwner}), {id:'linktree',name:{th:'สร้างลิงก์โปรไฟล์',en:'Linktree Studio'},href:'/linktree/',aliases:['ลิงที','ลิงก์ที','ลิงก์ทรี','ลิงค์ทรี','ลิงก์ไบโอ']}];
+  return apps.filter(app=>[app.id,app.name.th,app.name.en,...app.aliases,...(common[app.id]||[])].some(text=>normalizeSearchTerm(text).includes(term))).slice(0,8);
 }
 export function publicSearchProfiles(value) {
   const rows=Array.isArray(value?.items)?value.items:[];

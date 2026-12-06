@@ -1,4 +1,6 @@
-import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { verifyBuiltPages } from './verify-built-pages.mjs';
+import { hostedMovieDocument } from './movie-document.mjs';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +13,7 @@ const excluded = new Set([
   '.git', '.github', '.agents', '.codex', '.firebase', 'api', '.gitignore', 'node_modules',
   'public', 'scripts', 'chordly', 'package.json', 'package-lock.json', 'server.js',
   'vercel.json', 'README.md', 'docs', 'ace', 'firebase-blueprint.json', 'firebase.json', 'firestore.indexes.json', 'firebase-debug.log',
-  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'supabase', 'server-lib', 'proxy.js'
+  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'supabase', 'server-lib', 'proxy.js', 'cloudflare-worker', '.vercel', '.wrangler'
 ]);
 
 function run(command, args) {
@@ -36,6 +38,16 @@ for (const entry of entries) {
 await cp(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), path.join(output, 'assets/supabase-sdk.js'));
 await writeFile(path.join(output, 'release-info.js'), `window.TAITHAI_RELEASE = ${JSON.stringify({ updatedAt: new Date().toISOString() })};\n`);
 
+const pdfSource = path.join(root, 'node_modules/pdfjs-dist');
+const pdfOutput = path.join(output, 'assets/pdfjs');
+await mkdir(pdfOutput, { recursive: true });
+for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+  await cp(path.join(pdfSource, 'legacy/build', file), path.join(pdfOutput, file));
+}
+for (const item of ['cmaps', 'standard_fonts', 'wasm', 'LICENSE']) {
+  await cp(path.join(pdfSource, item), path.join(pdfOutput, item), { recursive: true });
+}
+
 const movieMemorySource = path.join(root, 'Movie Memory');
 const movieMemoryAssets = path.join(output, 'movie-memory-assets');
 await mkdir(movieMemoryAssets, { recursive: true });
@@ -49,21 +61,30 @@ await cp(path.join(movieMemorySource, 'manifest.webmanifest'), path.join(movieMe
 
 const movieMemoryRoutes = path.join(output, 'Movie-Memory');
 await mkdir(movieMemoryRoutes, { recursive: true });
-await cp(path.join(movieMemorySource, 'index.html'), path.join(movieMemoryRoutes, 'index.html'));
+async function writeMoviePage(source, directory) {
+  const html = await readFile(path.join(movieMemorySource, source), 'utf8');
+  await writeFile(path.join(directory, 'index.html'), hostedMovieDocument(html));
+}
+await writeMoviePage('index.html', movieMemoryRoutes);
 for (const route of ['add', 'movie', 'account', 'posters', 'rewatch', 'review']) {
   const routeDirectory = path.join(movieMemoryRoutes, route);
   await mkdir(routeDirectory, { recursive: true });
-  await cp(path.join(movieMemorySource, 'index.html'), path.join(routeDirectory, 'index.html'));
+  await writeMoviePage('index.html', routeDirectory);
 }
 for (const [route, source] of [['game', 'game.html'], ['dashboard', 'dashboard.html'], ['recommendations', 'recommendations.html'], ['install', 'install.html'], ['tutorial', 'tutorial.html'], ['settings', 'settings.html'], ['profile', 'profile.html']]) {
   const routeDirectory = path.join(movieMemoryRoutes, route);
   await mkdir(routeDirectory, { recursive: true });
-  await cp(path.join(movieMemorySource, source), path.join(routeDirectory, 'index.html'));
+  await writeMoviePage(source, routeDirectory);
 }
+
+const inbox = path.join(output, 'support', 'inbox');
+await mkdir(inbox, { recursive: true });
+await cp(path.join(root, 'admin', 'index.html'), path.join(inbox, 'index.html'));
 
 await buildACE({ output: path.join(output, 'ACE'), basePath: '/ACE', siteUrl: 'https://taithai.app/ACE' });
 
 await run(process.execPath, [path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'build', 'chordly', ...(process.env.TAITHAI_BUILD_BUNDLER === 'webpack' ? ['--webpack'] : [])]);
 await cp(path.join(root, 'chordly', 'out'), path.join(output, 'Chordly'), { recursive: true });
 
+await verifyBuiltPages(output);
 console.log('Static site, Chordly and ACE prepared in public/');

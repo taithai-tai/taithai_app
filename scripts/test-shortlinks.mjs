@@ -10,26 +10,33 @@ async function request(method, query = {}, body, fetchImpl) {
 }
 const destination = 'https://example.com/path?a=1&b=a%2Bb#section';
 let submitted;
-const provider = async (_url, options) => {
-  submitted = options.body.get('url');
-  return { ok: true, json: async () => ({ shorturl: 'https://is.gd/Abc123' }) };
+const nativeCode='t-abcdef12345678';
+const provider = async (endpoint, options) => {
+  const data=JSON.parse(options.body);
+  if(endpoint.endsWith('/taithai_shortlink_resolve')) return {ok:true,json:async()=>destination};
+  submitted=data.destination_url;
+  assert.match(data.request_id,/^[a-f0-9-]{36}$/);
+  return {ok:true,json:async()=>nativeCode};
 };
-let response = await request('POST', {}, { url: destination }, provider);
-assert.equal(response.statusCode, 201);
-assert.equal(submitted, destination);
-const created = JSON.parse(response.body);
-assert.equal(created.shortUrl, 'https://taith.app/S/g-Abc123/');
-// Resolution uses the code alone, with no cookies or browser storage.
-response = await request('GET', { code: created.code });
-assert.equal(response.statusCode, 302);
-assert.equal(response.headers.Location, 'https://is.gd/Abc123');
+let response=await request('POST',{}, {url:destination},provider);
+assert.equal(response.statusCode,201);assert.equal(submitted,destination);
+const created=JSON.parse(response.body);
+assert.equal(created.shortUrl,'https://taith.app/S/'+nativeCode+'/');
+response=await request('GET',{code:created.code},undefined,provider);
+assert.equal(response.statusCode,302);assert.equal(response.headers.Location,destination);
+for(const [value,expected] of [[null,404],['',410]]) {
+  response=await request('GET',{code:created.code},undefined,async()=>({ok:true,json:async()=>value}));
+  assert.equal(response.statusCode,expected);
+}
+response=await request('GET',{code:'g-Abc123'});
+assert.equal(response.headers.Location,'https://is.gd/Abc123');
 response = await request('GET', { code: 'aB12' });
 assert.equal(response.headers.Location, '/S/?c=aB12');
 for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'https://user:secret@example.com', 'invalid']) {
   assert.equal((await request('POST', {}, { url }, provider)).statusCode, 400);
 }
 assert.equal((await request('POST', {}, '{')).statusCode, 400);
-response = await request('POST', {}, { url: destination }, async () => ({ ok: false, json: async () => ({ errorcode: 3 }) }));
+response = await request('POST', {}, { url: destination }, async () => ({ ok: false, json: async () => ({ message:'SHORTLINK_LIMIT' }) }));
 assert.equal(response.statusCode, 429);
 assert.equal(response.headers['Retry-After'], '60');
 assert.equal((await request('POST', {}, { url: destination }, async () => { throw new Error('timeout'); })).statusCode, 503);
@@ -53,5 +60,6 @@ assert.equal(browser('?c=aB12', JSON.stringify({ aB12: { url: destination } })).
 assert.match(browser('?c=aB12', '{}').message, /ลิงก์เก่า/);
 assert.equal(browser('?c=aB12', '{}').redirected, undefined);
 assert.match(browser('?c=aB12', '', true).message, /ลิงก์เก่า/);
+assert.equal(browser('?c='+nativeCode, '{}').redirected, '/api/shortlinks?code='+nativeCode);
 assert.equal(browser('?c=g-Abc123', '{}').redirected, '/api/shortlinks?code=g-Abc123');
 console.log('Shortlink regression tests passed');

@@ -1,13 +1,13 @@
 import { isAppOwner } from './site-owner-session.js';
 
-/** Owner navigation is hidden in HTML and remains closed until Firebase verifies the owner. */
-export function initOwnerUI({ win = globalThis.window, doc = win?.document, loadAuth = () => import('/firebase-auth.js?v=20260725-2') } = {}) {
+/** Owner navigation is hidden in HTML and remains closed until the session verifies the owner. */
+export function initOwnerUI({ win = globalThis.window, doc = win?.document, checkOwner = isAppOwner, loadAuth = () => import('/firebase-auth.js?v=20260725-2') } = {}) {
   if (!win || !doc || !doc.querySelector('[data-owner-only]')) return null;
   if (doc.body.dataset.ownerUiInitialized) return null;
   doc.body.dataset.ownerUiInitialized = 'true';
   let generation = 0, disposed = false, unsubscribe = () => {};
   function showOwnerLinks(user) {
-    const allowed = isAppOwner(user);
+    const allowed = checkOwner(user);
     doc.querySelectorAll('[data-owner-only]').forEach(node => { node.hidden = !allowed; });
   }
   function suspend() {

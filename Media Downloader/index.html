@@ -85,8 +85,8 @@
           <option value="mp4">Video (mp4)</option>
           <option value="mp3">Audio (mp3)</option>
         </select>
-        <button id="openDownhubBtn" class="secondary">เปิดใน Downhub</button>
-        <button id="downloadBtn">ไปหน้าดาวน์โหลด</button>
+        <button type="button" class="secondary" id="previewBtn">ดูตัวอย่างวิดีโอ</button>
+        <button id="downloadBtn">เปิดวิดีโอใน Downhub ↗</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite">พร้อมใช้งาน</p>
     </div>
@@ -95,7 +95,7 @@
       <img id="thumb" class="thumb" alt="thumbnail" />
       <h3 id="title">-</h3>
       <p class="muted">ช่อง: <span id="channel">-</span> • ความยาว: <span id="duration">-</span></p>
-      <p class="muted">ถ้า API ส่งลิงก์ดาวน์โหลดตรงมา ระบบจะเปิดลิงก์ให้ทันที</p>
+      <p class="muted">ดูตัวอย่างก่อนเปิดบริการดาวน์โหลดภายนอก</p>
     </section>
 
     <p class="muted" style="margin-top:12px;">หมายเหตุ: หน้าเว็บนี้จะพาคุณไปที่ <code>https://downhub.com/</code> พร้อมส่ง URL วิดีโอไปให้โดยอัตโนมัติ</p>
@@ -110,7 +110,6 @@
     const titleEl = document.getElementById('title');
     const channelEl = document.getElementById('channel');
     const durationEl = document.getElementById('duration');
-    const openDownhubBtn = document.getElementById('openDownhubBtn');
     const downloadBtn = document.getElementById('downloadBtn');
 
     function setStatus(msg, tone = '') {
@@ -121,7 +120,8 @@
     function validateYoutubeUrl(url) {
       try {
         const u = new URL(url);
-        return /(youtube\.com|youtu\.be)$/i.test(u.hostname.replace(/^www\./, ''));
+        if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) return false;
+        return /^(youtube\.com|youtu\.be)$/i.test(u.hostname.replace(/^www\./, ''));
       } catch {
         return false;
       }
@@ -171,10 +171,7 @@
       }
     }
 
-    openDownhubBtn.addEventListener('click', () => {
-      loadOembedPreview();
-      openDownhub();
-    });
+    document.getElementById('previewBtn').addEventListener('click', loadOembedPreview);
     downloadBtn.addEventListener('click', openDownhub);
   </script>
 

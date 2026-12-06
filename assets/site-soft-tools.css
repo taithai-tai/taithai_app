@@ -284,3 +284,18 @@ html .site-utility a:active { transform:translateY(0) scale(.98); }
 }
 html:is([data-motion="reduce"],[data-mm-motion="reduced"]) body:is(.tt-qr,.tt-shortlink,.tt-downloader,.tt-public,.tt-private,.tt-chat,.tt-planner,.taithai-movie,.tt-chordly,.tt-ace) :is(button,.primary,.secondary,.back,.copy,.choose,.download,.action,.file-label,.btn,.page-button,.softButton,.button,.settings-choice,.choice-card-btn,.streamHeroActions a):is(:hover,:active),
 html[data-motion="reduce"] .site-utility a:is(:hover,:active) { transform:none!important; }
+
+body.tt-shortlink { grid-template-columns: minmax(0, 1fr); }
+body.tt-shortlink main.card { width: min(100%, 40rem); max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.tt-shortlink .header-bar > * { min-width: 0; max-width: 100%; }
+.tt-shortlink .user-email { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  body.tt-shortlink main.card { padding: 20px; }
+}
+
+#my-shortlinks { margin-block-start: 1.5rem; }
+#my-shortlinks h2 { font-size: 1.15rem; }
+#my-shortlink-list form { display:grid; gap:.5rem; padding-block:1rem; border-block-start:1px solid color-mix(in srgb,currentColor 16%,transparent); }
+#my-shortlink-list p, #my-shortlink-list a { overflow-wrap:anywhere; }
+#my-shortlink-list label { display:flex; align-items:center; gap:.45rem; }
+#my-shortlink-list input[type=checkbox] { width:1.25rem; min-height:1.25rem; }

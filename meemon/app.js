@@ -4,7 +4,7 @@ import { drawStage } from './stage.js';
 import { calculatePayroll, payrollAllocations, targetMinutes } from './payroll.js';
 import { initializeLiveClock } from './live.js';
 import { createSettings } from './settings.js';
-import { createMeemonRequest } from './firestore-request.js';
+import { meemonRequest } from './database.js';
 import { availableMonths, characters, formatTime, monthKey, monthLabel, progressFor, summarizeMonth } from './live-stats.js';
 
 const poses = {
@@ -58,7 +58,7 @@ let previewPose;
 let live;
 let authUser;
 let authApi;
-let firestoreRequest;
+
 let clock;
 let payrollRecords = {};
 let settingsKey = '';
@@ -293,7 +293,7 @@ function releaseApp() {
 async function request(path, options = {}) {
   const identity = authUser;
   if (!identity) return Response.json({ message: 'เข้าสู่ระบบด้วยอีเมล เพื่อใช้ระบบตอกบัตร' }, { status: 401 });
-  const response = await firestoreRequest(path, options);
+  const response = await meemonRequest(identity, path, options);
   if (identity !== authUser) return Response.json({}, { status: 401 });
   if (response.status === 401 || response.status === 403) {
     clearSharedData();
@@ -373,13 +373,7 @@ rewardDialog.addEventListener('close', () => document.body.classList.remove('dia
 
 async function initializeAuth() {
   try {
-    const [authModule, sdk] = await Promise.all([
-      import('/firebase-auth.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
-    ]);
-    authApi = authModule;
-    const db = sdk.getFirestore(authApi.auth.app, 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb');
-    firestoreRequest = createMeemonRequest({ db, sdk, getUser: () => authUser });
+    authApi = await import('/firebase-auth.js');
     authApi.subscribeAuth((user) => {
       if (!isAppOwner(user)) {
         releaseApp();

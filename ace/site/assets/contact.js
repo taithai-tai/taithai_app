@@ -10,6 +10,8 @@
   const preview = document.getElementById("request-preview");
   const requestText = document.getElementById("request-text");
   let summaryText = "";
+  let request = null;
+  const send = document.getElementById("send-request");
   let processing = false;
   let generationRun = 0;
 
@@ -102,6 +104,15 @@
       if (runId !== generationRun) return;
       try {
         summaryText = `สรุปคำขอปรึกษา ACE — ยังไม่ได้ส่ง\n\nชื่อที่ใช้ติดต่อ: ${snapshot.name}\nอีเมล: ${snapshot.email}\nบริการที่สนใจ: ${snapshot.service}\nแพ็กเกจที่สนใจ: ${snapshot.packageLabel}\nช่วงเวลาที่สะดวก: ${snapshot.time}\n\nเรื่องที่อยากให้ช่วย\n${snapshot.need}\n\nสถานะ: สรุปนี้สร้างขึ้นภายในเบราว์เซอร์เท่านั้น ยังไม่ได้ส่งหรือบันทึกเป็นคำขอ และยังไม่มีการยืนยันวันนัดหมาย`;
+        const description = summaryText.replace(/^.*?\n+/, '').split('\n\nสถานะ:')[0];
+        if (!request || request.description !== description) {
+          request = { reportId: crypto.randomUUID(), app: 'ACE', type: 'feedback',
+            subject: ('ขอคำปรึกษา ACE · ' + snapshot.service).slice(0,160), description,
+            contact: snapshot.email, steps: '', expected: '' };
+          document.getElementById('preview-title').textContent = 'ตรวจสรุปก่อนส่ง';
+          send.hidden = false;
+          document.getElementById('preview-note').hidden = false;
+        }
         requestText.textContent = summaryText;
         preview.hidden = false;
         setStatus("success", "สร้างสรุปแล้ว — ข้อมูลยังไม่ได้ส่งหรือบันทึกเป็นคำขอ");
@@ -116,6 +127,24 @@
     }, 260);
   });
 
+  send.addEventListener('click', async () => {
+    const pending = request;
+    if (!pending || send.disabled) return;
+    send.disabled = true;
+    try {
+      const { createReport } = await import('/assets/site-data.js');
+      const receipt = await createReport(pending);
+      if (request !== pending) return;
+      send.hidden = true;
+      document.getElementById('preview-title').textContent = 'ทีม ACE ได้รับคำขอแล้ว';
+      setStatus('success', 'เลขรับเรื่อง ' + receipt.id + ' · เก็บเลขนี้ไว้เมื่อติดต่อทีม');
+      document.getElementById('preview-note').hidden = true;
+      summaryText = 'เลขรับเรื่อง ' + receipt.id + '\n\n' + pending.description;
+      requestText.textContent = summaryText;
+    } catch {
+      if (request === pending) setStatus('error', 'ยังยืนยันการรับเรื่องไม่ได้ กรุณากดส่งอีกครั้งโดยใช้ข้อมูลเดิม');
+    } finally { send.disabled = false; }
+  });
   document.getElementById("copy-request").addEventListener("click", () => utils.copyText(summaryText));
   document.getElementById("export-request").addEventListener("click", () => utils.exportText("ace-consultation-summary.txt", summaryText));
   document.getElementById("contact-reset").addEventListener("click", () => {
@@ -124,6 +153,7 @@
     processing = false;
     submitButton.disabled = false;
     submitButton.textContent = "สร้างสรุปคำขอ";
+    request = null;
     form.reset();
     preview.hidden = true;
     requestText.textContent = "";

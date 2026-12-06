@@ -19,8 +19,8 @@ const payrollFields = [
   })),
 ];
 const teamFields = [
-  { key: 'nay', label: 'อีเมล Google ของเน', name: 'เน' },
-  { key: 'phone', label: 'อีเมล Google ของโฟน', name: 'โฟน' },
+  { key: 'nay', label: 'อีเมลของเน', name: 'เน' },
+  { key: 'phone', label: 'อีเมลของโฟน', name: 'โฟน' },
 ];
 
 function element(tag, className, text) {
@@ -248,7 +248,7 @@ export function createSettings({ request = (path, options) => window.fetch(path,
     if (!team) return element('p', 'settings-hint', 'กำลังโหลดข้อมูลบัญชีทีม…');
 
     const panel = element('div', 'settings-team-panel');
-    panel.append(element('p', 'settings-hint', 'ใช้อีเมลบัญชี Google ที่สมาชิกใช้เข้าสู่ระบบ เว้นว่างเพื่อถอนสิทธิ์'));
+    panel.append(element('p', 'settings-hint', 'ระบุอีเมลเพื่อติดต่อสมาชิก การเข้าถึงตัวนับเวลาสงวนไว้สำหรับผู้ดูแล'));
     const form = makeForm();
     for (const field of teamFields) {
       const input = element('input');

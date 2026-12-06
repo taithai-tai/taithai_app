@@ -35,7 +35,8 @@ async function load() {
     retry.textContent = t('กำลังโหลด…', 'Loading…');
   }
   try {
-    const profile = isValidUsername(username) ? await loadPublicProfile(username) : null;
+    const seed = target.querySelector('#published-profile-data');
+    const profile = seed ? JSON.parse(seed.textContent) : isValidUsername(username) ? await loadPublicProfile(username) : null;
     if (!profile) {
       showStatus(['ไม่พบโปรไฟล์', 'Profile not found'], ['ตรวจสอบชื่อผู้ใช้และเปิดลิงก์อีกครั้ง', 'Check the username and try the link again']);
       return;

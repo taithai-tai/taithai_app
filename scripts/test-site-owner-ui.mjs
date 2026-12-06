@@ -12,7 +12,7 @@ const routePattern = source => pathToRegexp(source,[],{strict:true,sensitive:tru
 
 test('public Linktree addresses match with or without a trailing slash and leave assets alone', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-  const rewrites = config.rewrites.filter(rule => rule.destination === '/linktree/_profile');
+  const rewrites = config.rewrites.filter(rule => rule.destination === '/api/linktree/?handle=:username');
   const matchesProfile = pathname => rewrites.some(rule => routePattern(rule.source).test(pathname));
   for (const handle of ['t.taithai', 't.ab', 't.test-check', 't.name_2', 'ada']) {
     for (const suffix of ['', '/']) assert.ok(matchesProfile('/linktree/' + handle + suffix), handle + suffix);
@@ -22,7 +22,7 @@ test('public Linktree addresses match with or without a trailing slash and leave
   }
 });
 
-const owner = { uid: 'owner', email: 'taithai5002@gmail.com', emailVerified: true };
+const owner = { uid: 'owner', email: 'owner@example.test', emailVerified: true };
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function fixture(loadAuth) {
   const win = new EventTarget();
@@ -30,7 +30,7 @@ function fixture(loadAuth) {
   const doc = { body: { dataset: {} }, querySelector: () => links[0], querySelectorAll: () => links };
   const subscriptions = [];
   const auth = { subscribeAuth(fn) { const entry = { fn, active: true }; subscriptions.push(entry); return () => { entry.active = false; }; } };
-  const controller = initOwnerUI({ win, doc, loadAuth: loadAuth || (async () => auth) });
+  const controller = initOwnerUI({ win, doc, checkOwner: user => user?.emailVerified && user.email === owner.email, loadAuth: loadAuth || (async () => auth) });
   return { win, doc, links, controller, subscriptions, notify(user) { subscriptions.filter(entry => entry.active).forEach(entry => entry.fn(user)); } };
 }
 
@@ -44,7 +44,7 @@ test('owner controls stay hidden before authentication restoration finishes', as
 
 test('only the verified exact owner identity reveals owner controls', async () => {
   const app = fixture(); await flush();
-  for (const user of [null, { ...owner, emailVerified: false }, { ...owner, email: 'visitor@example.com', displayName: 'taithai5002@gmail.com' }, { ...owner, email: 'taithai5002+alias@gmail.com' }, { uid: owner.uid, displayName: owner.email }]) {
+  for (const user of [null, { ...owner, emailVerified: false }, { ...owner, email: 'visitor@example.com', displayName: 'owner@example.test' }, { ...owner, email: 'taithai5002+alias@gmail.com' }, { uid: owner.uid, displayName: owner.email }]) {
     app.notify(user); assert.ok(app.links.every(link => link.hidden), JSON.stringify(user));
   }
   app.notify(owner); assert.ok(app.links.every(link => !link.hidden)); app.controller.destroy();

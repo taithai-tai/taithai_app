@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BU Business Curriculum Planner 2568</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js"></script>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Prompt',sans-serif;background:#f4f5f7;color:#1b1b1b;line-height:1.65}
@@ -124,6 +123,7 @@
       cursor: pointer; transition: 0.2s; font-family: inherit;
     }
     .logout-btn:hover { background: #b31624; color: white; }
+  #confirmOverlay { max-width:min(36rem,92vw); max-height:82dvh; border:0; padding:0; border-radius:18px; color:inherit; background:var(--card,#fff) } #confirmOverlay::backdrop { background:#14141473 } #confirmList label { display:inline-flex; gap:.35rem; align-items:center; min-height:42px } #confirmList input { width:auto }
   </style>
   <link rel="stylesheet" href="../assets/apple-design-system.v2.css?v=20260827-2">
   <link rel="stylesheet" href="/assets/site-theme.css"><link rel="stylesheet" href="/assets/site-motion.css"><script type="module" src="/assets/site-motion.js"></script>
@@ -205,13 +205,14 @@
 
     <div class="upload-box">
       <h2>วิเคราะห์ Transcript PDF</h2>
-      <p class="muted">อัปโหลด Grade Report PDF เพื่อให้ระบบติ๊กวิชาที่เรียนแล้วอัตโนมัติ</p>
+      <p class="muted">เลือกใบเกรด PDF เพื่อตรวจและเพิ่มเฉพาะวิชาที่ต้องการ ระบบอ่านไฟล์บนอุปกรณ์ของคุณ</p>
       <div class="upload-row">
         <label class="sr-only" for="pdfUpload">เลือกไฟล์ Transcript PDF</label>
         <input type="file" id="pdfUpload" accept=".pdf,application/pdf">
-        <button onclick="analyzePDF()">วิเคราะห์ PDF</button>
+        <button id="analyzeTranscript" onclick="analyzePDF()">วิเคราะห์ PDF</button>
       </div>
-      <div id="uploadStatus" class="upload-status muted" role="status" aria-live="polite">ยังไม่ได้วิเคราะห์ไฟล์</div>
+      <div id="uploadStatus" class="upload-status muted" role="status" aria-live="polite">ไฟล์จะถูกอ่านบนอุปกรณ์ของคุณ · PDF สูงสุด 20 MB</div>
+      <button id="undoTranscript" onclick="undoTranscriptImport()" hidden>ย้อนการนำเข้าครั้งล่าสุด</button>
     </div>
 
     <div id="extraSubjects"></div>
@@ -273,17 +274,17 @@
     <p>Interactive Curriculum Planner สำหรับดูแผนการเรียนและรายละเอียดรายวิชา</p>
   </footer>
 
-  <div class="confirm-overlay" id="confirmOverlay">
+  <dialog id="confirmOverlay" aria-labelledby="transcriptTitle">
     <div class="confirm-card">
-      <h3>ตรวจสอบรายวิชาจาก Transcript</h3>
+      <h3 id="transcriptTitle">ตรวจรายวิชาก่อนเพิ่มเข้าแผน</h3>
       <p class="muted">ระบบเจอรายวิชาต่อไปนี้ กรุณาตรวจสอบก่อนติ๊กอัตโนมัติ</p>
       <div id="confirmList" class="confirm-list"></div>
       <div class="confirm-actions">
         <button class="share-btn" type="button" onclick="cancelTranscriptApply()" style="background:#666">ยกเลิก</button>
-        <button class="share-btn" type="button" onclick="confirmTranscriptApply()">ติ๊กอัตโนมัติ</button>
+        <button class="share-btn" type="button" onclick="confirmTranscriptApply()">เพิ่มรายการที่เลือก</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script>
     const commonCourses = {
@@ -527,7 +528,7 @@
     const extraList = document.getElementById('extraList');
     const transcriptExtraContainer = document.getElementById('extraSubjects');
     const uploadStatus = document.getElementById('uploadStatus');
-    let pendingTranscriptCodes = [];
+    let lastTranscriptImport = null;
 
     function safeId(value){return String(value).replace(/[^a-zA-Z0-9_-]/g,'_')}
 
@@ -912,177 +913,114 @@
       document.getElementById('modalPrereq').innerText = transcriptMeta ? `${sub.prereq} · สถานะ: เรียนแล้ว` : sub.prereq;
     }
 
+    let pdfLibrary;
     async function extractPDFText(file){
-      await ensurePdfJsLoaded();
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js';
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-      let fullText = '';
-      for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
-        const page = await pdf.getPage(pageNum);
-        const content = await page.getTextContent();
-        fullText += content.items.map(item => item.str).join(' ') + '\n';
-      }
-      return fullText;
-    }
-
-    async function loadScript(src){
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
+      if (file.size > 20 * 1024 * 1024) throw Error('ไฟล์ใหญ่เกิน 20 MB กรุณาเลือกไฟล์ที่เล็กลง');
+      if (!pdfLibrary) pdfLibrary = import('/assets/pdfjs/pdf.min.mjs').catch(error => { pdfLibrary = null; throw error; });
+      const pdfjs = await pdfLibrary;
+      pdfjs.GlobalWorkerOptions.workerSrc = '/assets/pdfjs/pdf.worker.min.mjs';
+      const job = pdfjs.getDocument({
+        data: await file.arrayBuffer(), isEvalSupported: false,
+        cMapUrl: '/assets/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/assets/pdfjs/standard_fonts/', wasmUrl: '/assets/pdfjs/wasm/'
       });
-    }
-
-    async function ensurePdfJsLoaded(){
-      if(typeof pdfjsLib !== 'undefined') return;
-      const sources = [
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js',
-        'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.js',
-        'https://unpkg.com/pdfjs-dist@4.0.379/build/pdf.min.js'
-      ];
-
-      for(const src of sources){
-        try{
-          await loadScript(src);
-          if(typeof pdfjsLib !== 'undefined') return;
-        }catch(error){
-          // try next source
+      try {
+        const pdf = await job.promise;
+        const lines = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          lines.push(content.items.map(item => (item.str || '') + (item.hasEOL ? '\n' : ' ')).join(''));
+          page.cleanup();
         }
+        return lines.join('\n');
+      } finally { await job.destroy(); }
+    }
+
+    function transcriptRows(text) {
+      const byCode = new Map();
+      const rows = text.toUpperCase().replace(/[–—]/g, '-').split(/(?=\b[A-Z]{2,4}[ -]?\d{3}\b)/);
+      for (const row of rows) {
+        const codeParts = row.match(/^([A-Z]{2,4})[ -]?(\d{3})\b/);
+        if (!codeParts) continue;
+        const code = codeParts[1] + codeParts[2];
+        // Grades in report columns can be on the following line. Match a whole column.
+        const columns = row.slice(codeParts[0].length).trim().split(/\s+/);
+        const grade = columns.slice().reverse().find(word => /^(A|B\+?|C\+?|D\+?|P|S|R|W|I|F|U)$/.test(word)) || '';
+        const passed = /^(A|B\+?|C\+?|D\+?|P|S)$/.test(grade);
+        if (!byCode.has(code) || passed || !byCode.get(code).passed) byCode.set(code, {code, grade, passed});
       }
-
-      throw new Error('PDF.js โหลดไม่สำเร็จ (ทุก CDN)');
+      return [...byCode.values()];
     }
 
-    function extractCourseCodes(text){
-      const normalized = text
-        .replace(/[\u2013\u2014]/g,'-')
-        .replace(/\s+/g,' ')
-        .toUpperCase();
-      const regex = /\b([A-Z]{2,4})\s*-?\s*(\d{3})\b/g;
-      const found = [];
-      let match;
-      while((match = regex.exec(normalized)) !== null){
-        found.push(`${match[1]}${match[2]}`);
+    function showTranscriptConfirm(rows){
+      const curriculum = new Set(getCurrentMajorSubjects().map(s => s.code));
+      const already = new Set(getCompleted());
+      const list = document.getElementById('confirmList');
+      list.replaceChildren();
+      for (const row of rows) {
+        const label = document.createElement('label');
+        label.className = 'confirm-chip';
+        const check = document.createElement('input');
+        check.type = 'checkbox'; check.value = row.code;
+        check.disabled = already.has(row.code) || !curriculum.has(row.code);
+        check.checked = already.has(row.code) || (!check.disabled && row.passed);
+        const state = already.has(row.code) ? 'มีแล้ว' : !curriculum.has(row.code) ? 'นอกแผน' : row.grade ? 'เกรด ' + row.grade : 'ตรวจเกรดก่อนเลือก';
+        label.append(check, document.createTextNode(' ' + row.code + ' · ' + state));
+        list.append(label);
       }
-      return [...new Set(found)];
-    }
-
-    function parseTranscriptRecords(text){
-      const passGrades = new Set(['A','B+','B','C+','C','D+','D','P','S']);
-      const failGrades = new Set(['R','W','I','F','U']);
-      const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
-      const records = [];
-      for(let i=0;i<lines.length;i++){
-        const row = lines[i];
-        const match = row.match(/\b([A-Z]{2,4}\d{3})\b.*Credits?\s*\d+/i);
-        if(!match) continue;
-        const code = match[1].toUpperCase();
-        const detail = lines[i+1] || '';
-        const gradeMatch = detail.match(/\b(A|B\+|B|C\+|C|D\+|D|P|S|R|W|I|F|U)\b$/i);
-        if(!gradeMatch) continue;
-        const grade = gradeMatch[1].toUpperCase();
-        const termMatch = row.match(/\b([123]\/\d{4})\b/);
-        const status = passGrades.has(grade) ? 'pass' : (failGrades.has(grade) ? 'fail' : 'other');
-        records.push({code, grade, term: termMatch ? termMatch[1] : '-' , status});
-      }
-      return records;
-    }
-
-    function renderTranscriptExtraSubjects(extras){
-      if(!extras.length){
-        transcriptExtraContainer.innerHTML = '';
-        return;
-      }
-      transcriptExtraContainer.innerHTML = `
-        <div class="summary-box">
-          <h2>วิชานอกดีกรีแพลน / ลงเกิน (จาก Transcript)</h2>
-          ${extras.map(item => `<div class="subject"><div class="subject-code">${item.code}</div><div class="subject-name">Grade: ${item.grade}</div></div>`).join('')}
-        </div>
-      `;
-    }
-
-    function applyTranscriptCourses(records){
-      const allSubjects = getCurrentMajorSubjects();
-      const degreePlanCodes = new Set(allSubjects.map(s => s.code));
-      const matched = [];
-      const extras = [];
-      const transcriptGrades = {};
-
-      records.forEach(item => {
-        if(item.status !== 'pass') return;
-        transcriptGrades[item.code] = {grade:item.grade, term:item.term};
-        if(degreePlanCodes.has(item.code)) matched.push(item.code);
-        else extras.push(item);
-      });
-
-      localStorage.setItem(getStorageKey(), JSON.stringify([...new Set(matched)]));
-      localStorage.setItem(getTranscriptStorageKey(), JSON.stringify(transcriptGrades));
-      renderTranscriptExtraSubjects(extras);
-      renderMajor(majorSelect.value);
-      updateShareURL();
-    }
-
-    function applyTranscriptCodes(codes){
-      const allSubjects = getCurrentMajorSubjects();
-      const degreePlanCodes = new Set(allSubjects.map(s => s.code));
-      const matched = [];
-      const extras = [];
-      codes.forEach(code => {
-        if(degreePlanCodes.has(code)) matched.push(code);
-        else extras.push({code, grade:'-', status:'pass'});
-      });
-      localStorage.setItem(getStorageKey(), JSON.stringify([...new Set(matched)]));
-      renderTranscriptExtraSubjects(extras);
-      renderMajor(majorSelect.value);
-      updateShareURL();
-    }
-
-    function showTranscriptConfirm(codes){
-      pendingTranscriptCodes = [...codes];
-      document.getElementById('confirmList').innerHTML = codes.map(code => `<div class="confirm-chip">${code}</div>`).join('');
-      document.getElementById('confirmOverlay').style.display = 'flex';
+      document.getElementById('confirmOverlay').showModal();
     }
 
     function cancelTranscriptApply(){
-      pendingTranscriptCodes = [];
-      document.getElementById('confirmOverlay').style.display = 'none';
-      uploadStatus.innerText = 'ยกเลิกการติ๊กอัตโนมัติ';
+      document.getElementById('confirmOverlay').close();
     }
 
     function confirmTranscriptApply(){
-      if(!pendingTranscriptCodes.length) return;
-      applyTranscriptCodes(pendingTranscriptCodes);
-      document.getElementById('confirmOverlay').style.display = 'none';
-      uploadStatus.innerText = `ติ๊กอัตโนมัติสำเร็จ ✓ จำนวน ${pendingTranscriptCodes.length} วิชา`;
-      pendingTranscriptCodes = [];
+      const completed = getCompleted();
+      const selected = Array.from(document.querySelectorAll('#confirmList input:checked:not(:disabled)'), input => input.value);
+      if (selected.length) {
+        const after = [...new Set([...completed, ...selected])];
+        const snapshot = {major: majorSelect.value, before: completed, after};
+        localStorage.setItem(getStorageKey(), JSON.stringify(after));
+        lastTranscriptImport = snapshot;
+        document.getElementById('undoTranscript').hidden = false;
+        renderMajor(majorSelect.value); updateShareURL();
+      }
+      cancelTranscriptApply();
+      uploadStatus.textContent = 'เพิ่มแล้ว ' + selected.length + ' วิชา';
+    }
+
+    function undoTranscriptImport(){
+      const saved = lastTranscriptImport;
+      if (!saved || saved.major !== majorSelect.value || JSON.stringify(getCompleted()) !== JSON.stringify(saved.after)) {
+        uploadStatus.textContent = 'แผนเปลี่ยนไปแล้ว กรุณาแก้รายการในแผนปัจจุบัน'; return;
+      }
+      localStorage.setItem(getStorageKey(), JSON.stringify(saved.before));
+      lastTranscriptImport = null; document.getElementById('undoTranscript').hidden = true;
+      renderMajor(majorSelect.value); updateShareURL(); uploadStatus.textContent = 'ย้อนการนำเข้าครั้งล่าสุดแล้ว';
     }
 
     async function analyzePDF(){
-      const input = document.getElementById('pdfUpload');
-      const file = input.files[0];
-      if(!file){
-        alert('กรุณาเลือก PDF');
-        return;
-      }
-      uploadStatus.innerText = 'กำลังวิเคราะห์ PDF...';
-      try{
+      const file = document.getElementById('pdfUpload').files[0];
+      if (!file) { uploadStatus.textContent = 'กรุณาเลือกไฟล์ PDF ก่อน'; return; }
+      const button = document.getElementById('analyzeTranscript');
+      const major = majorSelect.value;
+      button.disabled = true;
+      uploadStatus.textContent = 'กำลังอ่าน PDF บนอุปกรณ์ของคุณ…';
+      try {
         const text = await extractPDFText(file);
-        const codes = extractCourseCodes(text);
-        if(!codes.length){
-          uploadStatus.innerText = 'ไม่พบรหัสวิชาในไฟล์ PDF';
-          return;
+        if (majorSelect.value !== major || document.getElementById('pdfUpload').files[0] !== file) {
+          uploadStatus.textContent = 'ไฟล์หรือสาขาเปลี่ยนแล้ว กรุณากดวิเคราะห์อีกครั้ง'; return;
         }
-        uploadStatus.innerText = `วิเคราะห์สำเร็จ ✓ พบ ${codes.length} วิชา กรุณายืนยันก่อนติ๊กอัตโนมัติ`;
-        showTranscriptConfirm(codes);
-      }catch(error){
-        console.error(error);
-        uploadStatus.innerText = 'วิเคราะห์ไม่สำเร็จ กรุณาลองใหม่หรือตรวจสอบไฟล์ PDF';
-        alert('วิเคราะห์ไม่สำเร็จ: ' + (error.message || 'ไม่ทราบสาเหตุ'));
-      }
+        if (!text.trim()) { uploadStatus.textContent = 'PDF นี้ไม่มีชั้นข้อความ กรุณาเลือกฉบับที่คัดลอกข้อความได้ หรือเลือกวิชาเอง'; return; }
+        const rows = transcriptRows(text);
+        if (!rows.length) { uploadStatus.textContent = 'อ่านไฟล์ได้ แต่ไม่พบรหัสวิชา กรุณาเลือกวิชาเอง'; return; }
+        uploadStatus.textContent = 'พบ ' + rows.length + ' วิชา กรุณาตรวจสอบก่อนยืนยัน';
+        showTranscriptConfirm(rows);
+      } catch (error) {
+        uploadStatus.textContent = error.name === 'PasswordException' ? 'ไฟล์นี้มีรหัสผ่าน กรุณาเลือก PDF ที่ปลดล็อกแล้ว'
+          : file.size > 20 * 1024 * 1024 ? 'ไฟล์ใหญ่เกิน 20 MB' : 'อ่าน PDF ไม่สำเร็จ กรุณาเลือกไฟล์ใหม่ หรือติ๊กวิชาในแผนด้วยตนเอง';
+      } finally { button.disabled = false; }
     }
 
     function closeModal(){document.getElementById('subjectModal').style.display = 'none'}
@@ -1123,10 +1061,12 @@
 
     function updateShareURL(){
       const encoded = encodeState();
-      const url = `${window.location.origin}${window.location.pathname}?state=${encoded}`;
+      const address = new URL(window.location.pathname, window.location.origin);
+      address.hash = new URLSearchParams({state:encoded}).toString();
+      const url = address.href;
       const shareInput = document.getElementById('shareUrl');
       if(shareInput) shareInput.value = url;
-      window.history.replaceState({},'',`?state=${encoded}`);
+
     }
 
     async function copyShareURL(){
@@ -1146,20 +1086,25 @@
     }
 
     function loadStateFromURL(){
-      const params = new URLSearchParams(window.location.search);
-      const state = params.get('state');
-      if(!state) return;
-
-      const decoded = decodeState(state);
-      if(!decoded) return;
-
-      if(decoded.major && database[decoded.major]){
-        majorSelect.value = decoded.major;
-      }
-
-      if(Array.isArray(decoded.completed)){
-        localStorage.setItem(`completedSubjects_${decoded.major}`, JSON.stringify(decoded.completed));
-      }
+      const shared = new URLSearchParams(location.hash.slice(1)).get('state') || new URLSearchParams(location.search).get('state');
+      if (!shared || shared.length>64000) return;
+      const value=decodeState(shared.replace(/ /g,'+'));
+      if (!value || !Object.hasOwn(database,value.major) || !Array.isArray(value.completed)) return;
+      const plan=new Set(database[value.major].semesters.flatMap(term=>term.subjects.map(sub=>sub.code)));
+      const codes=[...new Set(value.completed.filter(code=>plan.has(code)))];
+      const notice=document.createElement('section');
+      notice.className='search-box'; notice.setAttribute('aria-label','แผนที่ได้รับ');
+      const info=document.createElement('p');
+      info.textContent='ได้รับแผน '+database[value.major].name+' · '+codes.length+' วิชา'+(codes.length?' · '+codes.join(', '):'');
+      const accept=document.createElement('button'); accept.type='button'; accept.textContent='เพิ่มวิชาจากแผนนี้';
+      const dismiss=document.createElement('button'); dismiss.type='button'; dismiss.textContent='ใช้แผนของฉันต่อ';
+      function close() { notice.remove(); history.replaceState({},'',location.pathname); }
+      accept.onclick=()=>{
+        majorSelect.value=value.major;
+        const merged=[...new Set([...getCompleted(),...codes])];
+        localStorage.setItem(getStorageKey(),JSON.stringify(merged)); close(); renderMajor(value.major); updateShareURL();
+      };
+      dismiss.onclick=close;notice.append(info,accept,dismiss);majorSelect.parentElement.prepend(notice);
     }
 
     function runTests(){

@@ -1,20 +1,23 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
-const firebaseAuth = await readFile(new URL("../firebase-auth.js", import.meta.url), "utf8");
-const account = await readFile(new URL("../Movie Memory/account.js", import.meta.url), "utf8");
-const profile = await readFile(new URL("../Movie Memory/profile.html", import.meta.url), "utf8");
-
-const publishStart = firebaseAuth.indexOf("export async function publishMovieCollection");
-assert.notEqual(publishStart, -1, "publishMovieCollection must exist");
-const publishSource = firebaseAuth.slice(publishStart, firebaseAuth.indexOf("\n}", publishStart) + 2);
-
-assert.match(publishSource, /note:\s*String\(movie\.note\s*\|\|\s*""\)\.slice\(0,\s*1000\)/);
-assert.match(publishSource, /publicMovies/);
-assert.match(account, /movie_memory_public_sync_v3_/);
-assert.match(profile, /movie\.note\?/);
-assert.match(profile, /class="public-review"/);
-assert.match(profile, /รีวิวของเจ้าของโปรไฟล์/);
-assert.match(profile, /\$\{escapeHtml\(movie\.note\)\}/);
-
-console.log("Public profile review publishing and rendering checks passed");
+const read = name => readFile(new URL(name, import.meta.url), 'utf8');
+const moduleUrl = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const user = {uid:'test-owner', displayName:'Test reader', getIdToken:async ()=>'test-token'};
+globalThis.movieReviewTest = {user, requests:[]};
+const auth = moduleUrl('export const auth={currentUser:globalThis.movieReviewTest.user};export const openSignIn=0,logout=0,subscribeAuth=0,refreshOwnerAppSession=0,googleAvailable=0,googleLogin=0,openCredentialSettings=0,refreshAccount=0,callbackNotice=0,getBackendClient=0;');
+const backend = moduleUrl("export const backendOrigin='https://example.invalid';export async function callBackend(...args){globalThis.movieReviewTest.requests.push(args)}");
+const source = (await read('../firebase-auth.js')).replaceAll('/assets/taithai-auth.js',auth).replaceAll('/assets/taithai-backend.js',backend);
+const {publishMovieCollection} = await import(moduleUrl(source));
+const note = 'รีวิวจากผู้ชม '.repeat(130);
+await publishMovieCollection(user,[{id:'demo',title:'Movie',note}]);
+const [[method,params,token]]=globalThis.movieReviewTest.requests;
+assert.equal(method,'taithai_save_movies');assert.equal(token,'test-token');
+assert.equal(params.publish_only,true);assert.equal(params.items[0].note,note.slice(0,1000));
+await publishMovieCollection(null,[{title:'Guest',note:'example'}]);
+assert.equal(globalThis.movieReviewTest.requests.length,1);
+const profile = await read('../Movie Memory/profile.html');
+assert.match(profile,/class="public-review"/);
+assert.match(profile,/escapeHtml\(movie\.note\)/);
+delete globalThis.movieReviewTest;
+console.log('Public movie review publishing, truncation, signed-out state and rendering checks passed');

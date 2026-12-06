@@ -819,6 +819,11 @@
       testOutput.textContent = results.join('\n');
     }
 
+    const preset = new URLSearchParams(location.hash.slice(1)).get('url');
+    if (preset && /^https?:\/\//i.test(preset) && preset.length <= 4096) {
+      textEl.value = preset;
+      generateQR();
+    }
     generateBtn.addEventListener('click', generateQR);
     downloadBtn.addEventListener('click', downloadQR);
     copyBtn.addEventListener('click', copyQrLink);

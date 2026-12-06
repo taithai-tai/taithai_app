@@ -7,7 +7,7 @@
   var LANGUAGE_KEY = 'taithaiLang';
   var DEFAULTS = Object.freeze({
     theme: 'system', accent: 'terracotta', fontSize: 'default',
-    reduceMotion: 'system', language: 'en'
+    reduceMotion: 'system', language: /^th(?:-|$)/i.test(window.navigator?.language || '') ? 'th' : 'en'
   });
   var OPTIONS = Object.freeze({
     theme: ['system', 'light', 'dark'],

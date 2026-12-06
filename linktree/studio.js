@@ -94,6 +94,16 @@ let authAction = false;
 let saving = false;
 let autoSaving = false;
 let saveTimer;
+let removedLink;
+const undoLink = get('undo-link');
+undoLink.addEventListener('click', () => {
+  const removed = removedLink;
+  if (!removed || removed.version !== sessionVersion || removed.uid !== user?.uid || profile.links.length >= PROFILE_LIMITS.links) return;
+  const position = Math.min(removed.index, profile.links.length);
+  profile.links.splice(position, 0, removed.block);
+  removedLink = null;
+  renderLinkFields(); markEdited(); get('link-label-' + position)?.focus();
+});
 let editVersion = 0;
 let imageJobs = new Map();
 let previewFrame = 0;
@@ -111,11 +121,13 @@ function markEdited() {
   dirty = true;
   editVersion++;
   queueAutosave();
-  message(user ? '' : t('เข้าสู่ระบบเพื่อบันทึกฉบับร่างนี้', 'Sign in to save this draft'));
+  message(user ? (navigator.onLine ? t('รอบันทึก…', 'Waiting to save…') : t('ออฟไลน์ · จะบันทึกเมื่อเชื่อมต่ออีกครั้ง','Offline · will save when connected')) : t('เข้าสู่ระบบเพื่อบันทึกฉบับร่างนี้', 'Sign in to save this draft'));
   refreshControls();
   updatePreview();
 }
 function refreshControls() {
+  undoLink.hidden = !removedLink || removedLink.version !== sessionVersion || removedLink.uid !== user?.uid;
+  undoLink.disabled = saving || accountLoading || profile.links.length >= PROFILE_LIMITS.links;
   const blocked = accountLoading || saving;
   fieldsWrapper.disabled = blocked || (accountFailed && !saved);
   addLinkButton.disabled = profile.links.length >= PROFILE_LIMITS.links;
@@ -511,6 +523,7 @@ function renderLinkFields() {
     const down = tool('down', t('เลื่อนลิงก์ลง', "Move down"), () => moveLink(index, 1));
     const remove = tool('trash', t('ลบลิงก์', "Remove item"), () => {
       imageJobs.delete(link);
+      removedLink = { block:structuredClone(link), index, uid:user?.uid, version:sessionVersion };
       profile.links.splice(index, 1);
       renderLinkFields();
       (get('link-label-' + Math.min(index, profile.links.length - 1)) || addLinkButton).focus();
@@ -756,10 +769,16 @@ sessionAction.addEventListener('click', () => void changeSession());
 
 function queueAutosave() {
   clearTimeout(saveTimer);
-  if (!dirty || !user || accountLoading || accountFailed || authAction) return;
+  if (!navigator.onLine || !dirty || !user || accountLoading || accountFailed || authAction) return;
   saveTimer = setTimeout(() => void persist(Boolean(saved?.published), false, true), 650);
 }
 window.addEventListener('online', queueAutosave);
+window.addEventListener('offline', () => {
+  if (dirty && user) message(t('ออฟไลน์ · การเปลี่ยนแปลงยังอยู่ในแท็บนี้', 'Offline · your changes are still in this tab'));
+});
+window.addEventListener('beforeunload', event => {
+  if (dirty && user) { event.preventDefault(); event.returnValue = ''; }
+});
 
 async function persist(published, hidePublished = false, automatic = false) {
   if (autoSaving || saving || accountLoading || imageJobs.size || accountFailed) return;

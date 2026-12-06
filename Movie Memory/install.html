@@ -84,7 +84,7 @@
   <script>
     if (window.location.protocol !== "file:") {
       document.querySelectorAll("[data-hosted-src]").forEach(image => image.src = image.dataset.hostedSrc);
-      document.querySelectorAll(".back-to-memory").forEach(link => link.href = "/Movie%20Memory/");
+      document.querySelectorAll(".back-to-memory").forEach(link => link.href = "/Movie-Memory/");
     }
     const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     document.getElementById("installStatus").hidden = !standalone;

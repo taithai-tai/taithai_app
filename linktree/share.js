@@ -55,6 +55,8 @@ if (trigger && dialog) {
     const current = ++generation;
     image.textContent = t('กำลังสร้าง QR Code…', "Generating QR code…");
     note.textContent = url;
+    const credit = dialog.querySelector('.qr-credit a');
+    if (credit) credit.href='/QR%20Code%20Generator%20/#url='+encodeURIComponent(url);
     download.hidden = true;
     dialog.showModal();
     try {

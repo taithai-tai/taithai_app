@@ -75,8 +75,8 @@ function renderConsent() {
   banner?.remove(); banner=null;
   if (consent || location.pathname.startsWith('/admin')) return;
   banner=document.createElement('section'); banner.id='siteAnalyticsConsent'; banner.className='site-consent'; banner.setAttribute('aria-label',copy('ตัวเลือกสถิติการใช้งาน','Usage analytics choice'));
-  const title=document.createElement('strong'); title.textContent=copy('ช่วยให้เครื่องมือดีขึ้น ในแบบที่คุณเลือก','Help improve the tools, on your terms');
-  const p=document.createElement('p'); p.textContent=copy('อนุญาตให้เจ้าของเว็บดูหน้าที่เปิด ปุ่มที่กด และเวลาใช้งานได้ไหม? หากล็อกอินจะเชื่อมกับชื่อและอีเมลของคุณด้วย ไม่เก็บข้อความที่พิมพ์หรือเนื้อหาไฟล์','Allow the owner to see pages, control clicks and active time? When signed in, events include your name and email. Form values and file contents are excluded.');
+  const title=document.createElement('strong'); title.textContent=copy('อนุญาตสถิติการใช้งานไหม?', 'Allow usage analytics?');
+  const p=document.createElement('p'); p.textContent=copy('เก็บหน้าที่เปิดและการกดปุ่ม เมื่อเข้าสู่ระบบจะเชื่อมกับบัญชีของคุณ', 'Page views and button clicks are linked to your account when signed in.');
   const actions=document.createElement('div'); actions.className='button-row';
   for (const [choice,th,en] of [['denied','ไม่อนุญาต','Decline'],['granted','อนุญาตสถิติ','Allow analytics']]) { const button=document.createElement('button'); button.type='button'; button.className='button button-secondary'; button.textContent=copy(th,en); button.addEventListener('click',()=>setConsent(choice)); actions.append(button); }
   const a=document.createElement('a'); a.href='/privacy/'; a.textContent=copy('ข้อมูลที่เก็บและวิธีเปลี่ยนใจ','What is collected and how to change your choice');

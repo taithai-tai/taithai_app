@@ -86,7 +86,7 @@
   <script>
     if (window.location.protocol !== "file:") {
       document.querySelectorAll("[data-hosted-src]").forEach(image => image.src = image.dataset.hostedSrc);
-      document.querySelectorAll(".back-to-memory").forEach(link => link.href = "/Movie%20Memory/");
+      document.querySelectorAll(".back-to-memory").forEach(link => link.href = "/Movie-Memory/");
       document.querySelectorAll(".add-movie-link").forEach(link => link.href = "/Movie-Memory/add/");
     }
     document.write(`<script src="${window.location.protocol === "file:" ? "./dashboard.js" : "/movie-memory-assets/dashboard.js"}?v=20260728-5"><\/script>`);

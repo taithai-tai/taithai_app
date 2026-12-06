@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /support/inbox/
+Disallow: /account/
+Disallow: /meemon/
+Disallow: /admin/
+Disallow: /taithai/news/
+
+Sitemap: https://taithai.app/sitemap.xml

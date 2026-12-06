@@ -1,8 +1,10 @@
+import { hostedMovieDocument } from './scripts/movie-document.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeTicketImage, MAX_TICKET_IMAGE_BYTES } from './ticket-analyzer.js';
+import linktreePage from './api/linktree.js';
 import shortlinksHandler from './api/shortlinks.js';
 import aceHandler from './ace/api/ace.js';
 import { buildACE } from './ace/scripts/build.mjs';
@@ -25,6 +27,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
@@ -45,6 +48,9 @@ async function resolveFile(requestPath) {
   // Build/server sources are not routes. In particular /public/... must not bypass the app gate.
   const first = pathname.replaceAll('\\', '/').split('/').filter(Boolean)[0] || '';
   if (first.startsWith('.') || ['public', 'node_modules', 'supabase', 'server-lib', 'scripts', 'api', 'server.js', 'proxy.js', 'vercel.json', 'package.json', 'package-lock.json', 'firebase.json', 'firestore.rules', 'storage.rules'].includes(first)) return null;
+  const pdfAsset = pathname.match(/^\/assets\/pdfjs\/(pdf(?:\.worker)?\.min\.mjs|(?:cmaps|standard_fonts|wasm)\/[A-Za-z0-9._-]+)$/);
+  if (pdfAsset) return path.join(root, 'node_modules/pdfjs-dist', pdfAsset[1].endsWith('.mjs') ? 'legacy/build' : '', pdfAsset[1]);
+  if (pathname === '/support/inbox/' || pathname === '/support/inbox') return path.join(root, 'admin', 'index.html');
   if (pathname === '/assets/supabase-sdk.js') return path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
   if (pathname === '/ACE' || pathname.startsWith('/ACE/')) {
     const aceRoot = path.join(root, 'public', 'ACE');
@@ -232,6 +238,12 @@ const server = http.createServer(async (req, res) => {
         return writeHead(code, message, { ...(headers || {}), ...appAccess.headers });
       };
     }
+    const handle = requestUrl.pathname.match(/^\/linktree\/([a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/)?.[1];
+    if (handle || /^\/api\/linktree\/?$/.test(requestUrl.pathname)) {
+      req.query = { handle: handle || requestUrl.searchParams.get('handle'), image: requestUrl.searchParams.get('image') };
+      await linktreePage(req, res);
+      return;
+    }
     const shortCode = requestUrl.pathname.match(/^\/S\/([^/]+)\/?$/);
     if (requestUrl.pathname.replace(/\/$/, '') === '/api/shortlinks' || shortCode) {
       req.query = Object.fromEntries(requestUrl.searchParams);
@@ -258,7 +270,7 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': mimeTypes[path.extname(target).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-cache'
     });
-    res.end(body);
+    res.end(file?.startsWith(path.join(root, 'Movie Memory') + path.sep) && file.endsWith('.html') ? hostedMovieDocument(body.toString('utf8')) : body);
   } catch {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Internal server error');

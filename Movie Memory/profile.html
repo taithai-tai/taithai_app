@@ -72,8 +72,8 @@
 </head>
 <body class="taithai-design taithai-movie">
   <header><div class="shell"><nav>
-    <a class="brand" href="/Movie%20Memory/"><span class="logo"><img id="profileBrandLogo" src="./assets/feature-icons/brand.jpg?v=20260728-1" alt=""></span><span>Movie Memory</span></a>
-    <div class="actions"><a class="button secondary" href="/Movie%20Memory/">← คอลเลกชันของฉัน</a><button id="loginBtn" class="primary" hidden>เข้าสู่ระบบด้วยอีเมล</button></div>
+    <a class="brand" href="/Movie-Memory/"><span class="logo"><img id="profileBrandLogo" src="./assets/feature-icons/brand.jpg?v=20260728-1" alt=""></span><span>Movie Memory</span></a>
+    <div class="actions"><a class="button secondary" href="/Movie-Memory/">← คอลเลกชันของฉัน</a><button id="loginBtn" class="primary" hidden>เข้าสู่ระบบด้วยอีเมล</button></div>
   </nav></div></header>
   <main class="shell">
     <div id="content"><div class="profile-skeleton" aria-label="กำลังเตรียมโปรไฟล์"></div></div>
@@ -89,7 +89,7 @@
     window.setTimeout(() => {
       const content = document.getElementById("content");
       if (content?.querySelector(".profile-skeleton")) {
-        content.innerHTML = '<div class="error"><div class="icon">🎞️</div><h1>เชื่อมต่อโปรไฟล์ไม่สำเร็จ</h1><p>กรุณากลับไปค้นหาบัญชีอีกครั้ง</p><a class="button primary" href="/Movie%20Memory/">กลับไป Movie Memory</a></div>';
+        content.innerHTML = '<div class="error"><div class="icon">🎞️</div><h1>เชื่อมต่อโปรไฟล์ไม่สำเร็จ</h1><p>กรุณากลับไปค้นหาบัญชีอีกครั้ง</p><a class="button primary" href="/Movie-Memory/">กลับไป Movie Memory</a></div>';
       }
     }, 12000);
   </script>
@@ -117,7 +117,7 @@
         const profileRequest=uid?getPublicProfile(uid):getPublicProfileByUsername(usernameFromUrl());
         const {profile,movies}=await withTimeout(profileRequest);
         const canonicalParams=new URLSearchParams({uid:profile.uid,username:profile.username});
-        const canonicalUrl=`/Movie%20Memory/profile?${canonicalParams.toString()}`;
+        const canonicalUrl=`/Movie-Memory/profile?${canonicalParams.toString()}`;
         if(location.pathname+location.search!==canonicalUrl) history.replaceState(null,"",canonicalUrl);
         document.title=`@${profile.username} — Movie Memory`;
         const rated=movies.filter(movie=>Number(movie.rating)>0);
@@ -146,7 +146,7 @@
             </article>`).join(""):`<div class="empty">บัญชีนี้ยังไม่มีภาพยนตร์ในคอลเลกชัน</div>`}</section>`;
       }catch(error){
         const timedOut=error?.message==="LOAD_TIMEOUT";
-        content.innerHTML=`<div class="error"><div class="icon">🎞️</div><h1>${timedOut?"โหลดข้อมูลไม่สำเร็จ":"ไม่พบโปรไฟล์นี้"}</h1><p>${timedOut?"การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง":"ไอดีอาจถูกเปลี่ยน หรือยังไม่ได้สร้างโปรไฟล์"}</p><button class="button primary" id="retryProfileBtn">ลองโหลดอีกครั้ง</button> <a class="button secondary" href="/Movie%20Memory/">กลับ</a></div>`;
+        content.innerHTML=`<div class="error"><div class="icon">🎞️</div><h1>${timedOut?"โหลดข้อมูลไม่สำเร็จ":"ไม่พบโปรไฟล์นี้"}</h1><p>${timedOut?"การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง":"ไอดีอาจถูกเปลี่ยน หรือยังไม่ได้สร้างโปรไฟล์"}</p><button class="button primary" id="retryProfileBtn">ลองโหลดอีกครั้ง</button> <a class="button secondary" href="/Movie-Memory/">กลับ</a></div>`;
         document.getElementById("retryProfileBtn").addEventListener("click",()=>{content.innerHTML='<div class="loading">กำลังโหลดข้อมูลอีกครั้ง...</div>';loadProfile()});
       }
     }
@@ -156,7 +156,7 @@
         feedback?.show();
         await loginWithGoogle();
         feedback?.setStage("finishing");
-        window.setTimeout(()=>{location.href="/Movie%20Memory/"},450);
+        window.setTimeout(()=>{location.href="/Movie-Memory/"},450);
       }catch(error){
         if(error?.code==="auth/popup-closed-by-user"||error?.code==="auth/cancelled-popup-request") feedback?.hide();
         else feedback?.error();

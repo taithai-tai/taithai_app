@@ -3,6 +3,7 @@ const TOTAL_CAP_BYTES = 10 * 1024 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
   "https://taithai.app",
   "https://www.taithai.app",
+  "https://taith.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000"
 ]);
@@ -29,35 +30,40 @@ function safeMeta(value, max = 180) {
   return String(value || "").replace(/[\u0000-\u001f]/g, "").slice(0, max);
 }
 
-async function listFiles(request, env) {
-  const result = await env.FILES.list({ limit: 1000, include: ["customMetadata"] });
+async function readPage(env, cursor) {
+  const page = await env.FILES.list({ limit: 500, cursor, include: ["customMetadata"] });
   const now = Date.now();
-  const expired = [];
   const files = [];
-  for (const object of result.objects) {
-    const uploadedAt = Number(object.customMetadata?.uploadedAt || object.uploaded.getTime());
+  const expired = [];
+  for (const object of page.objects) {
+    const meta = object.customMetadata || {};
+    const uploadedAt = Number(meta.uploadedAt || object.uploaded.getTime());
     if (now - uploadedAt >= MAX_AGE_MS) {
       expired.push(object.key);
-      continue;
+    } else {
+      files.push({ id: object.key, name: meta.name || object.key,
+        type: meta.type || "application/octet-stream", size: Number(meta.originalSize || object.size),
+        protected: meta.protected === "true", salt: meta.salt || "", iv: meta.iv || "", uploadedAt });
     }
-    files.push({
-      id: object.key,
-      name: object.customMetadata?.name || object.key,
-      type: object.customMetadata?.type || "application/octet-stream",
-      size: Number(object.customMetadata?.originalSize || object.size),
-      protected: object.customMetadata?.protected === "true",
-      salt: object.customMetadata?.salt || "",
-      iv: object.customMetadata?.iv || "",
-      uploadedAt
-    });
   }
   if (expired.length) await env.FILES.delete(expired);
-  files.sort((a, b) => b.uploadedAt - a.uploadedAt);
-  return json(request, { files, truncated: result.truncated });
+  return { files, cursor: page.truncated ? page.cursor : null, truncated: page.truncated };
+}
+
+async function listFiles(request, env) {
+  const cursor = new URL(request.url).searchParams.get("cursor") || undefined;
+  const page = await readPage(env, cursor);
+  return json(request, page);
+}
+
+async function tokenHash(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function beginUpload(request, env) {
   const body = await request.json();
+  if (!Number.isSafeInteger(body.size) || body.size < 0 || !safeMeta(body.name)) return json(request, { error: "INVALID_FILE" }, 400);
   const requestedSize = Math.max(0, Number(body.size) || 0) + (body.protected ? 16 : 0);
   let usedBytes = 0;
   let cursor;
@@ -76,7 +82,9 @@ async function beginUpload(request, env) {
   }
   const id = crypto.randomUUID();
   const key = `${Date.now()}_${id}`;
+  const deleteToken = crypto.randomUUID() + crypto.randomUUID();
   const metadata = {
+    ownerProof: await tokenHash(deleteToken),
     name: safeMeta(body.name),
     type: safeMeta(body.type, 160) || "application/octet-stream",
     originalSize: String(Math.max(0, Number(body.size) || 0)),
@@ -87,7 +95,7 @@ async function beginUpload(request, env) {
     uploadedAt: String(Date.now())
   };
   const upload = await env.FILES.createMultipartUpload(key, { customMetadata: metadata });
-  return json(request, { key, uploadId: upload.uploadId });
+  return json(request, { key, uploadId: upload.uploadId, deleteToken });
 }
 
 async function uploadPart(request, env, key, uploadId, partNumber) {
@@ -116,6 +124,14 @@ async function getFile(request, env, key) {
   headers.set("Content-Type", object.customMetadata?.protected === "true"
     ? "application/octet-stream"
     : object.customMetadata?.type || "application/octet-stream");
+  headers.set("X-Content-Type-Options", "nosniff");
+  const type = headers.get("Content-Type").split(";")[0].toLowerCase();
+  const activeDocument = ["text/html", "image/svg+xml", "text/xml", "application/xml", "application/xhtml+xml"].includes(type);
+  if (activeDocument) headers.set("Content-Security-Policy", "sandbox; default-src 'none'");
+  if (activeDocument || new URL(request.url).searchParams.has("download")) {
+    const name = safeMeta(object.customMetadata?.name || "file").replace(/[\uD800-\uDFFF]/gu, "_");
+    headers.set("Content-Disposition", "attachment; filename*=UTF-8''" + encodeURIComponent(name).replace(/['()*]/g, c => "%" + c.charCodeAt(0).toString(16)));
+  }
   headers.set("Cache-Control", "private, max-age=0, no-store");
   headers.set("ETag", object.httpEtag);
   return new Response(object.body, { headers });
@@ -153,18 +169,28 @@ function sameValue(left, right) {
 async function deleteFile(request, env, key) {
   const object = await env.FILES.head(key);
   if (!object) return json(request, { error: "FILE_NOT_FOUND" }, 404);
-  if (object.customMetadata?.protected === "true") {
-    const expected = object.customMetadata?.deleteVerifier || "";
-    if (!expected) return json(request, { error: "PASSWORD_DELETE_UNAVAILABLE" }, 409);
-    const body = await request.json();
-    const actual = await makeDeleteVerifier(String(body.password || ""), object.customMetadata?.salt || "");
-    if (!sameValue(actual, expected)) return json(request, { error: "INVALID_PASSWORD" }, 401);
+  const body = await request.json().catch(() => ({}));
+  const meta = object.customMetadata || {};
+  const ownsUpload = typeof body.deleteToken === "string" && body.deleteToken.length === 72 &&
+    typeof meta.ownerProof === "string" && sameValue(await tokenHash(body.deleteToken), meta.ownerProof);
+  if (!ownsUpload) {
+    if (meta.protected !== "true" || !meta.deleteVerifier) return json(request, { error: "OWNER_REQUIRED" }, 403);
+    if (typeof body.password !== "string" || !body.password || body.password.length > 128) return json(request, { error: "INVALID_PASSWORD" }, 401);
+    const actual = await makeDeleteVerifier(body.password, meta.salt);
+    if (!sameValue(actual, meta.deleteVerifier)) return json(request, { error: "INVALID_PASSWORD" }, 401);
   }
   await env.FILES.delete(key);
   return json(request, { deleted: true });
 }
 
 export default {
+  async scheduled(_event, env) {
+    let cursor;
+    do {
+      const page = await readPage(env, cursor);
+      cursor = page.cursor;
+    } while (cursor);
+  },
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
     const url = new URL(request.url);

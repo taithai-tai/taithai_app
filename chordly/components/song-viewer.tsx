@@ -20,6 +20,20 @@ export function SongViewer({song}:{song:Song}) {
   const [speed,setSpeed]=useState(2);
   const [sheetMode,setSheetMode]=useState<'full'|'scroll'>('full');
   const [toast,setToast]=useState('');
+  const [loadedSong,setLoadedSong]=useState('');
+  useEffect(()=>{
+    let font=20, rate=2;
+    try {
+      const saved=JSON.parse(localStorage.getItem('chordly:display:'+song.id)||'{}');
+      if(Number.isInteger(saved.font) && saved.font>=16 && saved.font<=28) font=saved.font;
+      if(Number.isInteger(saved.rate) && saved.rate>=1 && saved.rate<=5) rate=saved.rate;
+    } catch {}
+    setFontSize(font);setSpeed(rate);setAutoScroll(false);setLoadedSong(song.id);
+  },[song.id]);
+  useEffect(()=>{
+    if(loadedSong!==song.id)return;
+    try { localStorage.setItem('chordly:display:'+song.id,JSON.stringify({font:fontSize,rate:speed})); } catch {}
+  },[loadedSong,song.id,fontSize,speed]);
   const frame=useRef<number|null>(null);
   const last=useRef<number>(0);
   const chords=useMemo(()=>parseChordPro(song.content).flatMap(line=>line.type==='line'?line.tokens.map(t=>t.chord).filter(Boolean):[]),[song.content]);
@@ -31,9 +45,13 @@ export function SongViewer({song}:{song:Song}) {
   useEffect(()=>{ userLibrary.remember(song.id) },[song.id]);
   useEffect(()=>{
     if(!autoScroll){ if(frame.current) cancelAnimationFrame(frame.current); last.current=0; return }
-    const tick=(time:number)=>{ if(last.current) window.scrollBy(0,((time-last.current)/1000)*(7+speed*7)); last.current=time; if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){setAutoScroll(false);return} frame.current=requestAnimationFrame(tick) };
+    let fraction=0;
+    const pause=()=>setAutoScroll(false);
+    const sheet=document.querySelector('.songLayout');
+    sheet?.addEventListener('pointerdown',pause,{once:true});
+    const tick=(time:number)=>{ if(last.current) { fraction+=(Math.min(time-last.current,80)/1000)*(7+speed*7); const pixels=Math.floor(fraction); if(pixels){window.scrollBy(0,pixels);fraction-=pixels;} } last.current=time; if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){setAutoScroll(false);return} frame.current=requestAnimationFrame(tick) };
     frame.current=requestAnimationFrame(tick);
-    return ()=>{if(frame.current)cancelAnimationFrame(frame.current);last.current=0};
+    return ()=>{sheet?.removeEventListener('pointerdown',pause);if(frame.current)cancelAnimationFrame(frame.current);last.current=0};
   },[autoScroll,speed]);
 
   async function share(){
@@ -46,7 +64,7 @@ export function SongViewer({song}:{song:Song}) {
     <section className="songHero wrap">
       <SongArtwork title={song.title} artist={song.artist} artwork={song.artwork} className="heroArt"/>
       <div className="songHeroText"><span className="eyebrow">CHORD SHEET</span><h1>{song.title}</h1><span className="artistName">{song.artist}</span>
-        <div className="songFacts"><span>Original Key <strong>{song.originalKey}</strong></span><span>Capo <strong>{song.capo}</strong></span>{song.bpm&&<span>BPM <strong>{song.bpm}</strong></span>}<span>{song.difficulty}</span><span>{Intl.NumberFormat('th-TH').format(song.views)} views</span></div>
+        <div className="songFacts"><span>Original Key <strong>{song.originalKey}</strong></span><span>Capo <strong>{song.capo}</strong></span>{song.bpm&&<span>BPM <strong>{song.bpm}</strong></span>}<span>{song.difficulty}</span></div>
         <div className="heroActions"><FavoriteButton songId={song.id}/><button className="softButton" onClick={share}><ShareIcon/><span>แชร์</span></button></div>
       </div>
     </section>

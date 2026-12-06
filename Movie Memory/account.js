@@ -211,7 +211,7 @@
         profileModal.close();
         document.body.classList.remove("route-page");
       } else if (window.location.pathname.includes("/Movie-Memory/account")) {
-        window.location.href = "/Movie%20Memory/";
+        window.location.href = "/Movie-Memory/";
       } else {
         profileModal.close();
       }
@@ -432,6 +432,6 @@
     if (window.location.pathname.replace(/\/+$/, "").endsWith("/Movie-Memory/account")) {
       subscribeAuth(user => {
         if (user) openUsernameSetup();
-        else window.location.href = "/Movie%20Memory/";
+        else window.location.href = "/Movie-Memory/";
       });
     }

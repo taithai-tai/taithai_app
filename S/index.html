@@ -57,11 +57,13 @@
     <label class="sr-only" for="longUrl">ลิงก์ที่ต้องการย่อ</label>
     <input id="longUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page" />
     <button id="createBtn">สร้าง Shortlink</button>
-    <p style="margin-top:12px">ลิงก์ใหม่ใช้บริการ is.gd เก็บปลายทาง กรุณาอย่าใส่ลิงก์ที่มีรหัสผ่านหรือข้อมูลลับ</p>
+    <p style="margin-top:12px">ลิงก์ใหม่ใช้โดเมน taith.app เข้าสู่ระบบก่อนสร้างเพื่อเก็บและจัดการลิงก์จากทุกเครื่อง</p>
     <div id="result" role="status" aria-live="polite"></div>
+    <section id="my-shortlinks" hidden><h2>ลิงก์ของฉัน</h2><div id="my-shortlink-list"></div><button id="more-shortlinks" type="button" hidden>ดูเพิ่มเติม</button><p id="my-shortlinks-status" role="status"></p></section>
   </main>
 
 <script src="/shortlinks.js"></script>
+<script type="module" src="/assets/my-shortlinks.js"></script>
 
 <script src="../local-auth-bridge.js"></script>
 <script type="module">

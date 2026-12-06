@@ -316,6 +316,7 @@
       <button class="attach-item" onclick="triggerFile()"><span>📎</span><span id="attach-file-label">File</span></button>
     </div>
 
+    <p id="attachment-limits" style="margin:0;padding:0 12px;font-size:.8rem">รูปไม่เกิน 5 MB · ไฟล์ไม่เกิน 10 MB</p>
     <div class="chat-input-bar">
       <button class="attach-btn" id="attach-btn" type="button" aria-label="แนบไฟล์" aria-expanded="false" aria-controls="attach-menu" onclick="toggleAttachMenu(event)">＋</button>
       <textarea class="chat-input" id="chat-input" placeholder="Type a message..." rows="1"
@@ -357,7 +358,7 @@ const translations = {
   en: {
     pageTitle: 'taithai temporary chat',
     homeTitle: 'taithai temporary chat',
-    homeSub: 'Temporary chat room<br>No data stored, no signup required',
+    homeSub: 'Keep the host tab open while chatting.<br>Room history stays on the connected devices.',
     createBtn: '✦ Create New Room',
     joinBtn: '↗ Join Room',
     createSheetTitle: 'Create Chat Room 🌸',
@@ -402,7 +403,7 @@ const translations = {
   th: {
     pageTitle: 'taithai temporary chat',
     homeTitle: 'taithai temporary chat',
-    homeSub: 'ห้องแชทชั่วคราว<br>ไม่เก็บข้อมูล ไม่ต้องสมัคร',
+    homeSub: 'เจ้าห้องเปิดแท็บนี้ไว้ระหว่างคุย<br>ประวัติห้องอยู่บนเครื่องที่เชื่อมต่อ',
     createBtn: '✦ สร้างห้องใหม่',
     joinBtn: '↗ เข้าร่วมห้อง',
     createSheetTitle: 'สร้างห้องแชท 🌸',
@@ -469,6 +470,7 @@ function getRoomLabel(code) {
 
 function applyLanguage(lang) {
   currentLang = lang;
+  document.getElementById('attachment-limits').textContent = lang==='th' ? 'รูปไม่เกิน 5 MB · ไฟล์ไม่เกิน 10 MB' : 'Images up to 5 MB · files up to 10 MB';
   document.documentElement.lang = lang;
   document.title = t('pageTitle');
   document.getElementById('lang-label').textContent = translations[lang].languageButton;
@@ -767,6 +769,7 @@ function sendMsg() {
   const inp = document.getElementById('chat-input');
   const text = inp.value.trim();
   if (!text) return;
+  if(!isHost && !conn?.open) { showToast(t('disconnected')); return; }
   const data = {type:'msg', kind:'text', name:myName, text, time:ts()};
   addMsg('msg', data);                          /* show to self once */
   if (isHost) broadcast(data, null);            /* relay to all guests */
@@ -790,6 +793,7 @@ function triggerImg() { document.getElementById('attach-menu').classList.remove(
 function triggerFile() { document.getElementById('attach-menu').classList.remove('open'); document.getElementById('file-input').click(); }
 
 function sendData(data) {
+  if(!isHost && !conn?.open) { showToast(t('disconnected')); return; }
   addMsg('msg', data);
   if (isHost) broadcast(data, null);
   else if (conn && conn.open) conn.send(data);

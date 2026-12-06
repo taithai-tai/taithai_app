@@ -4,6 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-08-26",
   "workers_dev": true,
+  "triggers": { "crons": ["27 2 * * *"] },
   "r2_buckets": [
     {
       "binding": "FILES",

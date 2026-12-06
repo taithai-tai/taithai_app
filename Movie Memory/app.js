@@ -34,7 +34,7 @@
       renderVersion: 0
     };
     const IS_FILE_MODE = window.location.protocol === 'file:';
-    const APP_HOME = IS_FILE_MODE ? './index.html' : '/Movie%20Memory/';
+    const APP_HOME = IS_FILE_MODE ? './index.html' : '/Movie-Memory/';
     const APP_ROUTES = '/Movie-Memory';
     const currentRoute = () => {
       const path = window.location.pathname.replace(/\/+$/, '');

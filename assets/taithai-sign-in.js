@@ -158,6 +158,9 @@ export function openSignInDialog(api, mode = 'code') {
       if (signup) await api.resendRegistration(email); else await api.sendEmailCode(email);
       ui.status.textContent = t('ตรวจอีเมลเพื่อดูรหัสล่าสุด','Check your inbox for the latest code.');
     },sendError())), button(t('กลับไปเข้าสู่ระบบ','Back to sign in'),'back', () => show('code')));
+    if (signup) ui.actions.prepend(button(t('รับ OTP เข้าบัญชีเดิม','Get a code for my existing account'), 'mail', () => ui.run(async () => {
+      await api.sendEmailCode(email, false); challenge(false);
+    }, sendError())));
     token.focus();
   }
   show(mode);

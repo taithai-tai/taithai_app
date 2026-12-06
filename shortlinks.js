@@ -19,7 +19,7 @@
   const parts = location.pathname.split('/').filter(Boolean);
   const code = new URLSearchParams(location.search).get('c') || (parts[0] === 'S' ? parts[1] : '');
   if (code && codePattern.test(code)) {
-    if (/^g-[A-Za-z0-9_]{5,30}$/.test(code)) {
+    if (/^(g-[A-Za-z0-9_]{5,30}|t-[0-9a-f]{14})$/.test(code)) {
       message('กำลังเปิดลิงก์ปลายทาง…');
       location.replace(`/api/shortlinks?code=${encodeURIComponent(code)}`);
       return;
@@ -31,19 +31,26 @@
     }
     message('ลิงก์เก่านี้เก็บปลายทางไว้เฉพาะเบราว์เซอร์ที่สร้าง จึงเปิดจากอุปกรณ์นี้ไม่ได้ กรุณากลับไปเบราว์เซอร์เดิม นำลิงก์ปลายทางมาสร้างลิงก์ย่อและ QR ใหม่');
   }
+  let pending;
   button.addEventListener('click', async () => {
     const url = input.value.trim();
     if (!validUrl(url)) { message('กรุณาใส่ URL ที่ถูกต้อง (http หรือ https)'); return; }
     button.disabled = true;
     message('กำลังสร้างลิงก์ที่เปิดข้ามอุปกรณ์ได้…');
     try {
+      const {auth} = await import('/assets/taithai-auth.js');
+      await auth.authStateReady();
+      const user = auth.currentUser;
+      const headers = {'Content-Type':'application/json'};
+      if (user) headers.Authorization = 'Bearer ' + await user.getIdToken();
+      if (!pending || pending.url !== url || pending.uid !== user?.uid) pending = {url,uid:user?.uid,requestId:crypto.randomUUID()};
       const response = await fetch('/api/shortlinks', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url })
+        method: 'POST', headers, body: JSON.stringify({ url,requestId:pending.requestId })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'สร้างลิงก์ไม่สำเร็จ');
       const short = new URL(data.shortUrl);
-      if (!['https://taith.app', 'https://taithai.app'].includes(short.origin) || !/^\/S\/g-[A-Za-z0-9_]{5,30}\/$/.test(short.pathname)) {
+      if (!['https://taith.app', 'https://taithai.app'].includes(short.origin) || !/^\/S\/(?:t-[0-9a-f]{14}|g-[A-Za-z0-9_]{5,30})\/$/.test(short.pathname)) {
         throw new Error('ลิงก์ที่ได้รับไม่ถูกต้อง');
       }
       try {
@@ -64,7 +71,11 @@
         try { await navigator.clipboard.writeText(data.shortUrl); copy.textContent = 'คัดลอกแล้ว ✓'; }
         catch { copy.textContent = 'กรุณาเลือกและคัดลอกลิงก์ด้านบน'; }
       });
-      result.append(document.createElement('br'), link, document.createElement('br'), copy);
+      const qr = document.createElement('a');
+      qr.href='/QR%20Code%20Generator%20/#url='+encodeURIComponent(short.href);
+      qr.textContent='สร้าง QR ของลิงก์นี้';
+      result.append(document.createElement('br'), link, document.createElement('br'), copy, document.createTextNode(' · '), qr);
+      window.dispatchEvent(new Event('shortlinks:created'));
     } catch (error) { message(error.message || 'สร้างลิงก์ไม่สำเร็จ กรุณาลองใหม่'); }
     finally { button.disabled = false; }
   });
