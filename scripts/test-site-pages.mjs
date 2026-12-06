@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
 class Emitter {
@@ -112,6 +113,32 @@ test('one report submission freezes its controls, prevents double submits, and c
   assert.equal(calls.length, 1); assert.equal(app.document.getElementById('reportDescription').disabled, true); assert.equal(app.document.getElementById('reportClearDraft').disabled, true); assert.ok(app.storage.has('taithai.support-draft.v1'));
   resolve({ id: calls[0].reportId }); await pending;
   assert.equal(app.document.getElementById('reportDescription').value, ''); assert.equal(app.document.getElementById('reportReceipt').hidden, false); assert.match(app.document.getElementById('reportReceipt').textContent, /Report received/); assert.equal(app.storage.has('taithai.support-draft.v1'), false);
+});
+
+test('guest receipt keeps the secret out of the stored report ID', async () => {
+  let written;
+  const app = supportFixture({createReport:async input=>{written=input;return {id:input.reportId};}});
+  app.context.TextEncoder=TextEncoder;
+  app.context.crypto.subtle={digest:async (_,bytes)=>createHash('sha256').update(bytes).digest()};
+  await flush(); app.valid(); await app.form.fire('submit');
+  const link=app.document.getElementById('reportReceipt').querySelector('a');
+  assert.ok(link.href.startsWith('/support/track/#'));
+  const key=link.href.split('#')[1];
+  assert.equal(written.reportId,'r2_'+createHash('sha256').update(key).digest('hex'));
+  assert.ok(!JSON.stringify(written).includes(key));
+});
+
+test('support drafts and a late receipt stay with the account that started them', async () => {
+  const first={uid:'person-one',displayName:'One'}, second={uid:'person-two',displayName:'Two'};
+  let finish;
+  const app=supportFixture({user:first,createReport: input=>new Promise(resolve=>{finish=()=>resolve({id:input.reportId});})});
+  await flush(); app.valid(); await app.form.fire('input');
+  const pending=app.form.fire('submit'); await flush(); app.notify(second); await flush();
+  assert.equal(app.document.getElementById('reportDescription').value,'');
+  finish(); await pending;
+  assert.equal(app.document.getElementById('reportReceipt').hidden,true);
+  app.notify(first); await flush(); assert.match(app.document.getElementById('reportDescription').value,/detailed description/);
+  await app.window.fire('pagehide'); assert.equal(app.document.getElementById('reportDescription').value,'');
 });
 
 test('new typing after a saved draft warns before leaving until the new content is persisted', async () => {

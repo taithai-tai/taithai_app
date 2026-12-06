@@ -36,7 +36,7 @@ for (const entry of entries) {
 }
 
 await cp(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), path.join(output, 'assets/supabase-sdk.js'));
-await writeFile(path.join(output, 'release-info.js'), `window.TAITHAI_RELEASE = ${JSON.stringify({ updatedAt: new Date().toISOString() })};\n`);
+await writeFile(path.join(output, 'release-info.js'), `window.TAITHAI_RELEASE = ${JSON.stringify({ updatedAt: new Date().toISOString(), revision: (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || '').match(/^[a-f0-9]{40}$/i)?.[0].slice(0,12) || '' })};\n`);
 
 const pdfSource = path.join(root, 'node_modules/pdfjs-dist');
 const pdfOutput = path.join(output, 'assets/pdfjs');
