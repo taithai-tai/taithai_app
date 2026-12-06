@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { reconcile } from './supabase/reconcile-accounts.mjs';
+const old=(id,email,sub)=>({localId:id,email,emailVerified:true,providerUserInfo:[{providerId:'google.com',rawId:sub}]});
+const user=(id,email,sub)=>({id,email,email_confirmed_at:'2025-01-01',identities:[{provider:'google',identity_data:{sub}}]});
+const source=[old('one','prior@example.test','abc'),old('two','same@example.test','def'),old('three','missing@example.test','xyz')];
+const dest=[user('new-one','changed@example.test','abc'),user('another','same@example.test','different')];
+assert.deepEqual(reconcile(source,dest).counts,{original:3,current:2,matched:1,review:1,missing:1});
+assert.equal(reconcile(source,[...dest,user('conflict','other@example.test','abc')]).pairs[0].state,'review');
+assert.equal(reconcile([{...source[0],emailVerified:false}],dest).pairs[0].state,'review');
+console.log('Reconciliation checks passed for confirmed matches, duplicate provider identities and email-only conflicts');

@@ -196,6 +196,10 @@ export default {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
     try {
+      if (request.method === "GET" && url.pathname === "/health") {
+        await env.FILES.list({limit:1});
+        return json(request,{ready:true});
+      }
       if (request.method === "GET" && url.pathname === "/files") return listFiles(request, env);
       if (request.method === "POST" && url.pathname === "/files/init") return beginUpload(request, env);
       if (request.method === "PUT" && parts[0] === "files" && parts[2] === "parts") {

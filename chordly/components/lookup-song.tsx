@@ -49,7 +49,7 @@ export function LookupSong(){
   useEffect(()=>{if(!title||!draft)return;localStorage.setItem(`chordly:draft:${title}|${artist}`,draft)},[title,artist,draft]);
 
   if(loading)return <main className="lookupPage wrap"><div className="lookupHeroSkeleton"><i/><div><i/><i/><i/></div></div><div className="lookupSkeleton"><i/><i/><i/><i/></div></main>;
-  if(!title)return <main className="lookupPage wrap"><div className="missingState"><strong>ค้นหาเพลงเพื่อเปิดคอร์ดอัตโนมัติ</strong><span>พิมพ์ชื่อเพลงหรือศิลปินได้เลย</span><SearchBox/></div></main>;
+  if(!title)return <main className="lookupPage wrap"><div className="missingState"><h1>ค้นหาเพลงเพื่อเปิดคอร์ดอัตโนมัติ</h1><span>พิมพ์ชื่อเพลงหรือศิลปินได้เลย</span><SearchBox/></div></main>;
 
   return <main className="lookupPage autoSongPage">
     <section className="lookupHero wrap">
