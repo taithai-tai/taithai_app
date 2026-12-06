@@ -11,7 +11,7 @@ const copy = {
     profile: 'Your profile', displayName: 'Display name', nameHint: 'Choose a name to display across Taithai.',
     save: 'Save name', saving: 'Saving…', nameRequired: 'Enter a display name using 1–80 characters.', nameControl: 'Use a name without control characters.',
     saved: 'Your display name has been saved', unchanged: 'Your display name is already up to date', unsaved: 'You have an unsaved name change',
-    username: 'ThaiThai username', usernameHint: 'New usernames start with t. while existing names are being restored.',
+    username: 'Taithai account ID', usernameHint: 'Use this ID across Taithai apps. Newly assigned IDs start with t.',
     usernameLoading: 'Loading your username…', usernameUnavailable: 'Your username could not load. Try again.', usernameVerify: 'Sign in with a verified email to use a username.',
     usernameSave: 'Save username', usernameSaved: 'Username saved.', usernameSame: 'This is already your username.', usernameTaken: 'That username is taken. Try another one.',
     usernameSaveFailed: 'The username change could not be confirmed. Try again.', usernameUrl: 'Linktree address', usernameUrlNote: 'Changing your username changes your public address. Update links and QR codes you have shared.',
@@ -41,7 +41,7 @@ const copy = {
     profile: 'โปรไฟล์ของคุณ', displayName: 'ชื่อที่แสดง', nameHint: 'เลือกชื่อที่จะแสดงใน Taithai ได้ 1–80 ตัวอักษร',
     save: 'บันทึกชื่อ', saving: 'กำลังบันทึก…', nameRequired: 'ระบุชื่อที่แสดง 1–80 ตัวอักษร', nameControl: 'ชื่อไม่สามารถมีอักขระควบคุมได้',
     saved: 'บันทึกชื่อที่แสดงแล้ว', unchanged: 'ชื่อที่แสดงเป็นชื่อปัจจุบันอยู่แล้ว', unsaved: 'มีชื่อที่แก้ไขแล้วยังไม่ได้บันทึก',
-    username: 'ชื่อผู้ใช้ ThaiThai', usernameHint: 'ชื่อใหม่จะขึ้นต้นด้วย t. ระหว่างกู้คืนชื่อเดิม ใช้ตัวอักษรอังกฤษหรือตัวเลข',
+    username: 'ไอดีบัญชี Taithai', usernameHint: 'ใช้ไอดีนี้ร่วมกันในแอปของ Taithai ไอดีที่ระบบตั้งให้ใหม่ขึ้นต้นด้วย t.',
     usernameLoading: 'กำลังโหลดชื่อผู้ใช้…', usernameUnavailable: 'โหลดชื่อผู้ใช้ไม่สำเร็จ ลองอีกครั้งได้', usernameVerify: 'เข้าสู่ระบบด้วยอีเมล ที่ยืนยันอีเมลแล้วเพื่อใช้ชื่อผู้ใช้',
     usernameSave: 'บันทึกชื่อผู้ใช้', usernameSaved: 'บันทึกชื่อผู้ใช้แล้ว', usernameSame: 'นี่คือชื่อผู้ใช้ปัจจุบันของคุณ', usernameTaken: 'ชื่อผู้ใช้นี้มีคนใช้แล้ว ลองเลือกชื่ออื่น',
     usernameSaveFailed: 'ยืนยันการบันทึกชื่อผู้ใช้ไม่สำเร็จ ลองอีกครั้งได้', usernameUrl: 'ที่อยู่ Linktree', usernameUrlNote: 'เมื่อเปลี่ยนชื่อผู้ใช้ ที่อยู่หน้าเผยแพร่จะเปลี่ยนด้วย กรุณาอัปเดตทั้งลิงก์และ QR ที่เคยแจก',
@@ -164,13 +164,13 @@ export async function initAccountPage(options = {}) {
     return new Intl.DateTimeFormat(language() === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   }
   function usernameDirty() {
-    return Boolean(username.profile && linktreeStore.normalizeUsername(username.draft) !== username.profile.username);
+    return Boolean(username.profile && linktreeStore.normalizeUsername(username.draft) !== (username.profile.accountHandle || username.profile.username));
   }
   function renderUsername() {
     const section = doc.getElementById('accountUsername');
     if (!section || !user) return;
     const text = t();
-    const heading = element('h2', 'Linktree');
+    const heading = element('h2', text.username);
     heading.id = 'accountUsernameHeading';
     section.replaceChildren(heading);
     const manage = link(text.manageLinktree, '/linktree/');
@@ -253,7 +253,7 @@ export async function initAccountPage(options = {}) {
       const profile = await Promise.race([usernameStore.ensureAccountUsername(targetUser), deadline]);
       if (!linktreeStore.isValidUsername(profile?.username)) throw Error('INVALID_USERNAME');
       state.profile = profile;
-      state.draft = profile.username;
+      state.draft = profile.accountHandle || profile.username;
     } catch {
       state.notice = 'usernameUnavailable';
     } finally {
@@ -278,7 +278,7 @@ export async function initAccountPage(options = {}) {
       renderResult('usernameHint', { error: true, invalid: true });
       return;
     }
-    if (nextName === state.profile.username) {
+    if (nextName === (state.profile.accountHandle || state.profile.username)) {
       state.draft = nextName;
       renderResult('usernameSame');
       return;
@@ -289,7 +289,7 @@ export async function initAccountPage(options = {}) {
       const profile = await usernameStore.renameAccountUsername(targetUser, nextName);
       if (!linktreeStore.isValidUsername(profile?.username)) throw Error('INVALID_RESPONSE');
       state.profile = profile;
-      state.draft = profile.username;
+      state.draft = profile.accountHandle || profile.username;
       state.pending = '';
       renderResult('usernameSaved');
     } catch (error) {

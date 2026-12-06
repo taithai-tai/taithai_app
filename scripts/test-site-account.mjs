@@ -192,6 +192,20 @@ test('account username loads on Google sign-in and renaming updates the publishe
   app.controller.destroy();
 });
 
+test('a shared account ID preserves the existing published address when saved unchanged', async () => {
+  const renames = [];
+  const app = await setup(person(), { usernameStore: {
+    ensureAccountUsername: async () => ({ accountHandle: 'artist', username: 't.artist', published: true }),
+    renameAccountUsername: async (_, name) => { renames.push(name); },
+  } });
+  await tick();
+  assert.equal(app.document.getElementById('accountUsernameInput').value, 'artist');
+  await app.document.getElementById('accountUsernameForm').fire('submit');
+  assert.deepEqual(renames, []);
+  assert.equal(app.document.getElementById('accountLinktreeUrl').href, 'https://taith.app/linktree/t.artist');
+  app.controller.destroy();
+});
+
 test('unavailable usernames can retry and invalid or taken drafts remain editable without changing the profile', async () => {
   let attempts = 0, writes = 0;
   const app = await setup(person(), { usernameStore: {

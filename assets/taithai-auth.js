@@ -31,10 +31,24 @@ export let callbackNotice = '';
 
 function setSession(session) {
   const source = session?.user;
+  let handleRequest;
   const user = source ? {
     uid: source.id, email: source.email || '', pendingEmail: source.new_email || '', emailVerified: Boolean(source.email_confirmed_at),
     displayName: String(source.user_metadata?.display_name || source.user_metadata?.full_name || ''), photoURL: '',
     providerData: [...new Set(['email', ...(source.app_metadata?.providers || [])])].map(id => ({ providerId: id === 'google' ? 'google.com' : id })), metadata: { creationTime: source.created_at, lastSignInTime: source.last_sign_in_at },
+    accountHandle: null,
+    getAccountHandle() {
+      if (!handleRequest) handleRequest = import('../linktree/store.js').then(m => m.ensureAccountUsername(user)).then(profile => {
+        if (auth.currentUser !== user) throw Error('ACCOUNT_CHANGED');
+        const handle = profile.accountHandle || profile.username;
+        if (handle !== user.accountHandle) {
+          user.accountHandle = handle;
+          window.dispatchEvent(new CustomEvent('taithai:account-handle', { detail: { uid: user.uid, handle } }));
+        }
+        return user.accountHandle;
+      }).finally(() => { handleRequest = null; });
+      return handleRequest;
+    },
     async getIdToken() {
       const { data, error } = await (await getBackendClient()).auth.getSession();
       if (error || data.session?.user.id !== source.id) throw Error('ACCOUNT_CHANGED');
@@ -48,7 +62,7 @@ function setSession(session) {
   if (user) setTimeout(() => {
     if (auth.currentUser === user) {
       void ownerSession.refresh(user).catch(() => {});
-      if (user.emailVerified) void import('../linktree/store.js').then(m => m.ensureAccountUsername(user)).catch(() => {});
+      if (user.emailVerified) void user.getAccountHandle().catch(() => {});
     }
   }, 0);
 }

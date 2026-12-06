@@ -321,7 +321,7 @@ export async function saveProfile(user, profile) {
 }
 
 export async function ensureAccountUsername(user) {
-  const previous = await loadOwnProfile(user);
+  const previous = await ownerCall(user, 'taithai_my_account_profile');
   if (previous) return previous;
   const chosenStem = usernameStem(user);
   const stem = chosenStem || 'member';
@@ -341,9 +341,10 @@ export async function ensureAccountUsername(user) {
 export async function renameAccountUsername(user, value) {
   const previous = await ensureAccountUsername(user);
   let username = normalizeUsername(value);
+  if (username === previous.accountHandle) return previous;
   if (previous.username.startsWith('t.') && !username.startsWith('t.')) username = 't.' + username;
   if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
   if (previous.username === username) return previous;
-  const { revision, ...candidate } = previous;
+  const { revision, accountHandle, ...candidate } = previous;
   return ownerCall(user, 'taithai_save_linktree', {candidate:{...candidate,username}, expected_revision:revision, provision:false});
 }

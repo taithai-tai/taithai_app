@@ -12,13 +12,17 @@ async function own(user, name, body = {}) {
 }
 export async function getMyPublicProfile(user) {
   if (!user) return null;
+  await user.getAccountHandle();
   const record = await own(user, 'taithai_my_movies');
-  return record && { uid: record.uid, displayName:record.displayName, username:record.username };
+  return record && { uid: record.uid, displayName:record.displayName, username:record.username, publicProfileEnabled:record.publicProfileEnabled };
 }
-export function claimUsername(user, requestedUsername) {
-  const handle = String(requestedUsername || '').trim().toLowerCase().replace(/^~/,'');
-  return own(user, 'taithai_movie_name', {handle});
+export async function enableMyMovieProfile(user) {
+  await user.getAccountHandle();
+  return own(user, 'taithai_enable_movie_profile');
 }
+
+// Older Movie Memory clients import this entry point.
+export const claimUsername = enableMyMovieProfile;
 export function searchPublicProfiles(searchText) {
   const prefix = String(searchText || '').trim().toLowerCase().replace(/^@/,'');
   if (!prefix) return Promise.resolve([]);

@@ -3,7 +3,7 @@
       logout,
       subscribeAuth,
       getMyPublicProfile,
-      claimUsername,
+      enableMyMovieProfile,
       searchPublicProfiles,
       getPublicProfile,
       getMyMovieCollection,
@@ -155,15 +155,29 @@
       return movieSyncPromise;
     }
 
-    function openUsernameSetup() {
-      if (!signedInUser) return;
+    async function openUsernameSetup() {
+      const target = signedInUser;
+      if (!target) return;
       const fileMode = window.location.protocol === "file:";
       if (!fileMode && !window.location.pathname.replace(/\/+$/, "").endsWith("/Movie-Memory/account")) {
         window.location.href = "/Movie-Memory/account/";
         return;
       }
+      let profile;
+      try {
+        profile = await getMyPublicProfile(target);
+      } catch {
+        if (signedInUser?.uid === target.uid) showToast("โหลดไอดีไม่สำเร็จ กรุณาลองอีกครั้ง");
+        return;
+      }
+      if (signedInUser?.uid !== target.uid || !profile?.username) return;
+      myProfile = profile;
+      if (profile.publicProfileEnabled) {
+        await openPublicProfile(profile);
+        return;
+      }
       document.body.classList.add("route-page");
-      document.getElementById("profileModalTitle").textContent = "ตั้งไอดีของคุณ";
+      document.getElementById("profileModalTitle").textContent = "เปิดโปรไฟล์ Movie Memory";
       profileSetup.hidden = false;
       publicProfileView.hidden = true;
       document.getElementById("usernameInput").value = myProfile?.username || "";
@@ -218,10 +232,10 @@
     });
     userProfileBar.addEventListener("click", event => {
       if (event.target.closest("#logoutBtn")) return;
-      if (myProfile?.username) {
+      if (myProfile?.publicProfileEnabled) {
         openPublicProfile({
           ...myProfile,
-          uid: signedInUser.uid,
+          uid: myProfile.uid || signedInUser.uid,
           displayName: signedInUser.displayName,
           photoURL: signedInUser.photoURL,
           publicMovies: movies
@@ -236,17 +250,16 @@
       const button = document.getElementById("saveUsernameBtn");
       try {
         button.disabled = true;
-        const username = await claimUsername(signedInUser, document.getElementById("usernameInput").value);
-        myProfile = { ...(myProfile || {}), username };
+        const target = signedInUser;
+        const username = await enableMyMovieProfile(target);
+        if (!target || signedInUser?.uid !== target.uid) return;
+        myProfile = { ...(myProfile || {}), username, publicProfileEnabled: true };
         localStorage.setItem(usernameCacheKey(signedInUser.uid), username);
         userEmail.textContent = `@${username}`;
         profileModal.close();
-        showToast("✓ ตั้งไอดีเรียบร้อยแล้ว");
-      } catch (error) {
-        const message = error.message === "USERNAME_TAKEN"
-          ? "ไอดีนี้มีคนใช้แล้ว"
-          : "ไอดีต้องยาว 3–24 ตัว และใช้ตัวอักษร ตัวเลข จุด หรือขีดล่าง";
-        showToast(message);
+        showToast("เปิดโปรไฟล์ Movie Memory แล้ว");
+      } catch {
+        showToast("เปิดโปรไฟล์ไม่สำเร็จ กรุณาลองอีกครั้ง");
       } finally {
         button.disabled = false;
       }
@@ -341,6 +354,7 @@
     subscribeAuth(async (user) => {
       const previousUser = signedInUser;
       signedInUser = user;
+      if (previousUser?.uid !== user?.uid) myProfile = null;
       if (movieCollectionUnsubscribe) {
         movieCollectionUnsubscribe();
         movieCollectionUnsubscribe = null;
@@ -361,6 +375,7 @@
         }
         try {
           const cloudCollection = await getMyMovieCollection(user);
+          if (signedInUser?.uid !== user.uid) return;
           const accountCollection = readStoredCollection(accountMoviesKey(user.uid));
           const hasAccountCollection = localStorage.getItem(accountMoviesKey(user.uid)) !== null;
           const hasPendingSync = localStorage.getItem(pendingSyncKey(user.uid)) !== null;
@@ -395,16 +410,19 @@
           localStorage.setItem("taithai_movie_memory_v2", JSON.stringify(syncedCollection));
           window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: syncedCollection }));
 
-          myProfile = await getMyPublicProfile(user);
+          const profile = await getMyPublicProfile(user);
+          if (signedInUser?.uid !== user.uid) return;
+          myProfile = profile;
           if (myProfile?.username) {
             localStorage.setItem(usernameCacheKey(user.uid), myProfile.username);
             if (userEmail) userEmail.textContent = `@${myProfile.username}`;
           } else if (cachedUsername) {
             myProfile = { uid: user.uid, username: cachedUsername };
           } else {
-            if (userEmail) userEmail.textContent = "ตั้งไอดีของคุณ";
+            if (userEmail) userEmail.textContent = "โหลดไอดีไม่สำเร็จ";
           }
           await queueMovieSync(user, syncedCollection);
+          if (signedInUser?.uid !== user.uid) return;
           movieCollectionUnsubscribe = subscribeMyMovieCollection(user, remoteMovies => {
             if (signedInUser?.uid !== user.uid) return;
             if (localStorage.getItem(pendingSyncKey(user.uid)) !== null) return;
@@ -413,10 +431,10 @@
             localStorage.setItem(movieSyncKey(user.uid), publicMovieFingerprint(remoteMovies));
             window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: mergedMovies }));
           });
-          if (!myProfile?.username && !cachedUsername) setTimeout(openUsernameSetup, 350);
         } catch (error) {
+          if (signedInUser?.uid !== user.uid) return;
           console.warn("Profile sync failed:", error);
-          if (!cachedUsername && userEmail) userEmail.textContent = "ตั้งไอดีของคุณ";
+          if (!cachedUsername && userEmail) userEmail.textContent = "โหลดไอดีไม่สำเร็จ";
         }
       } else {
         myProfile = null;
