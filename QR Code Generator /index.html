@@ -643,6 +643,17 @@
       if (type === 'bad') statusEl.classList.add('bad');
     }
 
+    let decoderReady;
+    function validationDecoder(){
+      if (!decoderReady) decoderReady=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='/QR%20Code%20Reader/vendor/jsQR.js';
+        script.onload=()=>typeof window.jsQR==='function' ? resolve(window.jsQR) : reject(Error('DECODER_UNAVAILABLE'));
+        script.onerror=()=>{script.remove();reject(Error('DECODER_UNAVAILABLE'));};
+        document.head.append(script);
+      }).catch(error=>{decoderReady=null;throw error;});
+      return decoderReady;
+    }
     async function generateQR() {
       const request = ++generation;
       const text = textEl.value.trim();
@@ -676,7 +687,20 @@
         currentQrUrl = currentCanvas.toDataURL('image/png');
         qrImage.src = currentQrUrl;
         setPreviewVisible(true);
-        setStatus(`สร้างแล้ว · ${count} × ${count} ช่อง${logoDataUrl ? ' · พร้อมโลโก้' : ''} · เปลี่ยนตัวเลือกเพื่อดูตัวอย่างทันที`, 'ok');
+        setStatus('กำลังตรวจว่าภาพนี้สแกนได้…', 'warn');
+        try {
+          const decode=await validationDecoder();
+          if (request!==generation) return;
+          const sample=document.createElement('canvas');
+          sample.width=sample.height=Math.min(1000,renderedCanvas.width);
+          const context=sample.getContext('2d',{willReadFrequently:true});
+          context.imageSmoothingEnabled=false;
+          context.drawImage(renderedCanvas,0,0,sample.width,sample.height);
+          const pixels=context.getImageData(0,0,sample.width,sample.height);
+          const matches=decode(pixels.data,sample.width,sample.height,{inversionAttempts:'attemptBoth'})?.data===text;
+          setStatus(matches ? 'ตรวจแล้ว · อ่านข้อมูลตรงกับต้นฉบับ · '+count+' × '+count+' ช่อง'
+            : 'ตัวอ่านยังสแกนภาพนี้ไม่ได้ ลองเพิ่มความต่างสี ลดขนาดโลโก้ หรือเลือกช่องสี่เหลี่ยม', matches ? 'ok' : 'warn');
+        } catch { if(request===generation)setStatus('สร้างภาพแล้ว · ยังตรวจการสแกนไม่ได้ กรุณาทดลองอ่านก่อนพิมพ์','warn'); }
       } catch (error) {
         if (request !== generation) return;
         currentCanvas = null;

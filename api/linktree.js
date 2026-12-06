@@ -20,7 +20,7 @@ export async function profilePage(username, lookup = loadPublicProfile) {
   let head = '<title>' + escape(title) + '</title>';
   let content;
   if (profile) {
-    const url = 'https://taithai.app/linktree/' + encodeURIComponent(username) + '/';
+    const url = 'https://taithai.app/linktree/' + encodeURIComponent(username);
     const description = escape(profile.bio || 'ลิงก์ของ ' + profile.displayName);
     head += '<link rel="canonical" href="' + url + '"><meta name="description" content="' + description + '"><meta property="og:type" content="profile"><meta property="og:url" content="' + url + '"><meta property="og:title" content="' + escape(title) + '"><meta property="og:description" content="' + description + '"><meta name="twitter:card" content="summary">';
     const shareImage = profile.avatar ? 'https://taithai.app/api/linktree/?image=1&amp;handle=' + encodeURIComponent(username) : 'https://taithai.app/linktree/pearl.webp';

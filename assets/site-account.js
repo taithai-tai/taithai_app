@@ -413,6 +413,13 @@ export async function initAccountPage(options = {}) {
       if (user.providerData?.some(item => item.providerId === 'google.com')) details.append(link(text.googleAccount, 'https://myaccount.google.com/'));
       root.append(details);
       const session = panel(text.session, text.sessionNote);
+      session.append(button('accountDevices', language()==='th' ? 'ดูอุปกรณ์ที่เข้าสู่ระบบ' : 'Signed-in devices', async () => {
+        const target=user;
+        try {
+          const module=await import('./account-devices.js');
+          if(target===user)module.openDevices(doc.getElementById('accountDevices'),target);
+        } catch { setStatus(null, Error('SESSION_UNAVAILABLE')); }
+      }));
       session.append(button('accountSignOut', busy === 'signOut' ? text.signingOut : text.signOut, signOut));
       root.append(session);
     }
