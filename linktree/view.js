@@ -228,6 +228,8 @@ function profileLink(link, preview, socialLabel) {
   card.append(text);
   const player = renderPlayer(link, preview, href, label);
   if (!player) return card;
+  const provider = link.kind === 'youtube' ? 'YouTube' : 'Spotify';
+  text.append(element('span', 'profile-link-subtitle', t('เปิดบน ', 'Open on ') + provider));
   const group = element('div', 'profile-media-link');
   group.append(card, player);
   return group;

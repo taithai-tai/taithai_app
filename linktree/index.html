@@ -56,6 +56,7 @@
                 <button class="button icon-button button-quiet" id="remove-avatar" type="button" aria-label="ลบรูปโปรไฟล์" title="ลบรูปโปรไฟล์" data-icon="close" hidden data-th-aria-label="ลบรูปโปรไฟล์" data-en-aria-label="Remove profile photo" data-th-title="ลบรูปโปรไฟล์" data-en-title="Remove profile photo"></button>
               </div>
               <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+              <label class="crop-choice"><input type="checkbox" id="crop-avatar"><span data-th="เลือกตำแหน่งครอปก่อนใช้รูป" data-en="Adjust crop before applying">เลือกตำแหน่งครอปก่อนใช้รูป</span></label>
             </div>
             <label class="field" for="display-name"><span data-th="ชื่อที่แสดง" data-en="Display name">ชื่อที่แสดง</span><input type="text" id="display-name" maxlength="80" placeholder="ชื่อของคุณ" autocomplete="nickname" data-th-placeholder="ชื่อของคุณ" data-en-placeholder="Your name"></label>
             <label class="field" for="bio"><span data-th="เกี่ยวกับคุณ" data-en="About you">เกี่ยวกับคุณ</span><textarea id="bio" maxlength="360" rows="3" placeholder="เขียนแนะนำตัวสั้น ๆ" data-th-placeholder="เขียนแนะนำตัวสั้น ๆ" data-en-placeholder="Write a short bio"></textarea></label>
@@ -84,7 +85,16 @@
           </div>
           <div class="editor-panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
             <div class="panel-heading"><h2 data-th="เทมเพลต" data-en="Templates">เทมเพลต</h2><p data-th="เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ" data-en="Choose a starting style and make it yours">เลือกสไตล์ตั้งต้น แล้วปรับให้เป็นของคุณ</p></div>
+            <label class="field template-filter" for="template-use"><span data-th="เลือกเทมเพลตตามงาน" data-en="Find a template">เลือกเทมเพลตตามงาน</span>
+              <select id="template-use">
+                <option value="all" data-th="ทุกสไตล์" data-en="All styles">ทุกสไตล์</option>
+                <option value="creator" data-th="ครีเอเตอร์" data-en="Creator">ครีเอเตอร์</option>
+                <option value="shop" data-th="ร้านเล็ก" data-en="Small shop">ร้านเล็ก</option>
+                <option value="portfolio" data-th="พอร์ตผลงาน" data-en="Portfolio">พอร์ตผลงาน</option>
+              </select>
+            </label>
             <div class="theme-grid" id="theme-grid" role="group" aria-label="เลือกเทมเพลต" data-th-aria-label="เลือกเทมเพลต" data-en-aria-label="Choose a template"></div>
+            <button type="button" class="button button-quiet" id="undo-template" hidden><span data-icon="reload" aria-hidden="true"></span><span data-th="คืนดีไซน์ก่อนเลือกเทมเพลต" data-en="Restore previous design">คืนดีไซน์ก่อนเลือกเทมเพลต</span></button>
             <div class="image-row background-row">
               <span class="avatar-tile background-tile" id="background-tile" data-icon="image" aria-hidden="true"></span>
               <div class="image-row-copy"><strong data-th="พื้นหลังของคุณ" data-en="Your background">พื้นหลังของคุณ</strong><small>JPG, PNG, WebP, AVIF</small></div>
@@ -93,6 +103,7 @@
                 <button class="button icon-button button-quiet" id="remove-background" type="button" aria-label="ลบรูปพื้นหลัง" title="ลบรูปพื้นหลัง" data-icon="close" hidden data-th-aria-label="ลบรูปพื้นหลัง" data-en-aria-label="Remove background" data-th-title="ลบรูปพื้นหลัง" data-en-title="Remove background"></button>
               </div>
               <input type="file" id="background-file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+              <label class="crop-choice"><input type="checkbox" id="crop-background"><span data-th="เลือกตำแหน่งครอปก่อนใช้รูป" data-en="Adjust crop before applying">เลือกตำแหน่งครอปก่อนใช้รูป</span></label>
             </div>
             <div class="design-grid">
               <label class="field" for="accent"><span data-th="สีปุ่มและสีเน้น" data-en="Button and accent color">สีปุ่มและสีเน้น</span><span class="color-control"><input type="color" id="accent"><output id="accent-value" for="accent"></output></span></label>
@@ -144,6 +155,18 @@
       </section>
     </div>
   </main>
+  <dialog class="qr-dialog crop-dialog" id="crop-photo" aria-labelledby="crop-heading">
+    <form method="dialog">
+      <h2 id="crop-heading" data-th="จัดตำแหน่งรูป" data-en="Position your image">จัดตำแหน่งรูป</h2>
+      <canvas id="crop-preview" aria-label="ตัวอย่างรูปหลังครอป" data-th-aria-label="ตัวอย่างรูปหลังครอป" data-en-aria-label="Cropped image preview"></canvas>
+      <label class="field"><span data-th="สัดส่วนรูป" data-en="Aspect ratio">สัดส่วนรูป</span>
+        <select id="crop-ratio"><option value="original" data-th="ขนาดต้นฉบับ" data-en="Original">ขนาดต้นฉบับ</option><option value="1" data-th="จัตุรัส" data-en="Square">จัตุรัส</option><option value="0.5625" data-th="แนวตั้ง 9 × 16" data-en="Portrait 9 × 16">แนวตั้ง 9 × 16</option><option value="1.7777778" data-th="แนวนอน 16 × 9" data-en="Landscape 16 × 9">แนวนอน 16 × 9</option></select>
+      </label>
+      <label class="field"><span data-th="ตำแหน่งแนวนอน" data-en="Horizontal position">ตำแหน่งแนวนอน</span><input id="crop-x" type="range" min="0" max="100" value="50"></label>
+      <label class="field"><span data-th="ตำแหน่งแนวตั้ง" data-en="Vertical position">ตำแหน่งแนวตั้ง</span><input id="crop-y" type="range" min="0" max="100" value="50"></label>
+      <div class="qr-actions"><button type="submit" class="button button-quiet" value="cancel"><span data-icon="close" aria-hidden="true"></span><span data-th="ยกเลิก" data-en="Cancel">ยกเลิก</span></button><button type="submit" class="button button-bright" value="apply"><span data-icon="check" aria-hidden="true"></span><span data-th="ใช้รูปนี้" data-en="Use image">ใช้รูปนี้</span></button></div>
+    </form>
+  </dialog>
   <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
     <h2 id="qr-title" data-th="QR Code โปรไฟล์" data-en="Profile QR code">QR Code โปรไฟล์</h2>
     <p id="qr-url" class="qr-url"></p>

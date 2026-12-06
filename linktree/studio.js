@@ -108,6 +108,7 @@ let editVersion = 0;
 let imageJobs = new Map();
 let previewFrame = 0;
 let sessionVersion = 0;
+let previousTemplate = null;
 let dirty = false;
 
 document.querySelectorAll('[data-icon]').forEach(node => addIcon(node));
@@ -126,6 +127,7 @@ function markEdited() {
   updatePreview();
 }
 function refreshControls() {
+  get('undo-template').hidden = !previousTemplate || previousTemplate.version !== sessionVersion;
   undoLink.hidden = !removedLink || removedLink.version !== sessionVersion || removedLink.uid !== user?.uid;
   undoLink.disabled = saving || accountLoading || profile.links.length >= PROFILE_LIMITS.links;
   const blocked = accountLoading || saving;
@@ -268,6 +270,9 @@ for (const [key, theme] of templates) {
   button.dataset.tone = theme.textTone;
   button.style.setProperty('--swatch', theme.accent);
   button.addEventListener('click', () => {
+    const before = {theme:profile.theme, accent:profile.accent, textTone:profile.textTone, overlay:profile.overlay};
+    if (key === before.theme && theme.accent === before.accent && theme.textTone === before.textTone && theme.overlay === before.overlay) return;
+    previousTemplate = {version:sessionVersion, before};
     profile.theme = key;
     for (const setting of ['accent', 'textTone', 'overlay']) {
       fields[setting].value = profile[setting] = theme[setting];
@@ -277,6 +282,22 @@ for (const [key, theme] of templates) {
   });
   themeGrid.append(button);
 }
+
+const templateUses = {
+  creator: ['prism', 'orchid', 'ember', 'tidal'],
+  shop: ['pearl', 'matcha', 'dusk', 'monogram'],
+  portfolio: ['monogram', 'glacier', 'moon', 'tidal']
+};
+get('template-use').addEventListener('change', event => {
+  const allowed = templateUses[event.target.value];
+  for (const option of themeGrid.children) option.hidden = Boolean(allowed && !allowed.includes(option.dataset.theme));
+});
+get('undo-template').addEventListener('click', () => {
+  if (!previousTemplate || previousTemplate.version !== sessionVersion) return;
+  Object.assign(profile, previousTemplate.before);
+  previousTemplate = null;
+  syncForm(); markEdited(); get('template-use').focus();
+});
 
 function tool(icon, title, action) {
   const button = element('button', 'button button-quiet icon-button');
@@ -560,6 +581,31 @@ function containsTransparency(context, width, height) {
   }
   return false;
 }
+function chooseImageCrop(image, key) {
+  const dialog = get('crop-photo'), ratio = get('crop-ratio'), x = get('crop-x'), y = get('crop-y');
+  const output = get('crop-preview');
+  ratio.value = key === 'avatar' ? '1' : 'original';
+  ratio.disabled = key === 'avatar';
+  x.value = y.value = '50';
+  let area;
+  function draw() {
+    const width = image.naturalWidth, height = image.naturalHeight;
+    const aspect = ratio.value === 'original' ? width / height : Number(ratio.value);
+    const w = Math.min(width, height * aspect), h = Math.min(height, width / aspect);
+    area = [(width-w) * x.valueAsNumber/100, (height-h) * y.valueAsNumber/100, w, h];
+    x.disabled = width-w < 1; y.disabled = height-h < 1;
+    const scale = Math.min(1, 360 / Math.max(w,h));
+    output.width = Math.max(1,Math.round(w*scale)); output.height = Math.max(1,Math.round(h*scale));
+    output.getContext('2d').drawImage(image,...area,0,0,output.width,output.height);
+  }
+  dialog.returnValue = ''; dialog.addEventListener('input',draw);
+  draw(); dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener('close', () => {
+    dialog.removeEventListener('input',draw);
+    output.width = output.height = 1;
+    resolve(dialog.returnValue === 'apply' ? area : null);
+  }, {once:true}));
+}
 async function prepareImage(file, key) {
   if (!allowedImageTypes.includes(file.type) || file.size > 20 * 1024 * 1024) {
     throw Error('INVALID_IMAGE');
@@ -574,14 +620,20 @@ async function prepareImage(file, key) {
     const square = key === 'avatar';
     const maximumSide = { avatar: 420, thumbnail: 480, background: 1600 }[key];
     const cropSize = Math.min(image.naturalWidth, image.naturalHeight);
-    const cropWidth = square ? cropSize : image.naturalWidth;
-    const cropHeight = square ? cropSize : image.naturalHeight;
+    let cropWidth = square ? cropSize : image.naturalWidth;
+    let cropHeight = square ? cropSize : image.naturalHeight;
+    let cropX = (image.naturalWidth-cropWidth)/2, cropY = (image.naturalHeight-cropHeight)/2;
+    if (get('crop-' + key)?.checked) {
+      const selected = await chooseImageCrop(image, key);
+      if (!selected) return null;
+      [cropX, cropY, cropWidth, cropHeight] = selected;
+    }
     const scaled = Math.min(1, maximumSide / Math.max(cropWidth, cropHeight));
     let fallbackType;
     for (const shrink of [1, .8, .6, .44, .33, .25]) {
       canvas.width = Math.max(1, Math.floor(cropWidth * scaled * shrink));
       canvas.height = Math.max(1, Math.floor(cropHeight * scaled * shrink));
-      context.drawImage(image, (image.naturalWidth - cropWidth) / 2, (image.naturalHeight - cropHeight) / 2,
+      context.drawImage(image, cropX, cropY,
         cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
       for (const quality of [.86, .72, .58]) {
         let result = canvas.toDataURL(fallbackType || 'image/webp', quality);
@@ -608,9 +660,12 @@ async function queueImage(file, slot, key, apply) {
   try {
     const image = await prepareImage(file, key);
     if (imageJobs.get(slot) !== job) return;
+    if (!image) { message(t('ยกเลิกการเลือกรูปแล้ว', 'Image selection cancelled')); return; }
     apply(image);
     markEdited();
-    message(t('เพิ่มรูปแล้ว', "Image added"), 'success');
+    const payload = image.slice(image.indexOf(',') + 1);
+    const bytes = Math.floor(payload.length * 3 / 4) - (payload.match(/=+$/)?.[0].length || 0);
+    message(t('เพิ่มรูปแล้ว · ', 'Image added · ') + Math.max(1, Math.round(bytes / 1024)) + ' KB', 'success');
   } catch {
     if (imageJobs.get(slot) === job) message(errors.INVALID_IMAGE, 'error');
   } finally {
@@ -678,6 +733,7 @@ async function useAccount(nextUser, force = false) {
   sessionKnown = true;
   accountFailed = false;
   accountLoading = Boolean(user);
+  if (identityChanged && get('crop-photo').open) get('crop-photo').close('cancel');
   if (identityChanged && !preserveGuest) {
     imageJobs.clear();
     profile = defaults();
@@ -852,6 +908,7 @@ for (const button of document.querySelectorAll('.device-switch button')) {
     get('preview-stage').dataset.device = button.dataset.device;
   });
 }
+if (location.hash === '#export-config') { selectTab(get('tab-design')); requestAnimationFrame(() => get('export-config').focus()); }
 get('editor-jump').addEventListener('click', () => {
   const currentTab = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
   currentTab.focus({ preventScroll: true });
