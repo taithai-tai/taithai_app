@@ -78,9 +78,10 @@ test('public page reads one published document and distinguishes missing profile
 
 test('validates English URL usernames, safe URLs, and public fields', () => {
   assert.equal(normalizeUsername('  Alice_2 '), 'alice_2');
-  for (const invalid of ['อริสา', 'ab', 'alice/bob', '-alice', 'alice-', 'alice\n', 'ALICE', 'a'.repeat(31)]) {
+  for (const invalid of ['อริสา', '', 'alice/bob', '-alice', 'alice-', 'alice\n', 'ALICE', 'a'.repeat(31)]) {
     assert.equal(isValidUsername(invalid), false);
   }
+  for (const short of ['a', 'ab']) assert.equal(isValidUsername(short), true);
   assert.equal(normalizeLinkUrl('example.com/bio'), 'https://example.com/bio');
   for (const invalid of ['javascript:alert(1)', 'data:text/html,hi', '//example.com', 'https://victim.com@redirect.com']) {
     assert.equal(normalizeLinkUrl(invalid), '');

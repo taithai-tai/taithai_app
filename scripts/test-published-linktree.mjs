@@ -16,3 +16,11 @@ test('hidden, missing and unavailable pages have distinct HTTP results',async()=
   assert.equal((await profilePage('t.demo',async()=>({username:'t.demo',published:false}))).status,404);
   assert.equal((await profilePage('t.demo',async()=>{throw Error('temporarily unavailable')})).status,503);
 });
+
+test('only a published, registered old address redirects to a valid account username', async () => {
+  const lookup = async () => ({ published: true, username: 'a', redirectedFrom: 't.original' });
+  assert.deepEqual(await profilePage('t.original', lookup), { status: 307, redirect: 'a' });
+  assert.equal((await profilePage('t.unrelated', lookup)).status, 404);
+  assert.equal((await profilePage('t.original', async () => ({ ...(await lookup()), published: false }))).status, 404);
+  assert.equal((await profilePage('t.original', async () => ({ ...(await lookup()), username: '//example.org/' }))).status, 404);
+});

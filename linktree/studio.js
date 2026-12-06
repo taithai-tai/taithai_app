@@ -2,7 +2,7 @@ import { clearProfileOptics, mountStudioOptics } from './optical-glass.js';
 import { services, serviceIcon } from './services.js';
 import { t } from './preferences.js';
 import {
-  PROFILE_LIMITS, ensureAccountUsername, isInitialAccountProfile, normalizeLinkUrl, normalizeProfile, saveProfile,
+  PROFILE_LIMITS, ensureAccountUsername, isInitialAccountProfile, normalizeLinkUrl, normalizeProfile, normalizeUsername, renameAccountUsername, saveProfile,
 } from './store.js';
 import { THEMES, addIcon, prependIcon, element, renderProfile } from './view.js';
 
@@ -68,7 +68,7 @@ const openedLinkOptions = new WeakSet();
 const errors = () => ({
   SIGN_IN_REQUIRED: t('เข้าสู่ระบบด้วยอีเมล เพื่อบันทึกโปรไฟล์', "Sign in with email to save your profile"),
   EMAIL_NOT_VERIFIED: t('โปรดใช้อีเมลที่ยืนยันอีเมลแล้ว', "Sign in with a verified email address"),
-  INVALID_USERNAME: 'ตั้งชื่อผู้ใช้ 3–30 ตัวด้วย a–z, 0–9, ขีดกลาง หรือขีดล่าง และขึ้นต้นกับลงท้ายด้วยตัวอักษรหรือตัวเลข',
+  INVALID_USERNAME: t('ใช้ a–z หรือตัวเลข 1–30 ตัว คั่นด้วยขีดกลางหรือขีดล่างได้', 'Use 1–30 letters or digits, with optional hyphens or underscores between them.'),
   USERNAME_TAKEN: t('ชื่อผู้ใช้นี้ถูกใช้แล้ว ลองเลือกชื่ออื่น', "That username is taken. Try another"),
   INVALID_NAME: t('กรอกชื่อที่แสดง 1–80 ตัวอักษร', "Enter a display name of 1–80 characters"),
   INVALID_BIO: t('ใช้ข้อความแนะนำตัวที่มีความยาวไม่เกิน 360 ตัวอักษร', "Keep your bio within 360 characters"),
@@ -148,9 +148,11 @@ function refreshControls() {
   sessionAction.title = get('session-label').textContent;
   sessionAction.disabled = authLoading || authAction || accountLoading || saving || autoSaving;
   get('manage-username').href = user ? '/account/#accountUsername' : '/account/';
+  fields.username.disabled = !user || !saved || blocked;
+  get('save-username').disabled = fields.username.disabled || autoSaving || normalizeUsername(fields.username.value) === saved?.username;
   get('username-hint').textContent = user
-    ? t('ชื่อผู้ใช้นี้เป็นส่วนหนึ่งของ URL โปรไฟล์', "This username is part of your public URL")
-    : t('ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วยอีเมล', "Your username is assigned when you sign in with email");
+    ? t('ไอดีนี้ใช้ทั้งในบัญชีและลิงก์ของคุณ', 'This ID is used for your account and your public link.')
+    : t('เข้าสู่ระบบเพื่อเลือกไอดีของคุณ', 'Sign in to choose your ID');
   copyButton.hidden = !saved?.published;
   shareQrButton.hidden = !saved?.published;
   openProfile.hidden = !saved?.published;
@@ -252,13 +254,44 @@ function syncForm() {
 }
 
 for (const [key, input] of Object.entries(fields)) {
-  if (input.readOnly) continue;
+  if (key === 'username') continue;
   input.addEventListener('input', () => {
     profile[key] = input.type === 'range' ? input.valueAsNumber : input.value;
     renderAppearanceControls();
     markEdited();
   });
 }
+fields.username.addEventListener('input', refreshControls);
+fields.username.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  get('save-username').click();
+});
+get('save-username').addEventListener('click', async () => {
+  if (!user || !saved || accountLoading || saving || autoSaving) return;
+  const version = sessionVersion;
+  const draft = fields.username.value;
+  clearTimeout(saveTimer);
+  saving = true;
+  refreshControls();
+  try {
+    const next = await renameAccountUsername(user, draft, saved.revision);
+    if (version !== sessionVersion) return;
+    saved = next;
+    profile.username = fields.username.value = next.username;
+    profile.revision = next.revision;
+    updatePreview();
+    message(t('บันทึกไอดีแล้ว', 'ID saved.'), 'success');
+  } catch (error) {
+    if (version !== sessionVersion) return;
+    message(errors()[error?.code] || t('บันทึกไอดีไม่สำเร็จ ลองอีกครั้ง', 'Could not save your ID. Try again.'), 'error');
+    if (error?.code === 'PROFILE_CHANGED') addReloadButton();
+  } finally {
+    saving = false;
+    refreshControls();
+    if (version === sessionVersion) queueAutosave();
+  }
+});
 // Black Monogram uses the same portable theme with light lettering.
 const templates = Object.entries(THEMES);
 templates.splice(1, 0, ['monogram', { name: 'Black Monogram', accent: '#d6d6d6', textTone: 'light', overlay: 0 }]);

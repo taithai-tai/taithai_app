@@ -37,6 +37,10 @@ async function load() {
   try {
     const seed = target.querySelector('#published-profile-data');
     const profile = seed ? JSON.parse(seed.textContent) : isValidUsername(username) ? await loadPublicProfile(username) : null;
+    if (profile?.published && profile.redirectedFrom === username && profile.username !== username && isValidUsername(profile.username)) {
+      window.location.replace('/linktree/' + encodeURIComponent(profile.username) + '/');
+      return;
+    }
     if (!profile) {
       showStatus(['ไม่พบโปรไฟล์', 'Profile not found'], ['ตรวจสอบชื่อผู้ใช้และเปิดลิงก์อีกครั้ง', 'Check the username and try the link again']);
       return;

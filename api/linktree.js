@@ -11,6 +11,9 @@ export async function profilePage(username, lookup = loadPublicProfile) {
   let status = 404;
   try {
     const raw = isValidUsername(username) ? await lookup(username) : null;
+    if (raw?.published === true && raw.redirectedFrom === username && raw.username !== username && isValidUsername(raw.username)) {
+      return { status: 307, redirect: raw.username };
+    }
     if (raw?.published === true && raw.username === username) {
       profile = normalizeProfile({ ...raw, links: (raw.links || []).filter(block => !block?.hidden) });
       status = 200;
@@ -48,7 +51,12 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, HEAD');
     res.writeHead(405); res.end(); return;
   }
-  const {status, html, avatar} = await profilePage(req.query?.handle || '');
+  const {status, html, avatar, redirect} = await profilePage(req.query?.handle || '');
+  if (redirect) {
+    const path = req.query?.image === '1' ? '/api/linktree/?image=1&handle=' : '/linktree/';
+    res.setHeader('Location', path + encodeURIComponent(redirect) + (req.query?.image === '1' ? '' : '/'));
+    res.writeHead(status); res.end(); return;
+  }
   if (req.query?.image === '1') {
     const image = avatar.match(/^data:image\/(png|jpeg|webp);base64,(.+)$/);
     res.setHeader('X-Content-Type-Options','nosniff');

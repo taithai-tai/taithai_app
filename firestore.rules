@@ -74,7 +74,7 @@ service cloud.firestore {
              && request.auth.token.get('email', '') != '';
     }
     function linktreeUsername(value) {
-      return value is string && value.matches('[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]');
+      return value is string && value.matches('[a-z0-9]([a-z0-9_-]{0,28}[a-z0-9])?');
     }
     function linktreeDoc(collection, id) {
       return /databases/$(database)/documents/$(collection)/$(id);

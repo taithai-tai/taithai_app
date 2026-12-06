@@ -11,7 +11,7 @@ export const PROFILE_LINK_KINDS = Object.freeze([
   'link', 'heading', 'text', 'social', 'youtube', 'spotify', 'event', 'milestone', 'quote',
 ]);
 
-const usernamePattern = /^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9](?![\s\S])/;
+const usernamePattern = /^[a-z0-9](?:[a-z0-9_-]{0,28}[a-z0-9])?(?![\s\S])/;
 const controlCharacters = /[\x00-\x1f\x7f]/;
 const bioControlCharacters = /[\x00-\x08\x0b-\x1f\x7f]/;
 const embeddedImage = /^data:image\/(?:(?:jpeg|webp);base64,[A-Za-z0-9+/]+|png;base64,iVBORw0KGgo[A-Za-z0-9+/]+)={0,2}(?![\s\S])/;
@@ -326,8 +326,7 @@ export async function ensureAccountUsername(user) {
   const chosenStem = usernameStem(user);
   const stem = chosenStem || 'member';
   for (let attempt = 0; attempt < 6; attempt++) {
-    const suffix = suffixedUsername(stem.slice(0,18));
-    const name = 't.' + (attempt === 0 && chosenStem.length >= 2 ? stem.slice(0,27).replace(/-$/, '') : suffix);
+    const name = attempt === 0 && chosenStem ? chosenStem : suffixedUsername(stem);
     const candidate = initialAccountProfile(user, name);
     delete candidate.revision;
     try {
@@ -338,12 +337,11 @@ export async function ensureAccountUsername(user) {
   }
 }
 
-export async function renameAccountUsername(user, value) {
+export async function renameAccountUsername(user, value, expectedRevision) {
   const previous = await ensureAccountUsername(user);
-  let username = normalizeUsername(value);
-  if (username === previous.accountHandle) return previous;
-  if (previous.username.startsWith('t.') && !username.startsWith('t.')) username = 't.' + username;
-  if (!isValidUsername(username)) throw profileError('INVALID_USERNAME');
+  const username = normalizeUsername(value);
+  if (!usernamePattern.test(username)) throw profileError('INVALID_USERNAME');
+  if (expectedRevision !== undefined && expectedRevision !== previous.revision) throw profileError('PROFILE_CHANGED');
   if (previous.username === username) return previous;
   const { revision, accountHandle, ...candidate } = previous;
   return ownerCall(user, 'taithai_save_linktree', {candidate:{...candidate,username}, expected_revision:revision, provision:false});

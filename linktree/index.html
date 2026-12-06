@@ -63,10 +63,11 @@
             <div class="username-field">
               <label class="field" for="username">
                 <span data-th="ชื่อผู้ใช้ของบัญชี" data-en="Account username">ชื่อผู้ใช้ของบัญชี</span>
-                <span class="input-prefix"><span aria-hidden="true">taith.app/linktree/</span><input type="text" id="username" placeholder="username" readonly aria-describedby="username-hint"></span>
+                <span class="input-prefix"><span aria-hidden="true">taith.app/linktree/</span><input type="text" id="username" placeholder="username" maxlength="30" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="username-hint"></span>
               </label>
               <div class="field-note">
-                <small id="username-hint" data-th="ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วยอีเมล" data-en="Your username is assigned when you verify your email">ระบบตั้งชื่อผู้ใช้ให้เมื่อเข้าสู่ระบบด้วยอีเมล</small>
+                <button type="button" class="button button-quiet" id="save-username" disabled><span data-icon="check" aria-hidden="true"></span><span data-th="บันทึกไอดี" data-en="Save ID">บันทึกไอดี</span></button>
+                <small id="username-hint" data-th="เข้าสู่ระบบเพื่อเลือกไอดีของคุณ" data-en="Sign in to choose your ID">เข้าสู่ระบบเพื่อเลือกไอดีของคุณ</small>
                 <a href="/account/" id="manage-username"><span data-icon="external" aria-hidden="true"></span><span data-th="ไปที่บัญชีของฉัน" data-en="My account">ไปที่บัญชีของฉัน</span></a>
               </div>
             </div>

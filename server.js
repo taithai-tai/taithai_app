@@ -112,7 +112,7 @@ async function resolveFile(requestPath) {
   if (/^\/Movie-Memory\/@[^/]+\/?$/.test(pathname)) {
     return path.join(root, 'Movie Memory', 'profile.html');
   }
-  if (/^\/linktree\/(?:[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/.test(pathname)) {
+  if (/^\/linktree\/(?:[a-z0-9](?:[a-z0-9_-]{0,28}[a-z0-9])?|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/.test(pathname)) {
     return path.join(root, 'linktree', '_profile.html');
   }
   let target = safePath(requestPath);
@@ -238,7 +238,7 @@ const server = http.createServer(async (req, res) => {
         return writeHead(code, message, { ...(headers || {}), ...appAccess.headers });
       };
     }
-    const handle = requestUrl.pathname.match(/^\/linktree\/([a-z0-9][a-z0-9_-]{1,28}[a-z0-9]|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/)?.[1];
+    const handle = requestUrl.pathname.match(/^\/linktree\/([a-z0-9](?:[a-z0-9_-]{0,28}[a-z0-9])?|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/)?.[1];
     if (handle || /^\/api\/linktree\/?$/.test(requestUrl.pathname)) {
       req.query = { handle: handle || requestUrl.searchParams.get('handle'), image: requestUrl.searchParams.get('image') };
       await linktreePage(req, res);

@@ -14,13 +14,16 @@ end $checks$;
 insert into auth.users(id,email,email_confirmed_at) values
  ('f612ab21-0000-41d7-93ca-50cbabc00001','qa1@taithai.invalid',now()),
  ('f612ab21-0000-41d7-93ca-50cbabc00002','qa2@taithai.invalid',now());
+insert into taithai_private.firebase_documents(path,fields,source_update_time)
+values ('linktreeNames/legacy-name','{"uid":{"stringValue":"original-owner"}}','2026-01-01T00:00:00Z');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','f612ab21-0000-41d7-93ca-50cbabc00001',true);
 do $checks$
-declare draft jsonb := '{"username":"t.fixture","displayName":"Fixture","links":[{"label":"Shown","url":"https://example.org/"},{"label":"Private","url":"https://example.org/private","hidden":true}],"published":true}';
+declare draft jsonb := '{"username":"fixture","displayName":"Fixture","links":[{"label":"Shown","url":"https://example.org/"},{"label":"Private","url":"https://example.org/private","hidden":true}],"published":true}';
 begin
   perform public.taithai_save_linktree(draft,0,false);
-  if jsonb_array_length(public.taithai_public_linktree('t.fixture')->'links')<>1 then raise exception 'Hidden link leaked'; end if;
+  if public.taithai_my_account_profile()->>'accountHandle' is distinct from 'fixture' then raise exception 'Account handle mismatch'; end if;
+  if jsonb_array_length(public.taithai_public_linktree('fixture')->'links')<>1 then raise exception 'Hidden link leaked'; end if;
   begin
     perform public.taithai_save_linktree(draft,0,false);
     raise exception 'Stale write succeeded';
@@ -34,12 +37,14 @@ do $checks$
 begin
   if public.taithai_my_linktree() is not null or public.taithai_my_movies() is not null or public.taithai_health_list() <> '[]'::jsonb then raise exception 'Owner isolation failed'; end if;
   begin
-    perform public.taithai_save_linktree('{"username":"t.fixture","displayName":"Other","links":[],"published":false}',0,false);
+    perform public.taithai_save_linktree('{"username":"FiXtUrE","displayName":"Other","links":[],"published":false}',0,false);
     raise exception 'Duplicate name succeeded';
   exception when raise_exception then if sqlerrm <> 'USERNAME_TAKEN' then raise; end if; end;
   begin
     perform public.taithai_save_linktree('{"username":"legacy-name","displayName":"Other","links":[],"published":false}',0,false);
     raise exception 'Legacy name claimed';
-  exception when raise_exception then if sqlerrm <> 'LEGACY_NAME_RESERVED' then raise; end if; end;
+  exception when raise_exception then if sqlerrm <> 'USERNAME_TAKEN' then raise; end if; end;
+  perform public.taithai_save_linktree('{"username":"X","displayName":"Other","links":[],"published":false}',0,false);
+  if public.taithai_my_account_profile()->>'username' is distinct from 'x' then raise exception 'Short ID or case normalization failed'; end if;
 end $checks$;
 rollback;
