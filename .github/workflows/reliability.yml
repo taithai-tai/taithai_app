@@ -1,0 +1,48 @@
+name: Website checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:site && npm run test:chordly && npm run test:ticket
+      - run: node --test scripts/test-shortlinks.mjs scripts/test-drive-worker.mjs scripts/test-public-profile-reviews.mjs scripts/test-recovery-identities.mjs
+      - run: npm run build
+      - name: Check compatibility with original Firestore rules
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx800m
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          npm install --prefix /tmp/taithai-rules-test --no-audit --no-fund firebase@13.4.0 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.37.0
+          echo '{"emulators":{"firestore":{"port":8196},"ui":{"enabled":false}}}' > /tmp/taithai-rules-test/firebase.json
+          /tmp/taithai-rules-test/node_modules/.bin/firebase emulators:exec --config /tmp/taithai-rules-test/firebase.json --project demo-taithai-linktree --only firestore 'node --test scripts/test-linktree-store.mjs && npm run test:site:rules'
+  production:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: node scripts/check-live-service.mjs && node scripts/test-qr-reader.mjs
