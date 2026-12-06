@@ -558,7 +558,7 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = light;
       ctx.fillRect(0, 0, size, size);
-      const offset = (size - count * unit) / 2;
+      const offset = Math.floor((size - count * unit) / 2);
       function shape(x, y, width, type, color) {
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -692,12 +692,13 @@
           const decode=await validationDecoder();
           if (request!==generation) return;
           const sample=document.createElement('canvas');
-          sample.width=sample.height=Math.min(1000,renderedCanvas.width);
-          const context=sample.getContext('2d',{willReadFrequently:true});
-          context.imageSmoothingEnabled=false;
-          context.drawImage(renderedCanvas,0,0,sample.width,sample.height);
-          const pixels=context.getImageData(0,0,sample.width,sample.height);
-          const matches=decode(pixels.data,sample.width,sample.height,{inversionAttempts:'attemptBoth'})?.data===text;
+          const matches=[renderedCanvas.width,Math.max(192,(count+8)*6)].some(size=>{
+            sample.width=sample.height=size;
+            const context=sample.getContext('2d',{willReadFrequently:true});
+            context.drawImage(renderedCanvas,0,0,size,size);
+            const pixels=context.getImageData(0,0,size,size);
+            return decode(pixels.data,size,size,{inversionAttempts:'attemptBoth'})?.data===text;
+          });
           setStatus(matches ? 'ตรวจแล้ว · อ่านข้อมูลตรงกับต้นฉบับ · '+count+' × '+count+' ช่อง'
             : 'ตัวอ่านยังสแกนภาพนี้ไม่ได้ ลองเพิ่มความต่างสี ลดขนาดโลโก้ หรือเลือกช่องสี่เหลี่ยม', matches ? 'ok' : 'warn');
         } catch { if(request===generation)setStatus('สร้างภาพแล้ว · ยังตรวจการสแกนไม่ได้ กรุณาทดลองอ่านก่อนพิมพ์','warn'); }
