@@ -262,6 +262,13 @@ function homeFixture() {
   return { ...app, search, clear, cards };
 }
 
+test('the homepage sign-in link reaches the account page before JavaScript initializes', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const link = html.match(/<a\b[^>]*\bid="googleLoginBtn"[^>]*>/)?.[0];
+  assert.ok(link, 'the sign-in control must support native navigation');
+  assert.match(link, /\bhref="\/account\/"/);
+});
+
 test('homepage search is case-insensitive, recovers from no results, and clears back to all apps with focus', async () => {
   const app = homeFixture();
   assert.equal(app.document.getElementById('appSearchCount').textContent, '3 apps to choose from');

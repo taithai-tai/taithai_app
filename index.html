@@ -38,10 +38,9 @@
     .brand-name { font-size: 1.125rem; font-weight: 500; letter-spacing: -.02em; }
     .brand-dot { color: var(--accent); }
     .header-actions { display: flex; align-items: center; gap: 24px; }
-    .google-login-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 0.875rem; font-weight: 500; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
+    .google-login-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 0.875rem; font-weight: 500; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
     .google-login-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
     .google-login-btn:hover { background: var(--raised); border-color: var(--text-muted); }
-    .google-login-btn:disabled { cursor: wait; }
     .lang-switch { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--raised); }
     .lang-btn { min-width: 44px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--text-mid); font-size: 0.875rem; transition: background 160ms var(--ease), color 160ms var(--ease); }
     .lang-btn.active { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px #0000000a; }
@@ -185,10 +184,10 @@
       <div class="header-actions">
 
 
-        <button id="googleLoginBtn" class="google-login-btn" type="button">
+        <a id="googleLoginBtn" class="google-login-btn" href="/account/">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
-          <span id="loginBtnText">Sign in with email</span>
-        </button>
+          <span id="loginBtnText">Sign in</span>
+        </a>
 
         <div id="userProfileBar" class="user-profile-bar" style="display: none;">
           <img id="userAvatar" class="user-avatar" src="" alt="" />
@@ -220,7 +219,7 @@
           <div class="welcome-text">
             <div class="welcome-title" id="welcomeGreeting">บัญชี</div>
             <p id="welcomeEmail"></p>
-            <span class="status-online"><span id="authStatusText">Logged in with Google</span></span>
+            <span class="status-online"><span id="authStatusText">Signed in to Taithai</span></span>
           </div>
         </div>
 
@@ -440,13 +439,12 @@
 
         footerLeft: `Taithai Apps · <span id="yearInline"></span>`,
         footerRight: "Small tools, by Taithai",
-        loginBtnText: "Sign in with email",
+        loginBtnText: "Sign in",
         logoutBtnText: "Sign out",
         welcomePrefix: "Account · ",
-        statusOnlineText: "Logged in with Google",
-        loginSuccessToast: "Signed in with Google",
-        logoutSuccessToast: "Logged out successfully.",
-        loginFailedToast: "Login failed. Please try again."
+        statusOnlineText: "Signed in to Taithai",
+        loginSuccessToast: "Signed in to Taithai",
+        logoutSuccessToast: "Logged out successfully."
       },
       th: {
         htmlLang: "th",
@@ -500,13 +498,12 @@
 
         footerLeft: `Taithai Apps · <span id="yearInline"></span>`,
         footerRight: "เครื่องมือเล็ก ๆ ที่สร้างโดย Taithai",
-        loginBtnText: "เข้าสู่ระบบด้วยอีเมล",
+        loginBtnText: "ลงชื่อเข้าใช้",
         logoutBtnText: "ออกจากระบบ",
         welcomePrefix: "บัญชี · ",
         statusOnlineText: "เชื่อมต่อบัญชี Taithai แล้ว",
-        loginSuccessToast: "เข้าสู่ระบบด้วยอีเมล แล้ว",
-        logoutSuccessToast: "ออกจากระบบเรียบร้อยแล้ว",
-        loginFailedToast: "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+        loginSuccessToast: "ลงชื่อเข้าใช้แล้ว",
+        logoutSuccessToast: "ออกจากระบบเรียบร้อยแล้ว"
       }
     };
 
@@ -608,7 +605,7 @@
 
   <script src="./local-auth-bridge.js"></script>
   <script type="module">
-    import { loginWithGoogle, logout, subscribeAuth } from "./firebase-auth.js?v=20260725-2";
+    import { auth, openSignIn, logout, subscribeAuth } from "/assets/taithai-auth.js";
 
     const loginBtn = document.getElementById("googleLoginBtn");
     const logoutBtn = document.getElementById("logoutBtn");
@@ -623,20 +620,21 @@
     const welcomeGreeting = document.getElementById("welcomeGreeting");
     const welcomeEmail = document.getElementById("welcomeEmail");
 
-    loginBtn.addEventListener("click", async () => {
+    async function showHomeSignIn(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
       try {
-        loginBtn.style.opacity = "0.7";
-        loginBtn.disabled = true;
-        const user = await loginWithGoogle();
+        const user = await openSignIn();
         if (user) showToast(i18n[currentLang].loginSuccessToast);
-      } catch (err) {
-        console.error("Google Login Error:", err);
-        showToast(i18n[currentLang].loginFailedToast);
-      } finally {
-        loginBtn.style.opacity = "1";
-        loginBtn.disabled = false;
+      } catch {
+        window.location.assign(loginBtn.href);
       }
-    });
+    }
+
+    // The link opens the account page until the in-page form can respond to a click.
+    Promise.all([auth.authStateReady(), import("/assets/taithai-sign-in.js")])
+      .then(() => loginBtn.addEventListener("click", showHomeSignIn))
+      .catch(() => { /* The account link remains available. */ });
 
     logoutBtn.addEventListener("click", async () => {
       try {
