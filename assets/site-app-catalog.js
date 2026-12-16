@@ -34,7 +34,14 @@ const linktreeLauncher = Object.freeze({
   fixedVisibility: 'public',
   aliases: Object.freeze(['รวมลิงก์', 'link in bio', 'profile links'])
 });
-const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher]);
+const freshDeckLauncher = Object.freeze({
+  id: 'freshdeck',
+  name: Object.freeze({ th: 'FreshDeck สำหรับ Windows', en: 'FreshDeck for Windows' }),
+  href: '/freshdeck/',
+  fixedVisibility: 'public',
+  aliases: Object.freeze(['freshdeck', 'windows'])
+});
+const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher]);
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
   shortlinks: 'shortlinks', 'movie-poster': 'movie-memory', 'analyze-movie-ticket': 'movie-memory',

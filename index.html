@@ -57,7 +57,14 @@
     .hero h1 .hi { color: var(--accent); }
     html[lang="th"] .hero h1 { font-size: clamp(36px, 4.1vw, 52px); line-height: 1.35; letter-spacing: 0; }
     .hero p { max-width: 440px; color: var(--text-mid); font-size: 1.125rem; line-height: 1.7; }
-    .hero-actions { margin-top: 32px; display: flex; }
+    .hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-actions .deck-download { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; text-align:left; }
+    .deck-download .icon { color: var(--accent); width: 21px; height: 21px; }
+    .deck-download strong, .deck-download small { display:block; line-height:1.35; }
+    .deck-download strong { font-size:.9rem; font-weight:600; }
+    .deck-download small { font-size:.76rem; opacity:.82; }
+    .hero-actions .deck-download:is(:hover,:focus-visible) { border-color:var(--accent); box-shadow:0 3px 12px #0001; }
+    @media(max-width:510px){.hero-actions > a { width:100%; justify-content:center; }}
     .browse-button { min-height: 48px; display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: background 160ms var(--ease); }
     .browse-button:hover { background: var(--accent); color: #fff; }
     .toolkit { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
@@ -225,7 +232,9 @@
 
         <h1 id="heroTitle"></h1>
         <p id="heroDesc"></p>
-        <div class="hero-actions"><a class="browse-button" href="#apps"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span id="browseLabel">Explore the apps</span></a></div>
+        <div class="hero-actions"><a class="browse-button" href="#apps"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span id="browseLabel">Explore the apps</span></a>
+          <a class="deck-download" href="./freshdeck/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span><strong id="deckLabel">Download FreshDeck</strong><small>Windows 10 / 11</small></span></a>
+        </div>
         </div>
         <nav class="toolkit" aria-labelledby="toolkitLabel" hidden>
           <div class="toolkit-header"><span id="toolkitLabel">A few things you can do</span><span class="toolkit-address">taithai.app</span></div>
@@ -233,7 +242,6 @@
             <a class="toolkit-item" href="./temporary%20chat/"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><span id="quickChat">Start a chat</span></a>
             <a class="toolkit-item" href="./QR%20Code%20Generator%20/"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg><span id="quickQr">Make a QR code</span></a>
             <a class="toolkit-item" href="./Movie-Memory/"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg><span id="quickMovie">Save a movie</span></a>
-            <a class="toolkit-item" href="./freshdeck/"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>FreshDeck by taithai.app ↓</span></a>
             <a class="toolkit-item" href="./Chordly/"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg><span id="quickMusic">Play a song</span></a>
           </div>
         </nav>
@@ -341,7 +349,7 @@
           <div class="app-card-footer"><span class="app-tag" id="appTag7"></span></div>
         </a>
         <a class="app-card" href="./freshdeck/">
-          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></div>
+          <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
           <div><h3 class="app-name">FreshDeck by taithai.app</h3>
             <div class="app-desc" id="deckDesc">Set up your Windows apps in one queue.</div></div>
           <div class="app-card-footer"><span class="app-tag" id="deckGo">Download for Windows →</span></div>
@@ -534,6 +542,7 @@
       if (activeUser) document.getElementById("welcomeGreeting").textContent = t.welcomePrefix + (activeUser.displayName || activeUser.email || "User");
 
       document.documentElement.lang = t.htmlLang;
+      document.getElementById("deckLabel").textContent = t.htmlLang === "th" ? "ดาวน์โหลด FreshDeck" : "Download FreshDeck";
       document.title = t.pageTitle;
 
       document.getElementById("heroBadge").textContent = t.heroBadge;
@@ -577,8 +586,8 @@
       document.getElementById("appName9").textContent = t.appName9;
       document.getElementById("appDesc9").textContent = t.appDesc9;
       document.getElementById("appTag9").textContent = t.appTag9;
-      document.getElementById("deckDesc").textContent = t.appTag8 === "ดนตรี" ? "เลือกชุดแอปแล้วติดตั้งบนคอมใหม่ในครั้งเดียว" : "Set up your Windows apps in one queue.";
-      document.getElementById("deckGo").textContent = t.appTag8 === "ดนตรี" ? "ดาวน์โหลดสำหรับ Windows →" : "Download for Windows →";
+      document.getElementById("deckDesc").textContent = t.htmlLang === "th" ? "เลือกชุดแอปแล้วติดตั้งบนคอมใหม่ในครั้งเดียว" : "Set up your Windows apps in one queue.";
+      document.getElementById("deckGo").textContent = t.htmlLang === "th" ? "ดาวน์โหลดสำหรับ Windows →" : "Download for Windows →";
       document.getElementById("appName10").textContent = t.appName10;
       document.getElementById("appDesc10").textContent = t.appDesc10;
       document.getElementById("appTag10").textContent = t.appTag10;
