@@ -233,6 +233,7 @@
             <a class="toolkit-item" href="./temporary%20chat/"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><span id="quickChat">Start a chat</span></a>
             <a class="toolkit-item" href="./QR%20Code%20Generator%20/"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg><span id="quickQr">Make a QR code</span></a>
             <a class="toolkit-item" href="./Movie-Memory/"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg><span id="quickMovie">Save a movie</span></a>
+            <a class="toolkit-item" href="./freshdeck/"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>FreshDeck ↓</span></a>
             <a class="toolkit-item" href="./Chordly/"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg><span id="quickMusic">Play a song</span></a>
           </div>
         </nav>
@@ -338,6 +339,12 @@
             <div class="app-desc" id="appDesc7"></div>
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag7"></span></div>
+        </a>
+        <a class="app-card" href="./freshdeck/">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></div>
+          <div><h3 class="app-name">FreshDeck by taithai</h3>
+            <div class="app-desc" id="deckDesc">Set up your Windows apps in one queue.</div></div>
+          <div class="app-card-footer"><span class="app-tag" id="deckGo">Download for Windows →</span></div>
         </a>
         <a class="app-card" href="./Chordly/">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg></div>
@@ -570,6 +577,8 @@
       document.getElementById("appName9").textContent = t.appName9;
       document.getElementById("appDesc9").textContent = t.appDesc9;
       document.getElementById("appTag9").textContent = t.appTag9;
+      document.getElementById("deckDesc").textContent = t.appTag8 === "ดนตรี" ? "เลือกชุดแอปแล้วติดตั้งบนคอมใหม่ในครั้งเดียว" : "Set up your Windows apps in one queue.";
+      document.getElementById("deckGo").textContent = t.appTag8 === "ดนตรี" ? "ดาวน์โหลดสำหรับ Windows →" : "Download for Windows →";
       document.getElementById("appName10").textContent = t.appName10;
       document.getElementById("appDesc10").textContent = t.appDesc10;
       document.getElementById("appTag10").textContent = t.appTag10;
