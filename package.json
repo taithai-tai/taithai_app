@@ -15,6 +15,8 @@
     "test:site:rules": "node --test scripts/test-site-rules.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-thai": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
     "@supabase/supabase-js": "2.112.4",
     "@vercel/functions": "^3.11.3",
     "next": "16.3.3",

@@ -56,6 +56,43 @@ if (page === 'support') import('./site-support.js').catch(() => { const status =
 if (page === 'home') {
   const search=document.getElementById('appSearch'), clear=document.getElementById('clearAppSearch');
   const cards=[...document.querySelectorAll('.apps-grid > .app-card')];
+  const filters = [...document.querySelectorAll('[data-category-filter]')];
+  let category = 'all';
+  const themeSwitch = document.getElementById('themeSwitch');
+  function updateControls() {
+    search.placeholder = say('กรองชื่อหรือคำอธิบาย', 'Filter by name or description');
+    if (!themeSwitch) return;
+    const dark = document.documentElement.dataset.theme === 'dark';
+    themeSwitch.setAttribute('aria-checked', String(dark));
+    themeSwitch.setAttribute('aria-label', say('โหมดมืด', 'Dark mode'));
+    themeSwitch.title = dark ? say('ใช้โหมดสว่าง', 'Switch to light mode') : say('ใช้โหมดมืด', 'Switch to dark mode');
+  }
+  themeSwitch?.addEventListener('click', () => {
+    preferences.set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
+    updateControls();
+  });
+  window.addEventListener('taithai:preferences', updateControls);
+  updateControls();
+
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      category = button.dataset.categoryFilter;
+      rememberSearch();
+    });
+  }
+  if (window.matchMedia?.('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const key of document.querySelectorAll('.toolkit-item')) {
+      key.addEventListener('pointermove', event => {
+        const box = key.getBoundingClientRect();
+        key.style.setProperty('--light-x', (event.clientX - box.left) + 'px');
+        key.style.setProperty('--light-y', (event.clientY - box.top) + 'px');
+      });
+      key.addEventListener('pointerleave', () => {
+        key.style.removeProperty('--light-x');
+        key.style.removeProperty('--light-y');
+      });
+    }
+  }
   const recentNav = document.getElementById('recentApps');
   const recentLinks = document.getElementById('recentAppLinks');
   const historyKey = 'taithai.recentPublicTools.v1';
@@ -77,7 +114,7 @@ if (page === 'home') {
       links.push(link);
     }
     recentLinks.replaceChildren(...links);
-    recentNav.hidden = !links.length || !!search.value.trim() || document.getElementById('appDirectory').dataset.catalogPending !== 'false';
+    recentNav.hidden = !links.length || category !== 'all' || !!search.value.trim() || document.getElementById('appDirectory').dataset.catalogPending !== 'false';
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a');
@@ -92,20 +129,34 @@ if (page === 'home') {
     showRecent(); search.focus();
   });
   function rememberSearch() {
-    window.history?.replaceState({...window.history.state, directoryQuery:search.value.slice(0,100)}, '');
+    window.history?.replaceState({...window.history.state, directoryQuery:search.value.slice(0,100), directoryCategory:category}, '');
     filterApps();
   }
   function restoreSearch() {
+    category = window.history?.state?.directoryCategory || 'all';
     search.value = typeof window.history?.state?.directoryQuery === 'string' ? window.history.state.directoryQuery : '';
     filterApps();
   }
   function filterApps(){
     const term=search.value.trim().toLocaleLowerCase(), pending=document.getElementById('appDirectory').dataset.catalogPending==='true';
-    const available=cards.filter(card=>card.dataset.catalogVisible!=='false');let count=0;
-    for(const card of cards){card.hidden=pending||card.dataset.catalogVisible==='false'||!card.textContent.toLocaleLowerCase().includes(term);if(!card.hidden)count++;}
+    const available = cards.filter(card => card.dataset.catalogVisible !== 'false');
+    const groups = new Set(available.map(card => card.dataset.category));
+    if (!pending && !groups.has(category)) category = 'all';
+    for (const filter of filters) {
+      const key = filter.dataset.categoryFilter;
+      filter.hidden = pending || !available.length || (key !== 'all' && !groups.has(key));
+      filter.setAttribute('aria-pressed', String(key === category));
+    }
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = pending || card.dataset.catalogVisible === 'false'
+        || (category !== 'all' && card.dataset.category !== category)
+        || !card.textContent.toLocaleLowerCase().includes(term);
+      if (!card.hidden) count++;
+    }
     showRecent();
     clear.hidden=!term;search.disabled=pending||available.length===0;document.getElementById('appSearchEmpty').hidden=pending||available.length===0||count>0;
-    document.getElementById('appSearchCount').textContent=pending?say('กำลังโหลดรายการแอป','Loading the app collection'):term?say(`พบ ${count} จาก ${available.length} แอป`,`${count} of ${available.length} apps`):say(`${available.length} แอป พร้อมให้เลือกใช้`,`${available.length} apps to choose from`);
+    document.getElementById('appSearchCount').textContent=pending?say('กำลังโหลดรายการแอป','Loading the app collection'):term || category !== 'all' ? say(`พบ ${count} จาก ${available.length} แอป`,`${count} of ${available.length} apps`):say(`${available.length} แอป พร้อมให้เลือกใช้`,`${available.length} apps to choose from`);
   }
   search.addEventListener('input',rememberSearch);clear.addEventListener('click',()=>{search.value='';rememberSearch();search.focus();});
   window.addEventListener('pageshow',restoreSearch); restoreSearch();

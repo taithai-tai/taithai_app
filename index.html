@@ -10,162 +10,8 @@
   <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#151616" media="(prefers-color-scheme: dark)" />
   <style>
-    /* Unslop direction: a personal workbench. Quiet graphite, terracotta, useful tools.
-       Design pass informed by unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
-    :root {
-      color-scheme: light dark;
-      --bg: #faf9f7; --surface: #ffffff; --raised: #f1f0ed;
-      --text: #242522; --text-mid: #595b55; --text-muted: #6b6e66;
-      --border: #dedfd9; --accent: #a74128; --accent-soft: #f7e9e2;
-      --focus: #a74128; --radius: 16px;
-      --ease: cubic-bezier(.22, 1, .36, 1);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
-    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif; font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    button { font: inherit; cursor: pointer; }
-    a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-    .skip-link { position: fixed; top: 8px; left: 16px; z-index: 200; padding: 8px 16px; background: var(--text); color: var(--bg); border-radius: 8px; transform: translateY(-150%); }
-    .skip-link:focus { transform: translateY(0); }
-    .icon { display: block; width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-    .header-inner, .wrapper, .footer-inner { max-width: 1200px; margin: 0 auto; padding-inline: 32px; }
-    header { border-bottom: 1px solid var(--border); background: var(--bg); }
-    .header-inner { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
-    .brand-logo { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-size: 1.5rem; font-weight: 500; line-height: 1; letter-spacing: -.04em; }
-    .brand-name { font-size: 1.125rem; font-weight: 500; letter-spacing: -.02em; }
-    .brand-dot { color: var(--accent); }
-    .header-actions { display: flex; align-items: center; gap: 24px; }
-    .google-login-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 0.875rem; font-weight: 500; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
-    .google-login-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-    .google-login-btn:hover { background: var(--raised); border-color: var(--text-muted); }
-    .lang-switch { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--raised); }
-    .lang-btn { min-width: 44px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--text-mid); font-size: 0.875rem; transition: background 160ms var(--ease), color 160ms var(--ease); }
-    .lang-btn.active { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px #0000000a; }
-    .user-profile-bar { align-items: center; gap: 12px; }
-    .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-    .user-info-text { display: flex; flex-direction: column; line-height: 1.4; min-width: 0; }
-    .user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 500; }
-    .user-email { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--text-muted); }
-    .logout-btn { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-mid); font-size: 0.875rem; }
-    .logout-btn:hover { background: var(--raised); }
-    .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; padding: 80px 0 64px; }
-    .hero-badge { margin-bottom: 24px; font-size: 0.875rem; color: var(--text-mid); }
-    .hero h1 { font-size: clamp(40px, 4.7vw, 60px); font-weight: 500; line-height: 1.12; letter-spacing: -.04em; margin-bottom: 24px; }
-    .hero h1 .hi { color: var(--accent); }
-    html[lang="th"] .hero h1 { font-size: clamp(36px, 4.1vw, 52px); line-height: 1.35; letter-spacing: 0; }
-    .hero p { max-width: 440px; color: var(--text-mid); font-size: 1.125rem; line-height: 1.7; }
-    .hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-actions .deck-download { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; text-align:left; }
-    .deck-download .icon { color: var(--accent); width: 21px; height: 21px; }
-    .deck-download strong, .deck-download small { display:block; line-height:1.35; }
-    .deck-download strong { font-size:.9rem; font-weight:600; }
-    .deck-download small { font-size:.76rem; opacity:.82; }
-    .hero-actions .deck-download:is(:hover,:focus-visible) { border-color:var(--accent); box-shadow:0 3px 12px #0001; }
-    @media(max-width:510px){.hero-actions > a { width:100%; justify-content:center; }}
-    .browse-button { min-height: 48px; display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: background 160ms var(--ease); }
-    .browse-button:hover { background: var(--accent); color: #fff; }
-    .toolkit { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-    .toolkit-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; color: var(--text-mid); font-size: 0.875rem; }
-    .toolkit-address { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-muted); font-size: 0.75rem; }
-    .toolkit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .toolkit-item { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 32px; min-height: 140px; padding: 20px; border-radius: 8px; background: var(--raised); color: var(--text-mid); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: background 160ms var(--ease), color 160ms var(--ease); }
-    .toolkit-item:hover { background: var(--accent-soft); color: var(--accent); }
-    .toolkit-item:first-child { background: #b64c31; color: #fff; }
-    .toolkit-item:first-child:hover { background: #a74128; }
-    .toolkit-item .icon { width: 24px; height: 24px; }
-    .welcome-user-card { max-width: 440px; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; background: var(--surface); }
-    .welcome-avatar-wrap { display: flex; }
-    .welcome-avatar-wrap img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .welcome-text { min-width: 0; }
-    .welcome-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
-    .hero .welcome-text p { font-size: 0.75rem; overflow-wrap: anywhere; }
-    .hero.hero-tools-empty { grid-template-columns: 1fr; }
-    .status-online { font-size: 0.75rem; color: var(--text-muted); }
-    .stats-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; border-top: 1px solid var(--border); padding-top: 24px; margin-bottom: 48px; }
-    .stat-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--text-muted); }
-    .stat-num { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
-    #updatedTodayLabel { font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-    .section-label { font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; }
-    html[lang="th"] .section-label { letter-spacing: 0; }
-    .section-note { color: var(--text-muted); font-size: 0.875rem; }
-    .apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 80px; }
-    .app-card { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; min-height: 252px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; color: inherit; background: var(--surface); text-decoration: none; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
-    .app-card:hover { border-color: var(--text-muted); background: var(--raised); }
-    .app-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; color: var(--text-mid); }
-    .app-name { margin-bottom: 8px; font-size: 1.125rem; line-height: 1.4; font-weight: 500; }
-    .app-desc { font-size: 1rem; line-height: 1.6; color: var(--text-mid); }
-    .app-card-footer { margin-top: auto; display: flex; align-items: center; gap: 8px; width: 100%; }
-    .app-tag { color: var(--text-muted); font-size: 0.75rem; }
-    .private-app-card .app-card-footer .icon { width: 16px; height: 16px; color: var(--text-muted); }
-    .site-home .meemon-launcher .app-icon { background: #292143; color: #d6b8fa; }
+    [hidden] { display: none !important; }
     .meemon-pixel-icon { width: 3px; height: 3px; background: currentColor; transform: translate(-6px, -6px); box-shadow: 3px 0, 9px 0, 12px 0, 0 3px, 3px 3px, 6px 3px, 9px 3px, 12px 3px, 0 6px, 6px 6px, 12px 6px, 0 9px, 3px 9px, 6px 9px, 9px 9px, 12px 9px, 3px 12px, 9px 12px; }
-    footer { border-top: 1px solid var(--border); }
-    .footer-inner { min-height: 96px; padding-block: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-    .footer-left, .footer-right { font-size: 0.875rem; color: var(--text-muted); }
-    .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 150; max-width: calc(100vw - 32px); width: max-content; padding: 12px 20px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 0.875rem; opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
-    .toast.show { transform: translate(-50%, 0); opacity: 1; }
-    @media (min-width: 1000px) { .app-card:last-child { grid-column: 1 / -1; min-height: auto; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; } .app-card:last-child .app-card-footer { margin: 0; } .app-card:last-child .app-name { margin-bottom: 4px; } }
-    @media (max-width: 900px) { .hero { gap: 32px; } .toolkit { padding: 20px; } .toolkit-item { min-height: 128px; padding: 16px; } .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .header-actions { gap: 12px; } }
-    @media (max-width: 680px) {
-      .header-inner, .wrapper, .footer-inner { padding-inline: 20px; }
-      .header-inner { min-height: 80px; padding-block: 16px; flex-wrap: wrap; gap: 12px; }
-      .brand-name { font-size: 1rem; }
-      .header-actions { margin-left: auto; gap: 8px; }
-      .google-login-btn { width: 44px; justify-content: center; padding: 8px; }
-      #loginBtnText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-      .user-info-text { display: none; }
-      .user-profile-bar { gap: 8px; } .user-avatar { width: 32px; height: 32px; }
-      .logout-btn { padding-inline: 8px; font-size: 0.75rem; }
-      .hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 0 32px; }
-      .hero h1 { font-size: clamp(36px, 8.5vw, 48px); line-height: 1.15; letter-spacing: -.03em; }
-      html[lang="th"] .hero h1 { font-size: clamp(32px, 7.8vw, 42px); }
-      .hero-badge { margin-bottom: 20px; }
-      .hero p { font-size: 1rem; max-width: 100%; }
-      .hero-actions { margin-top: 24px; }
-      .toolkit { padding: 20px; } .toolkit-header { margin-bottom: 16px; }
-      .toolkit-item { min-height: 104px; gap: 20px; padding: 16px; }
-      .stats-bar { margin-bottom: 32px; padding-top: 20px; }
-      .section-head { align-items: flex-start; gap: 8px; flex-direction: column; }
-      .section-label { font-size: 1.5rem; }
-      .apps-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 48px; }
-      .app-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px 16px; min-height: auto; padding: 20px; }
-      .app-card-footer { grid-column: 2; }
-      .app-name { font-size: 1.125rem; margin-bottom: 8px; }
-      .app-desc { font-size: 1rem; }
-      .footer-inner { min-height: 104px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 4px; }
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #151616; --surface: #1c1d1d; --raised: #252726; --text: #eeeFEB; --text-mid: #b4b8b0; --text-muted: #a0a59b; --border: #353835; --accent: #f2a188; --accent-soft: #33251f; --focus: #f2a188; }
-      .toolkit-item:first-child { background: #b64c31; color: #fff; }
-      .browse-button:hover { background: #f2a188; color: #242522; }
-    }
-    @media (prefers-contrast: more) { :root { --border: #767a71; } .app-card, .toolkit, .google-login-btn { border-width: 2px; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-    .app-search{margin:0 0 24px}.app-search label{display:block;font-size:14px;color:var(--text-mid);margin-bottom:8px}.app-search-control{display:flex;gap:8px}.app-search input{width:100%;min-height:48px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit}.app-search button{min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface);white-space:nowrap}.app-search p{font-size:14px;color:var(--text-muted);margin-top:8px}.app-search-empty{padding:24px;border:1px solid var(--border);border-radius:12px;margin-bottom:32px;color:var(--text-mid)}[hidden]{display:none!important}
-    .portal-menu { position:relative; }
-    .portal-menu summary { display:flex; align-items:center; min-height:44px; cursor:pointer; list-style:none; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; }
-    .portal-menu summary::-webkit-details-marker { display:none; }
-    .portal-menu summary::after { content:'⌄'; padding-inline-start:12px; }
-    .portal-menu-links { position:absolute; top:calc(100% + 8px); right:0; width:240px; padding:8px; border:1px solid var(--border); border-radius:12px; background:var(--surface); z-index:120; box-shadow:0 8px 24px #0001; }
-    .portal-menu-links a { display:block; text-decoration:none; padding:12px; border-radius:8px; font-size:14px; color:var(--text); }
-    .portal-menu-links a:hover { background:var(--raised); }
-    .home-footer-links { display:flex; gap:20px; flex-wrap:wrap; }
-    .home-footer-links a { color:var(--text-mid); font-size:14px; }
-    .site-consent{position:fixed;bottom:16px;left:16px;z-index:150;width:min(480px,calc(100vw - 32px));padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 8px 32px #0002;font-size:14px;line-height:1.6}
-    .site-consent p{margin:8px 0;color:var(--text-mid)}.site-consent .button-row{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}.site-consent .button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px}.site-consent a{font-size:13px;color:var(--accent)}
-    @media(max-width:680px){.header-inner{column-gap:8px}.header-actions{gap:8px;flex-wrap:wrap}.portal-menu summary{padding:8px}.portal-menu summary::after{padding-inline-start:8px}.brand-name{font-size:14px}.brand-logo{width:32px;height:32px}.brand{gap:8px}.header-inner{padding-inline:16px}.google-login-btn{width:40px}.lang-btn{min-width:36px}.lang-switch{padding:2px}}
-    @media(max-width:680px){.header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.header-actions{display:contents}.brand{grid-column:1;grid-row:1}.portal-menu{grid-column:2;grid-row:1}.google-login-btn,.user-profile-bar{grid-column:1;grid-row:2;width:max-content;max-width:100%;justify-content:flex-start}.lang-switch{grid-column:2;grid-row:2}#loginBtnText{position:static;clip-path:none;width:auto;height:auto;white-space:normal;font-size:14px}.google-login-btn{padding:8px 12px}}
-    #recentApps { margin: 0 0 20px; }
-    .recent-app-actions, #recentAppLinks { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    .recent-app-actions { margin-top:6px; }
-    #recentApps a, #clearRecentApps { font:inherit; font-size:.84rem; color:var(--text); padding:8px 12px; }
-    #recentApps a { border:1px solid var(--border); border-radius:24px; }
-    #clearRecentApps { background:transparent; border:0; text-decoration:underline; cursor:pointer; }
   </style>
   <link rel="stylesheet" href="/assets/site-theme.css"><link rel="stylesheet" href="/assets/site-motion.css"><script type="module" src="/assets/site-motion.js"></script>
   <link rel="stylesheet" href="/assets/site-soft-dashboard.css">
@@ -205,7 +51,11 @@
           <button id="logoutBtn" class="logout-btn" type="button">Sign out</button>
         </div>
 
-        <div class="lang-switch" role="group" aria-label="Language">
+        <button class="theme-switch" type="button" role="switch" id="themeSwitch" aria-label="Dark mode" aria-checked="false">
+              <svg aria-hidden="true" class="icon day-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m7-1-2 3m5 6h-2m-1 7-2-2m-5 3v2m-5-5-2 2m-1-7H2m3-7 2 2"/></svg>
+              <svg aria-hidden="true" class="icon night-icon" viewBox="0 0 24 24"><path d="M20.8 13a9 9 0 1 1-10-10A7.5 7.5 0 0 0 20.8 13Z"/></svg>
+            </button>
+            <div class="lang-switch" role="group" aria-label="Language">
           <button class="lang-btn active" id="langEnBtn" type="button" onclick="setLanguage('en')" aria-pressed="true">EN</button>
           <button class="lang-btn" id="langThBtn" type="button" onclick="setLanguage('th')" aria-pressed="false">ไทย</button>
         </div>
@@ -237,42 +87,78 @@
         </div>
         </div>
         <nav class="toolkit" aria-labelledby="toolkitLabel" hidden>
-          <div class="toolkit-header"><span id="toolkitLabel">A few things you can do</span><span class="toolkit-address">taithai.app</span></div>
+          <div class="toolkit-header"><span id="toolkitLabel">A few things you can do</span><span class="speaker" aria-hidden="true"></span></div>
           <div class="toolkit-grid">
-            <a class="toolkit-item" href="./temporary%20chat/"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><span id="quickChat">Start a chat</span></a>
-            <a class="toolkit-item" href="./QR%20Code%20Generator%20/"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg><span id="quickQr">Make a QR code</span></a>
-            <a class="toolkit-item" href="./Movie-Memory/"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg><span id="quickMovie">Save a movie</span></a>
-            <a class="toolkit-item" href="./Chordly/"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg><span id="quickMusic">Play a song</span></a>
+            <a class="toolkit-item" href="./temporary%20chat/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#5626c8" stroke-linecap="round">
+                <defs><linearGradient id="talk" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#d2bfff"/><stop offset=".6" stop-color="#9160f9"/><stop offset="1" stop-color="#5626c8"/></linearGradient></defs>
+                <g transform="rotate(-9 40 40)">
+                <path id="bubble" d="M9 36C9 17 24 9 41 9S73 18 73 36 56 62 37 62l-15 8q-4 2-4-3l2-12Q9 49 9 36Z"/>
+                <use href="#bubble" fill="url(#talk)" transform="translate(0 -4)"/>
+                <path d="M16 24Q24 8 45 9" fill="none" stroke="white" stroke-width="3" opacity=".52"/>
+                <g fill="white"><circle cx="25" cy="32" r="4.7"/><circle cx="41" cy="32" r="4.7"/><circle cx="57" cy="32" r="4.7"/></g></g>
+              </svg>
+              <span id="quickChat">Start a chat</span></a>
+            <a class="toolkit-item" href="./QR%20Code%20Generator%20/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#067369" stroke-linecap="round">
+                <defs><linearGradient id="code" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#95edd7"/><stop offset=".6" stop-color="#40bda9"/><stop offset="1" stop-color="#067369"/></linearGradient></defs>
+                <g transform="rotate(9 40 40)">
+                <rect x="8" y="10" width="64" height="64" rx="16"/>
+                <rect x="8" y="5" width="64" height="64" rx="16" fill="url(#code)" stroke="#dcfff5" stroke-width="1.4"/>
+                <path d="M17 21Q18 13 27 13H50" fill="none" stroke="white" opacity=".37" stroke-width="2"/>
+                <g stroke="#fff" fill="none" stroke-width="5"><rect x="21" y="18" width="14" height="14" rx="3"/><rect x="45" y="18" width="14" height="14" rx="3"/><rect x="21" y="42" width="14" height="14" rx="3"/><path d="M45 43h3v5h10v-5m0 13h-8m-6 0h.1"/></g></g>
+              </svg>
+              <span id="quickQr">Make a QR code</span></a>
+            <a class="toolkit-item" href="./Movie-Memory/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#c74343" stroke-linecap="round">
+                <defs><linearGradient id="cinema" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#ffcbb8"/><stop offset=".6" stop-color="#fe8769"/><stop offset="1" stop-color="#c74343"/></linearGradient></defs>
+                <g transform="rotate(-6 40 40)">
+                <rect x="8" y="26" width="64" height="47" rx="12"/>
+                <rect x="8" y="23" width="64" height="46" rx="12" fill="url(#cinema)"/>
+                <path d="M35 40q0-3 3-2l13 8q3 2 0 4l-13 8q-3 2-3-2Z" fill="white"/>
+                <g transform="rotate(-11 8 24)"><rect x="8" y="11" width="64" height="15" rx="5" fill="#43375a"/><path d="M14 11h10l8 15H22zm20 0h10l8 15H42zm20 0h10l7 14h-9z" fill="#fff5ec"/><path d="M13 13H67" stroke="white" opacity=".5" stroke-width="2"/></g></g>
+              </svg>
+              <span id="quickMovie">Save a movie</span></a>
+            <a class="toolkit-item" href="./Chordly/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#2944b3" stroke-linecap="round">
+                <defs><linearGradient id="chords" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#a7dfff"/><stop offset=".6" stop-color="#568efb"/><stop offset="1" stop-color="#2944b3"/></linearGradient></defs>
+                <g transform="rotate(6 40 40)">
+                <path id="pair" d="M23 24q0-6 6-7L59 6q6-2 6 4v41c0 16-26 22-26 7q0-11 17-13V26l-24 8v27C32 77 6 82 6 67q0-11 17-13Z"/>
+                <use href="#pair" fill="url(#chords)" transform="translate(0 -4)"/>
+                <path d="m28 22 1-4 29-10M11 64q1-6 8-7m26-2q1-5 8-6" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>
+              </svg>
+              <span id="quickMusic">Play a song</span></a>
           </div>
         </nav>
       </section>
 
-      <div class="stats-bar" aria-label="App collection summary">
-        <div class="stat-pill">
-          <span class="stat-num">—</span>
-          <span id="totalAppsLabel"></span>
-        </div>
-        <div class="stat-pill">
-          <span id="updatedTodayLabel"></span>
-        </div>
-      </div>
-
       <div class="section-head" id="apps">
         <h2 class="section-label" id="gridLabel"></h2>
-        <p class="section-note" id="gridNote">Pick a tool. Get on with your day.</p>
+        <div class="stat-pill"><span class="stat-num">—</span> <span id="totalAppsLabel" class="visually-hidden"></span></div>
+        <p class="section-note visually-hidden" id="gridNote"></p>
+        <span id="updatedTodayLabel"></span>
       </div>
 
       <nav id="recentApps" aria-labelledby="recentAppsTitle" hidden>
         <strong id="recentAppsTitle" data-th="เปิดล่าสุดบนเครื่องนี้" data-en="Recent on this device">Recent on this device</strong>
         <div class="recent-app-actions"><span id="recentAppLinks"></span><button type="button" id="clearRecentApps" data-th="ล้างรายการ" data-en="Clear history">Clear history</button></div>
       </nav>
-      <div class="app-search"><label for="appSearch" data-th="ค้นหาแอป" data-en="Find an app">Find an app</label><div class="app-search-control"><svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="appSearch" type="search" autocomplete="off" aria-controls="appDirectory" /><button type="button" id="clearAppSearch" hidden data-th="ล้างคำค้น" data-en="Clear search">Clear search</button></div><p id="appSearchCount" role="status" aria-live="polite"></p></div>
+      <div class="directory-controls">
+        <div class="category-switch" role="group" aria-labelledby="gridLabel">
+          <button type="button" data-category-filter="all" aria-pressed="true" data-th="ทั้งหมด" data-en="All">All</button>
+          <button type="button" data-category-filter="share" aria-pressed="false" data-th="สื่อสาร" data-en="Social">Social</button>
+          <button type="button" data-category-filter="tools" aria-pressed="false" data-th="เครื่องมือ" data-en="Tools">Tools</button>
+          <button type="button" data-category-filter="work" aria-pressed="false" data-th="งาน" data-en="Work">Work</button>
+          <button type="button" data-category-filter="play" aria-pressed="false" data-th="บันเทิง" data-en="Leisure">Leisure</button>
+        </div>
+        <div class="app-search"><label for="appSearch" data-th="ค้นหาแอป" data-en="Find an app">Find an app</label><div class="app-search-control"><svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="appSearch" type="search" autocomplete="off" maxlength="100" aria-controls="appDirectory" /><button type="button" id="clearAppSearch" hidden data-th="ล้างคำค้น" data-en="Clear search">Clear search</button></div></div></div>
+      <p id="appSearchCount" role="status" aria-live="polite"></p>
       <p id="appSearchEmpty" class="app-search-empty" hidden><span data-th="ไม่พบแอปที่ตรงกับคำค้น ลองเปลี่ยนคำค้น หรือดูคู่มือการใช้งาน" data-en="No matching apps. Try another search or browse the guides.">No matching apps. Try another search or browse the guides.</span> <a href="/help/" data-th="เปิดคู่มือ" data-en="Open guides">Open guides</a></p>
       <p id="appCatalogEmpty" class="app-search-empty" hidden data-th="ขณะนี้ยังไม่มีแอปที่เปิดให้คนทั่วไปใช้งาน คุณยังเปิดหน้าช่วยเหลือหรือแจ้งปัญหาได้จากเมนู" data-en="No apps are currently published. Help and support are still available from the menu.">No apps are currently published. Help and support are still available from the menu.</p>
       <div id="appCatalogError" class="app-search-empty" role="status" hidden><p data-th="โหลดรายการแอปไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง" data-en="We could not load the app collection. Check your connection and try again.">We could not load the app collection. Check your connection and try again.</p><button type="button" id="reloadAppCatalog" class="browse-button" data-th="ลองอีกครั้ง" data-en="Try again">Try again</button></div>
       <noscript><p class="app-search-empty">เปิด JavaScript เพื่อโหลดรายการแอปที่เผยแพร่อยู่ / Enable JavaScript to load the published apps.</p></noscript>
       <div class="apps-grid" id="appDirectory" aria-labelledby="gridLabel" data-catalog-pending="true" hidden>
-        <a class="app-card meemon-launcher" href="/meemon/" hidden>
+        <a class="app-card meemon-launcher" href="/meemon/" data-category="work" hidden>
           <div class="app-icon" aria-hidden="true"><span class="meemon-pixel-icon"></span></div>
           <div>
             <h3 class="app-name" data-th="มีมนต์ 16 บิต" data-en="Meemon 16-bit">Meemon 16-bit</h3>
@@ -281,7 +167,7 @@
           <div class="app-card-footer"><span class="app-tag" data-th="สำหรับผู้ดูแล" data-en="Admin access">Admin access</span></div>
         </a>
 
-        <a class="app-card" href="/linktree/">
+        <a class="app-card" href="/linktree/" data-category="share">
           <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7.2l4.2-4.1a4 4 0 0 0-5.6-5.7L12 5.8"/><path d="M14 11a4 4 0 0 0-5.7-.2l-4.2 4.1a4 4 0 0 0 5.6 5.7l2.3-2.4"/></svg></div>
           <div>
             <h3 class="app-name">Linktree</h3>
@@ -290,7 +176,7 @@
           <div class="app-card-footer"><span class="app-tag" data-th="โปรไฟล์" data-en="Profile">Profile</span></div>
         </a>
 
-        <a class="app-card" href="./temporary%20chat/">
+        <a class="app-card" href="./temporary%20chat/" data-category="share">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></div>
           <div>
             <h3 class="app-name" id="appName1"></h3>
@@ -299,7 +185,7 @@
           <div class="app-card-footer"><span class="app-tag" id="appTag1"></span></div>
         </a>
 
-        <a class="app-card" href="./QR%20Code%20Generator%20/">
+        <a class="app-card" href="./QR%20Code%20Generator%20/" data-category="tools">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg></div>
           <div>
             <h3 class="app-name" id="appName2"></h3>
@@ -308,7 +194,7 @@
           <div class="app-card-footer"><span class="app-tag" id="appTag2"></span></div>
         </a>
 
-        <a class="app-card" href="./QR%20Code%20Reader/">
+        <a class="app-card" href="./QR%20Code%20Reader/" data-category="tools">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-scan"/></svg></div>
           <div>
             <h3 class="app-name" id="appName3"></h3>
@@ -316,7 +202,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag3"></span></div>
         </a>
-        <a class="app-card" href="./S/">
+        <a class="app-card" href="./S/" data-category="tools">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg></div>
           <div>
             <h3 class="app-name" id="appName4"></h3>
@@ -324,7 +210,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag4"></span></div>
         </a>
-        <a class="app-card" href="./Bangkok%20Doctor%20Plan/">
+        <a class="app-card" href="./Bangkok%20Doctor%20Plan/" data-category="work">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></div>
           <div>
             <h3 class="app-name" id="appName5"></h3>
@@ -332,7 +218,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag5"></span></div>
         </a>
-        <a class="app-card" href="./Movie-Memory/">
+        <a class="app-card" href="./Movie-Memory/" data-category="play">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg></div>
           <div>
             <h3 class="app-name" id="appName6"></h3>
@@ -340,7 +226,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag6"></span></div>
         </a>
-        <a class="app-card" href="./Public%20Drive/index.html">
+        <a class="app-card" href="./Public%20Drive/index.html" data-category="share">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-files"/></svg></div>
           <div>
             <h3 class="app-name" id="appName7"></h3>
@@ -348,13 +234,13 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag7"></span></div>
         </a>
-        <a class="app-card" href="./freshdeck/">
+        <a class="app-card" href="./freshdeck/" data-category="tools">
           <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
           <div><h3 class="app-name">FreshDeck by taithai.app</h3>
             <div class="app-desc" id="deckDesc">Set up your Windows apps in one queue.</div></div>
           <div class="app-card-footer"><span class="app-tag" id="deckGo">Download for Windows →</span></div>
         </a>
-        <a class="app-card" href="./Chordly/">
+        <a class="app-card" href="./Chordly/" data-category="play">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg></div>
           <div>
             <h3 class="app-name" id="appName8"></h3>
@@ -362,7 +248,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag8"></span></div>
         </a>
-        <a class="app-card" href="./ACE/">
+        <a class="app-card" href="./ACE/" data-category="work">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-ace"/></svg></div>
           <div>
             <h3 class="app-name" id="appName10">ACE</h3>
@@ -370,7 +256,7 @@
           </div>
           <div class="app-card-footer"><span class="app-tag" id="appTag10">ผู้ช่วย AI</span></div>
         </a>
-        <a class="app-card private-app-card" href="./Private%20Drive/">
+        <a class="app-card private-app-card" href="./Private%20Drive/" data-category="work">
           <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg></div>
           <div>
             <h3 class="app-name" id="appName9"></h3>
@@ -405,17 +291,17 @@
       en: {
         htmlLang: "en",
         pageTitle: "Taithai Apps",
-        heroBadge: "The Taithai collection",
-        heroTitle: `Small tools for<br><span class="hi">your everyday</span>`,
-        heroDesc: "Small browser apps for the things you want to get done. Pick a tool and make it yours.",
+        heroBadge: "Taithai Apps",
+        heroTitle: `Everyday tools,<br><span class="hi">one tap away.</span>`,
+        heroDesc: "Share a link, start a chat or save a movie ticket in your browser.",
         totalAppsLabel: "apps",
         updatedTodayLabel: "Last updated",
         gridLabel: "All apps",
         gridNote: "Choose what you need, make it yours",
-        browseLabel: "Explore the apps",
-        toolkitLabel: "A few things you can do",
-        quickChat: "Start a chat", quickQr: "Make a QR code",
-        quickMovie: "Save a movie", quickMusic: "Play a song",
+        browseLabel: "Browse apps",
+        toolkitLabel: "Quick launch",
+        quickChat: "Start a chat", quickQr: "Create QR",
+        quickMovie: "Save movie", quickMusic: "Play chords",
         skipLink: "Skip to apps",
 
         appName1: "Taithai Temporary Chat",
@@ -464,17 +350,17 @@
       th: {
         htmlLang: "th",
         pageTitle: "Taithai Apps",
-        heroBadge: "เครื่องมือเล็ก ๆ ของ Taithai",
-        heroTitle: `แชต สร้าง แชร์<br><span class="hi">เก็บเรื่องที่ชอบ</span>`,
-        heroDesc: "เลือกเครื่องมือที่เหมาะกับวันนี้ แล้วเริ่มใช้ในเบราว์เซอร์ได้เลย รวมแอปเล็ก ๆ ที่หยิบมาใช้งานได้ในที่เดียว",
+        heroBadge: "Taithai Apps",
+        heroTitle: `แอปที่ใช้บ่อย<br><span class="hi">อยู่ใกล้แค่แตะ</span>`,
+        heroDesc: "ส่งลิงก์ เปิดห้องแชต หรือเก็บตั๋วหนังไว้ดูย้อนหลังได้ในเบราว์เซอร์",
         totalAppsLabel: "แอป",
         updatedTodayLabel: "อัปเดตล่าสุด",
         gridLabel: "แอปทั้งหมด",
         gridNote: "เลือกเครื่องมือที่อยากใช้ได้เลย",
-        browseLabel: "เลือกใช้แอป",
-        toolkitLabel: "วันนี้อยากทำอะไร",
-        quickChat: "เริ่มแชต", quickQr: "สร้างคิวอาร์โค้ด",
-        quickMovie: "บันทึกหนัง", quickMusic: "เปิดคอร์ดเพลง",
+        browseLabel: "ดูแอปทั้งหมด",
+        toolkitLabel: "ทางลัด",
+        quickChat: "เริ่มแชต", quickQr: "สร้าง QR",
+        quickMovie: "บันทึกหนัง", quickMusic: "ดูคอร์ดเพลง",
         skipLink: "ข้ามไปแอปทั้งหมด",
 
         appName1: "Taithai Temporary Chat",
@@ -522,8 +408,7 @@
       }
     };
 
-    let currentLang = "en";
-    try { currentLang = localStorage.getItem("taithaiLang") === "th" ? "th" : "en"; } catch {}
+    let currentLang = window.TaithaiPreferences?.get().language || 'en';
     let activeUser = null;
 
     function setLanguage(lang) {

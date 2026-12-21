@@ -1,4 +1,5 @@
 import { verifyBuiltPages } from './verify-built-pages.mjs';
+import { portalFonts } from './portal-fonts.mjs';
 import { hostedMovieDocument } from './movie-document.mjs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -37,6 +38,10 @@ for (const entry of entries) {
 
 await cp(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), path.join(output, 'assets/supabase-sdk.js'));
 await writeFile(path.join(output, 'release-info.js'), `window.TAITHAI_RELEASE = ${JSON.stringify({ updatedAt: new Date().toISOString(), revision: (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || '').match(/^[a-f0-9]{40}$/i)?.[0].slice(0,12) || '' })};\n`);
+
+for (const [url, source] of portalFonts) {
+  await cp(path.join(root, source), path.join(output, url));
+}
 
 const pdfSource = path.join(root, 'node_modules/pdfjs-dist');
 const pdfOutput = path.join(output, 'assets/pdfjs');

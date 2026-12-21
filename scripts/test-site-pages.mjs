@@ -255,12 +255,40 @@ function homeFixture() {
   const grid = app.add('div', 'appDirectory', app.document.body, { className: 'apps-grid' });
   const cards = [app.add('a', '', grid, { className: 'app-card' }), app.add('a', '', grid, { className: 'app-card' }), app.add('a', '', grid, { className: 'app-card' })];
   const text = { en: ['Temporary Chat · Create a room', 'Movie Memory · Save your movie tickets', 'Public Drive · Share your files'], th: ['Temporary Chat · สร้างห้องแชต', 'Movie Memory · เก็บตั๋วหนัง', 'Public Drive · แชร์ไฟล์'] };
-  cards.forEach((card, i) => { card.textContent = text.en[i]; });
+  const filters = ['all', 'share', 'play', 'tools'].map(key => {
+    const button = app.add('button', key);
+    button.dataset.categoryFilter = key;
+    return button;
+  });
+  cards.forEach((card, i) => {
+    card.textContent = text.en[i];
+    card.dataset.category = ['share', 'play', 'share'][i];
+  });
   app.run('site-pages.js', { "import('./site-support.js')": '__loadSupport()' });
   // Homepage's independent i18n renderer can run later in the same event dispatch.
   app.window.addEventListener('taithai:preferences', () => cards.forEach((card, i) => { card.textContent = text[app.window.TaithaiPreferences.get().language][i]; }));
-  return { ...app, search, clear, cards };
+  return { ...app, search, clear, cards, filters };
 }
+
+test('home filters by category and search without revealing unpublished apps', async () => {
+  const { filters, cards, search, clear } = homeFixture();
+  assert.equal(filters[3].hidden, true);
+  await filters[1].fire('click');
+  assert.equal(filters[1].attributes['aria-pressed'], 'true');
+  assert.deepEqual(cards.map(card => card.hidden), [false, true, false]);
+  search.value = 'chat';
+  await search.fire('input');
+  assert.deepEqual(cards.map(card => card.hidden), [false, true, true]);
+  await clear.fire('click');
+  assert.deepEqual(cards.map(card => card.hidden), [false, true, false]);
+  await filters[2].fire('click');
+  assert.deepEqual(cards.map(card => card.hidden), [true, false, true]);
+  cards[1].dataset.catalogVisible = 'false';
+  await search.fire('input');
+  assert.equal(filters[2].hidden, true);
+  assert.equal(filters[0].attributes['aria-pressed'], 'true');
+  assert.deepEqual(cards.map(card => card.hidden), [false, true, false]);
+});
 
 test('the homepage sign-in link reaches the account page before JavaScript initializes', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');

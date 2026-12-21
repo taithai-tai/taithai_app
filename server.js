@@ -1,4 +1,5 @@
 import { hostedMovieDocument } from './scripts/movie-document.mjs';
+import { portalFonts } from './scripts/portal-fonts.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -23,6 +24,7 @@ try {
 const port = Number(process.env.PORT) || 3000;
 await buildACE({ output: path.join(root, 'public', 'ACE'), basePath: '/ACE' });
 const mimeTypes = {
+  '.woff2': 'font/woff2',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -52,6 +54,7 @@ async function resolveFile(requestPath) {
   if (pdfAsset) return path.join(root, 'node_modules/pdfjs-dist', pdfAsset[1].endsWith('.mjs') ? 'legacy/build' : '', pdfAsset[1]);
   if (pathname === '/support/inbox/' || pathname === '/support/inbox') return path.join(root, 'admin', 'index.html');
   if (pathname === '/assets/supabase-sdk.js') return path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
+    if (portalFonts.has(pathname)) return path.join(root, portalFonts.get(pathname));
   if (pathname === '/ACE' || pathname.startsWith('/ACE/')) {
     const aceRoot = path.join(root, 'public', 'ACE');
     let target = path.resolve(aceRoot, `.${pathname.slice(4) || '/'}`);
