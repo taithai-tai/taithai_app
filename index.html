@@ -54,11 +54,11 @@
         <button class="theme-switch" type="button" role="switch" id="themeSwitch" aria-label="Dark mode" aria-checked="false">
               <svg aria-hidden="true" class="icon day-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m7-1-2 3m5 6h-2m-1 7-2-2m-5 3v2m-5-5-2 2m-1-7H2m3-7 2 2"/></svg>
               <svg aria-hidden="true" class="icon night-icon" viewBox="0 0 24 24"><path d="M20.8 13a9 9 0 1 1-10-10A7.5 7.5 0 0 0 20.8 13Z"/></svg>
-            </button>
-            <div class="lang-switch" role="group" aria-label="Language">
-          <button class="lang-btn active" id="langEnBtn" type="button" onclick="setLanguage('en')" aria-pressed="true">EN</button>
-          <button class="lang-btn" id="langThBtn" type="button" onclick="setLanguage('th')" aria-pressed="false">ไทย</button>
-        </div>
+        </button>
+        <button class="lang-switch" type="button" id="languageSwitch" aria-label="Switch to Thai">
+          <span lang="en" aria-hidden="true">EN</span>
+          <span lang="th" aria-hidden="true">ไทย</span>
+        </button>
       </div>
     </div>
   </header>
@@ -96,7 +96,7 @@
                 <path id="bubble" d="M9 36C9 17 24 9 41 9S73 18 73 36 56 62 37 62l-15 8q-4 2-4-3l2-12Q9 49 9 36Z"/>
                 <use href="#bubble" fill="url(#talk)" transform="translate(0 -4)"/>
                 <path d="M16 24Q24 8 45 9" fill="none" stroke="white" stroke-width="3" opacity=".52"/>
-                <g fill="white"><circle cx="25" cy="32" r="4.7"/><circle cx="41" cy="32" r="4.7"/><circle cx="57" cy="32" r="4.7"/></g></g>
+                <g class="chat-dots" fill="white"><circle cx="25" cy="32" r="4.7"/><circle cx="41" cy="32" r="4.7"/><circle cx="57" cy="32" r="4.7"/></g></g>
               </svg>
               <span id="quickChat">Start a chat</span></a>
             <a class="toolkit-item" href="./QR%20Code%20Generator%20/">
@@ -106,7 +106,8 @@
                 <rect x="8" y="10" width="64" height="64" rx="16"/>
                 <rect x="8" y="5" width="64" height="64" rx="16" fill="url(#code)" stroke="#dcfff5" stroke-width="1.4"/>
                 <path d="M17 21Q18 13 27 13H50" fill="none" stroke="white" opacity=".37" stroke-width="2"/>
-                <g stroke="#fff" fill="none" stroke-width="5"><rect x="21" y="18" width="14" height="14" rx="3"/><rect x="45" y="18" width="14" height="14" rx="3"/><rect x="21" y="42" width="14" height="14" rx="3"/><path d="M45 43h3v5h10v-5m0 13h-8m-6 0h.1"/></g></g>
+                <g stroke="#fff" fill="none" stroke-width="5"><rect x="21" y="18" width="14" height="14" rx="3"/><rect x="45" y="18" width="14" height="14" rx="3"/><rect x="21" y="42" width="14" height="14" rx="3"/><path d="M45 43h3v5h10v-5m0 13h-8m-6 0h.1"/></g>
+                <path class="qr-beam" opacity="0" d="M15 14h50" stroke="#eaffb4" stroke-width="3"/></g>
               </svg>
               <span id="quickQr">Make a QR code</span></a>
             <a class="toolkit-item" href="./Movie-Memory/">
@@ -116,13 +117,13 @@
                 <rect x="8" y="26" width="64" height="47" rx="12"/>
                 <rect x="8" y="23" width="64" height="46" rx="12" fill="url(#cinema)"/>
                 <path d="M35 40q0-3 3-2l13 8q3 2 0 4l-13 8q-3 2-3-2Z" fill="white"/>
-                <g transform="rotate(-11 8 24)"><rect x="8" y="11" width="64" height="15" rx="5" fill="#43375a"/><path d="M14 11h10l8 15H22zm20 0h10l8 15H42zm20 0h10l7 14h-9z" fill="#fff5ec"/><path d="M13 13H67" stroke="white" opacity=".5" stroke-width="2"/></g></g>
+                <g class="clapper" transform="rotate(-11 8 24)"><rect x="8" y="11" width="64" height="15" rx="5" fill="#43375a"/><path d="M14 11h10l8 15H22zm20 0h10l8 15H42zm20 0h10l7 14h-9z" fill="#fff5ec"/><path d="M13 13H67" stroke="white" opacity=".5" stroke-width="2"/></g></g>
               </svg>
               <span id="quickMovie">Save a movie</span></a>
             <a class="toolkit-item" href="./Chordly/">
               <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#2944b3" stroke-linecap="round">
                 <defs><linearGradient id="chords" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#a7dfff"/><stop offset=".6" stop-color="#568efb"/><stop offset="1" stop-color="#2944b3"/></linearGradient></defs>
-                <g transform="rotate(6 40 40)">
+                <g class="music-note" transform="rotate(6 40 40)">
                 <path id="pair" d="M23 24q0-6 6-7L59 6q6-2 6 4v41c0 16-26 22-26 7q0-11 17-13V26l-24 8v27C32 77 6 82 6 67q0-11 17-13Z"/>
                 <use href="#pair" fill="url(#chords)" transform="translate(0 -4)"/>
                 <path d="m28 22 1-4 29-10M11 64q1-6 8-7m26-2q1-5 8-6" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>
@@ -411,12 +412,11 @@
     let currentLang = window.TaithaiPreferences?.get().language || 'en';
     let activeUser = null;
 
-    function setLanguage(lang) {
-      if (!Object.hasOwn(i18n, lang)) return;
-      currentLang = lang;
-      window.TaithaiPreferences?.set({language:lang});
-      try { localStorage.setItem("taithaiLang", lang); } catch {}
-      renderLanguage();
+    // Keep an app discoverable by either name when a user switches languages mid-search.
+    for (const name of document.querySelectorAll('.app-card .app-name')) {
+      const en = name.dataset.en || i18n.en[name.id];
+      const th = name.dataset.th || i18n.th[name.id];
+      if (en && th && en !== th) name.closest('.app-card').dataset.searchNames = en + ' ' + th;
     }
 
     function renderLanguage() {
@@ -479,10 +479,6 @@
 
       document.getElementById("footerLeft").innerHTML = t.footerLeft;
       document.getElementById("footerRight").textContent = t.footerRight;
-      document.getElementById("langEnBtn").classList.toggle("active", currentLang === "en");
-      document.getElementById("langThBtn").classList.toggle("active", currentLang === "th");
-      document.getElementById("langEnBtn").setAttribute("aria-pressed", String(currentLang === "en"));
-      document.getElementById("langThBtn").setAttribute("aria-pressed", String(currentLang === "th"));
       document.getElementById("yearInline").textContent = new Date().getFullYear();
 
       const loginBtnText = document.getElementById("loginBtnText");

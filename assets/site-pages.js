@@ -59,8 +59,17 @@ if (page === 'home') {
   const filters = [...document.querySelectorAll('[data-category-filter]')];
   let category = 'all';
   const themeSwitch = document.getElementById('themeSwitch');
+  const languageSwitch = document.getElementById('languageSwitch');
+  // Each two-state control has a single click target, including the current value.
+  languageSwitch?.addEventListener('click', () => {
+    preferences.set({ language: lang() === 'th' ? 'en' : 'th' });
+  });
   function updateControls() {
     search.placeholder = say('กรองชื่อหรือคำอธิบาย', 'Filter by name or description');
+    if (languageSwitch) {
+      languageSwitch.title = say('เปลี่ยนเป็นภาษาอังกฤษ', 'Switch to Thai');
+      languageSwitch.setAttribute('aria-label', say('ไทย · เปลี่ยนเป็นภาษาอังกฤษ (EN)', 'EN · Switch to Thai (ไทย)'));
+    }
     if (!themeSwitch) return;
     const dark = document.documentElement.dataset.theme === 'dark';
     themeSwitch.setAttribute('aria-checked', String(dark));
@@ -69,13 +78,23 @@ if (page === 'home') {
   }
   themeSwitch?.addEventListener('click', () => {
     preferences.set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
-    updateControls();
   });
   window.addEventListener('taithai:preferences', updateControls);
   updateControls();
 
+  document.querySelector('.app-search-control')?.addEventListener('click', event => {
+    if (!event.target.closest('input,button') && !search.disabled) search.focus();
+  });
   for (const button of filters) {
     button.addEventListener('click', () => {
+      const previous = filters.find(item => item.dataset.categoryFilter === category);
+      if (previous === button) return;
+      // Only the raised plate moves. Label widths vary by language and can wrap to a second row.
+      if (previous?.offsetWidth && button.offsetWidth) {
+        const sameRow = previous.offsetTop === button.offsetTop;
+        button.style.setProperty('--slide-from', (sameRow ? previous.offsetLeft - button.offsetLeft : 0) + 'px');
+        button.style.setProperty('--slide-ratio', sameRow ? previous.offsetWidth / button.offsetWidth : 1);
+      }
       category = button.dataset.categoryFilter;
       rememberSearch();
     });
@@ -83,6 +102,7 @@ if (page === 'home') {
   if (window.matchMedia?.('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
     for (const key of document.querySelectorAll('.toolkit-item')) {
       key.addEventListener('pointermove', event => {
+        if (document.documentElement.dataset.motion === 'reduce' || event.pointerType === 'touch') return;
         const box = key.getBoundingClientRect();
         key.style.setProperty('--light-x', (event.clientX - box.left) + 'px');
         key.style.setProperty('--light-y', (event.clientY - box.top) + 'px');
@@ -151,7 +171,7 @@ if (page === 'home') {
     for (const card of cards) {
       card.hidden = pending || card.dataset.catalogVisible === 'false'
         || (category !== 'all' && card.dataset.category !== category)
-        || !card.textContent.toLocaleLowerCase().includes(term);
+        || !(card.textContent + ' ' + (card.dataset.searchNames || '')).toLocaleLowerCase().includes(term);
       if (!card.hidden) count++;
     }
     showRecent();

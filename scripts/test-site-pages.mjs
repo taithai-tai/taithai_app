@@ -251,6 +251,8 @@ test('consent changes in another tab stop analytics and no-detail preference eve
 
 function homeFixture() {
   const app = fixture('home');
+  const languageSwitch = app.add('button', 'languageSwitch');
+  const field = app.add('div', '', app.document.body, { className: 'app-search-control' });
   const search = app.add('input', 'appSearch'); const clear = app.add('button', 'clearAppSearch'); app.add('p', 'appSearchEmpty', app.document.body, { hidden: true }); app.add('p', 'appSearchCount');
   const grid = app.add('div', 'appDirectory', app.document.body, { className: 'apps-grid' });
   const cards = [app.add('a', '', grid, { className: 'app-card' }), app.add('a', '', grid, { className: 'app-card' }), app.add('a', '', grid, { className: 'app-card' })];
@@ -267,8 +269,45 @@ function homeFixture() {
   app.run('site-pages.js', { "import('./site-support.js')": '__loadSupport()' });
   // Homepage's independent i18n renderer can run later in the same event dispatch.
   app.window.addEventListener('taithai:preferences', () => cards.forEach((card, i) => { card.textContent = text[app.window.TaithaiPreferences.get().language][i]; }));
-  return { ...app, search, clear, cards, filters };
+  return { ...app, search, clear, cards, filters, languageSwitch, field };
 }
+
+test('one native language button toggles on every activation and follows external preferences', async () => {
+  const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const control = source.match(/<button [^>]*id="languageSwitch"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  assert.match(control, /type="button"/);
+  assert.match(control, />EN<.*\s+.*>ไทย</);
+  assert.doesNotMatch(control, /onclick|<a |<input/);
+  const { languageSwitch, window, filters, search, cards } = homeFixture();
+  cards[0].dataset.searchNames = 'Temporary Chat แชตชั่วคราว';
+  await filters[1].fire('click');
+  search.value = 'แชตชั่วคราว';
+  await search.fire('input');
+  for (const expected of ['th', 'en', 'th', 'en']) {
+    await languageSwitch.fire('click');
+    assert.equal(window.TaithaiPreferences.get().language, expected);
+    assert.match(languageSwitch.getAttribute('aria-label'), expected === 'en' ? /Switch to Thai/ : /เปลี่ยนเป็นภาษาอังกฤษ/);
+    assert.equal(search.value, 'แชตชั่วคราว');
+    assert.deepEqual(cards.map(card => card.hidden), [false, true, true]);
+    assert.equal(filters[1].getAttribute('aria-pressed'), 'true');
+  }
+  window.TaithaiPreferences.set({language: 'th'});
+  await languageSwitch.fire('click');
+  assert.equal(window.TaithaiPreferences.get().language, 'en');
+});
+
+test('the directory search focuses from the icon or padding, respecting disabled and clear states', async () => {
+  const { field, document, search } = homeFixture();
+  const tap = hit => field.fire('click', { target: { closest: () => hit } });
+  search.disabled = true;
+  await tap(null);
+  assert.notEqual(document.activeElement, search);
+  search.disabled = false;
+  await tap('button');
+  assert.notEqual(document.activeElement, search);
+  await tap(null);
+  assert.equal(document.activeElement, search);
+});
 
 test('home filters by category and search without revealing unpublished apps', async () => {
   const { filters, cards, search, clear } = homeFixture();

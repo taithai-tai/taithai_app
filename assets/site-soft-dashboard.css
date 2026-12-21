@@ -107,7 +107,7 @@ html[data-accent="green"]:has(body.site-home) { --glow: #a0debc; --primary: var(
 }
 .site-home .header-inner { justify-content: space-between; padding-block: 24px; gap: 20px; flex-wrap: wrap; }
 .site-home .header-actions { flex-wrap: wrap; }
-.site-home .brand { font-weight: 900; font-size: 1.5rem; letter-spacing: -.05em; }
+.site-home .brand { min-width: 48px; min-height: 48px; font-weight: 900; font-size: 1.5rem; letter-spacing: -.05em; }
 .site-home .brand-dot { color: var(--accent); }
 .site-home .brand-logo {
   display: grid; place-items: center; width: 44px; height: 44px;
@@ -117,27 +117,41 @@ html[data-accent="green"]:has(body.site-home) { --glow: #a0debc; --primary: var(
 }
 .site-home .lang-switch, .site-home .category-switch, .site-home .theme-switch {
   background: var(--track); box-shadow: var(--sink); border-radius: 999px;
-  gap: 0; padding: 4px; font-size: .875rem; font-weight: 800;
+  position: relative; isolation: isolate; color: var(--text-mid);
+  gap: 0; font-size: .875rem; font-weight: 800;
 }
-.site-home .lang-btn, .site-home [data-category-filter] {
-  display: grid; place-items: center; min-width: 44px; min-height: 44px;
-  padding-inline: 8px; color: var(--text-mid); border-radius: 999px;
+.site-home :is(.lang-switch,.theme-switch) {
+  display: grid; grid-template-columns: repeat(2, 1fr); place-items: center;
+  flex: none; min-height: 52px; padding: 4px;
 }
-.site-home :is(.lang-btn, [data-category-filter])[aria-pressed=true] {
-  background: var(--face); color: var(--accent); box-shadow: inset 1px 1px 1px var(--rim), 1px 3px 6px var(--shade);
-  font-weight: 900;
+.site-home .lang-switch { min-width: 104px; }
+.site-home .lang-switch [lang] { pointer-events: none; padding-inline: 6px; }
+.site-home [data-category-filter] {
+  position: relative; min-width: 48px; min-height: 52px; padding-block: 6px;
+  /* Adjacent rectangular hit areas cover even the seams of the rounded track. */
+  flex-grow: 1;
 }
-.site-home .theme-switch {
-  position: relative; display: flex; align-items: center; width: 80px; height: 44px;
-  justify-content: space-around; color: var(--text-mid);
+.site-home .lang-switch::before, .site-home [data-category-filter][aria-pressed=true]::before {
+  content: ""; position: absolute; z-index: -1; inset: 4px; pointer-events: none;
+  border-radius: 999px; background: var(--face);
+  box-shadow: inset 1px 1px 1px var(--rim), 1px 3px 6px var(--shade);
 }
-.site-home .theme-switch .icon { position: relative; width: 18px; height: 18px; }
+.site-home .lang-switch::before { right: 50%; }
+html[lang=th] .site-home .lang-switch::before { transform: translateX(100%); }
+html[lang=th] .site-home .lang-switch [lang=th],
+html[lang=en] .site-home .lang-switch [lang=en],
+.site-home [data-category-filter][aria-pressed=true] {
+  color: var(--accent); font-weight: 900;
+}
+.site-home .theme-switch { width: 96px; }
+.site-home .theme-switch .icon { width: 20px; height: 20px; pointer-events: none; }
 .site-home .theme-switch::before {
-  content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px;
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 4px; width: calc(50% - 4px); aspect-ratio: 1;
   border-radius: 50%; background: radial-gradient(at 30% 20%, white 8%, #e4deff 60%, #ac98f2);
   box-shadow: inset 1px 2px 3px white, 2px 3px 6px #30206550;
 }
-.site-home .theme-switch[aria-checked=true]::before { transform: translateX(36px); }
+.site-home .theme-switch[aria-checked=true]::before { transform: translateX(100%); }
 .site-home .theme-switch[aria-checked=true] .night-icon,
 .site-home .theme-switch[aria-checked=false] .day-icon { color: #422783; }
 .site-home .google-login-btn, .site-home .logout-btn, .site-home .deck-download, .site-home .browse-button,
@@ -158,8 +172,8 @@ html[data-accent="green"]:has(body.site-home) { --glow: #a0debc; --primary: var(
   background: var(--track); box-shadow: var(--sink); border: 1px solid var(--border); border-radius: 999px;
 }
 .site-home .site-search .site-search-popup { border-radius: 24px; }
-.site-home .site-search .site-search-clear { height: 44px; width: 44px; top: 2px; font-size: 1.5rem; }
-.site-home .site-search input[type=search] { font-size: .9375rem; }
+.site-home .site-search .site-search-clear { height: 48px; width: 48px; top: 2px; inset-inline-end: 2px; font-size: 1.5rem; }
+.site-home .site-search input[type=search] { font-size: .9375rem; min-height: 52px; padding-right: 52px; }
 .site-home .site-search-icon { top: calc(50% - 10px); }
 
 /* Quick launch. The sockets are recessed into a single cast tray. */
@@ -179,7 +193,7 @@ html[data-theme] body.site-home nav.home-rail.site-navigation {
   font-weight: 900; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance;
 }
 .site-home .hero h1:lang(th) { font-size: clamp(2.75rem, 4.8cqi, 4rem); letter-spacing: -.028em; line-height: 1.26; font-weight: 800; }
-.site-home .hi { color: var(--accent); }
+.site-home .hi { display: inline-block; color: var(--accent); }
 .site-home #heroDesc { color: var(--text-mid); font-size: 1.075rem; max-width: 39ch; margin: 16px 0 24px; text-wrap: pretty; }
 .site-home .hero-actions { flex-wrap: wrap; gap: 16px; }
 .site-home .hero-actions a { min-height: 60px; padding: 8px 24px; gap: 12px; }
@@ -229,9 +243,10 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item {
 .site-home .directory-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 .site-home .category-switch { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 28px; }
 .site-home .category-switch:not(:has(button:not([hidden]))) { display: none; }
-.site-home [data-category-filter] { padding-inline: clamp(12px,1.5cqi,24px); }
+.site-home [data-category-filter] { padding-inline: clamp(12px,1.5cqi,24px); font-weight: 900; }
+.site-home [data-category-filter]:focus-visible { outline-offset: -3px; border-radius: 22px; }
 .site-home .app-search { flex: 1 1 280px; min-width: 0; max-width: 380px; }
-.site-home .app-search-control { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 18px; color: var(--text-mid); }
+.site-home .app-search-control { display: flex; align-items: center; gap: 8px; padding: 0 2px 0 18px; color: var(--text-mid); cursor: text; }
 .site-home #appSearch {
   font-size: 1rem; width: 100%; min-width: 0; background: transparent; color: var(--text);
   height: 50px; padding: 0; border: none; appearance: none;
@@ -240,16 +255,16 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item {
 .site-home #appSearch::placeholder { color: var(--text-mid); opacity: 1; }
 .site-home #appSearch::-webkit-search-cancel-button { display: none; }
 .site-home .app-search-control:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.site-home :is(#clearAppSearch,#clearRecentApps) { padding-inline: 8px; color: var(--accent); font-weight: 800; min-height: 44px; white-space: nowrap; font-size: .875rem; }
+.site-home :is(#clearAppSearch,#clearRecentApps) { padding-inline: 14px; color: var(--accent); font-weight: 800; min-height: 48px; border-radius: 24px; white-space: nowrap; font-size: .875rem; }
 .site-home #appSearchCount { color: var(--text-mid); font-size: .875rem; padding: 16px 0; min-height: 52px; }
 .site-home .app-search-empty { text-align: center; padding: 32px 16px; color: var(--text-mid); }
-.site-home .app-search-empty a { text-decoration: underline; color: var(--accent); }
+.site-home .app-search-empty a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 8px; text-decoration: underline; color: var(--accent); }
 .site-home #reloadAppCatalog { margin-top: 16px; }
 .site-home #recentApps, .site-home .recent-app-actions, .site-home #recentAppLinks {
   display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
 }
 .site-home #recentApps { font-size: .9375rem; margin-bottom: 24px; }
-.site-home #recentApps a { min-height: 44px; padding-inline: 16px; font-size: .875rem; }
+.site-home #recentApps a { padding-inline: 16px; font-size: .875rem; }
 .site-home .apps-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap: 20px; }
 .site-home .app-card {
   position: relative; display: flex; align-items: flex-start; gap: 12px;
@@ -271,7 +286,7 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item {
 .site-home .app-card-footer { display: flex; align-items: center; gap: 6px; margin-top: auto; color: var(--accent); font-size: .85rem; font-weight: 800; }
 .site-home .footer-inner { margin: 44px 0 24px; padding: 20px 0; color: var(--text-mid); border-top: 1px solid var(--border); flex-wrap: wrap; font-size: .875rem; }
 .site-home .home-footer-links { flex-wrap: wrap; margin-left: auto; }
-.site-home .home-footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-home .home-footer-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding-inline: 4px; }
 .site-home .home-footer-links a:hover { color: var(--accent); text-decoration: underline; }
 
 .site-home .site-consent { border-radius: 24px !important; }
@@ -279,33 +294,88 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item {
 .site-home .site-consent .button { border-radius: 999px !important; }
 
 @media (hover:hover) {
-  .site-home :is(.lang-btn,[data-category-filter],.app-card,.toolkit-item,.deck-download,.google-login-btn):hover { color: var(--accent); }
+  .site-home :is([data-category-filter],.app-card,.toolkit-item,.deck-download,.google-login-btn):hover { color: var(--accent); }
+  .site-home :is(.lang-switch,.theme-switch):hover { box-shadow: var(--sink), 0 0 0 2px var(--glow); }
+  .site-home :is(#clearAppSearch,#clearRecentApps):hover { background: var(--accent-soft); }
   .site-home :is(.app-card,.toolkit-item):hover::after { color: var(--accent); }
   .site-home .app-card:hover { border-color: var(--glow); }
 }
-html[data-theme] .site-home :is(.app-card,.hero-actions a,.google-login-btn,.lang-btn,[data-category-filter],.theme-switch,.logout-btn):active {
+html[data-theme] .site-home :is(.app-card,.hero-actions a,.google-login-btn,.logout-btn,#recentApps a,#reloadAppCatalog):active {
   box-shadow: var(--sink);
 }
 html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   box-shadow: 0 1px 0 var(--key-edge), inset 2px 3px 8px var(--key-shadow);
 }
+/* Keep hit boxes still, even during the shared ripple. Only move the surface inside. */
+.site-home :is(button,a).tt-motion-press { scale: 1 !important; }
+@keyframes home-plate {
+  from { transform: translateX(var(--slide-from,0)) scaleX(var(--slide-ratio,1)); }
+  to { transform: translateX(0) scaleX(1); }
+}
+@keyframes home-chat { 45% { transform: translateY(-8px); } }
+@keyframes home-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translateY(46px); opacity: 0; }
+}
+@keyframes home-clap { 28% { rotate: -6deg; } 58% { rotate: 13deg; } 82% { rotate: -2deg; } }
+@keyframes home-music { 35% { rotate: -14deg; translate: 0 -5px; } 72% { rotate: 6deg; } }
+@keyframes home-lift { from { translate: 0 6px; opacity: .65; } to { translate: 0 0; opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item,.hero-actions a,.google-login-btn,.logout-btn),
-  html:not([data-motion=reduce]) .site-home .theme-switch::before,
-  html:not([data-motion=reduce]) .site-home .key-art {
-    transition: translate .25s var(--soft-ease), transform .25s var(--soft-ease), box-shadow .25s var(--soft-ease);
+  html:not([data-motion=reduce]) .site-home {
+    --spring: cubic-bezier(.25,1.35,.45,1);
+    transition: background-color .28s ease, color .2s ease;
   }
-  @media (hover:hover) {
-    html:not([data-motion=reduce]) .site-home :is(.app-card,.hero-actions a):hover { translate: 0 -2px; }
-    html:not([data-motion=reduce]) .site-home .toolkit-item:hover .key-art { translate: 0 -3px; }
+  html:not([data-motion=reduce]) .site-home :is(.lang-switch,.theme-switch)::before {
+    transition: transform .31s var(--spring), scale .24s var(--spring);
   }
-  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item,.hero-actions a,.google-login-btn,.logout-btn):active {
-    translate: 0 2px; transition-duration: 90ms;
+  html:not([data-motion=reduce]) .site-home :is(.lang-switch,.theme-switch):active::before {
+    scale: .92; transition-duration: 90ms;
   }
+  html:not([data-motion=reduce]) .site-home [data-category-filter][aria-pressed=true]::before {
+    transform-origin: left; animation: home-plate .29s var(--soft-ease);
+  }
+  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item,.hero-actions a,.google-login-btn,.logout-btn,.lang-switch,.theme-switch,#recentApps a,#reloadAppCatalog) {
+    transition: box-shadow .25s var(--soft-ease), border-color .2s, background-color .22s;
+  }
+  html:not([data-motion=reduce]) .site-home :is(.lang-switch [lang],[data-category-filter],.theme-switch .icon,.key-art,.app-icon,.hero-actions .icon,.search-icon,.site-search-icon,.google-login-btn svg),
+  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item)::after {
+    transition: translate .25s var(--spring), rotate .32s var(--spring), scale .23s var(--spring), color .18s;
+  }
+  html:not([data-motion=reduce]) .site-home .theme-switch[aria-checked=true] .day-icon { rotate: -60deg; scale: .88; }
+  html:not([data-motion=reduce]) .site-home .theme-switch[aria-checked=false] .night-icon { rotate: 34deg; scale: .88; }
+  html:not([data-motion=reduce]) .site-home :is(.site-search,.app-search-control):focus-within :is(.search-icon,.site-search-icon) {
+    rotate: -14deg; scale: 1.12; color: var(--accent);
+  }
+  html:not([data-motion=reduce]) .site-home .hero .hi { animation: home-lift .28s var(--soft-ease); }
+  html:not([data-motion=reduce]) .site-home :is(#clearAppSearch,.site-search-clear):not([hidden]) { animation: home-lift .2s var(--soft-ease); }
+  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item):is(:hover,:focus-visible)::after { translate: 3px -3px; }
+  html:not([data-motion=reduce]) .site-home .app-card:is(:hover,:focus-visible) .app-icon { translate: 0 -3px; rotate: -6deg; }
+  html:not([data-motion=reduce]) .site-home .browse-button:is(:hover,:focus-visible) .icon { rotate: 90deg; }
+  html:not([data-motion=reduce]) .site-home .google-login-btn:is(:hover,:focus-visible) svg { rotate: -10deg; scale: 1.12; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible) .key-art { translate: 0 -3px; }
+  html:not([data-motion=reduce]) .site-home :is(.app-card,.toolkit-item,.hero-actions a,.google-login-btn,.logout-btn,#recentApps a,#reloadAppCatalog):active {
+    transition-duration: 90ms;
+  }
+  html:not([data-motion=reduce]) .site-home :is(.toolkit-item,.app-card,.hero-actions a):active :is(.key-art,.app-icon,.icon) {
+    translate: 0 2px; scale: .95; transition-duration: 90ms;
+  }
+  /* A short introduction, then a single action for the shortcut being explored. */
+  html:not([data-motion=reduce]) .site-home .toolkit-item .key-art { animation: home-lift .32s var(--soft-ease) var(--lift-delay,0ms) backwards; }
+  .site-home .toolkit-item:nth-child(2) .key-art { --lift-delay: 45ms; }
+  .site-home .toolkit-item:nth-child(3) .key-art { --lift-delay: 90ms; }
+  .site-home .toolkit-item:nth-child(4) .key-art { --lift-delay: 135ms; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .chat-dots circle { animation: home-chat .36s ease-in-out; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .chat-dots circle:nth-child(2) { animation-delay: 70ms; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .chat-dots circle:nth-child(3) { animation-delay: 140ms; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .qr-beam { animation: home-scan .55s ease-in-out; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .clapper { transform-origin: 8px 24px; animation: home-clap .48s ease-in-out; }
+  html:not([data-motion=reduce]) .site-home .toolkit-item:is(:hover,:focus-visible,:active) .music-note { transform-origin: center; animation: home-music .5s ease-in-out; }
 }
 @media (forced-colors: active) {
   .site-home :is(button,.app-card,.toolkit-item,.hero-actions a,.app-search-control,.theme-switch::before) { outline: 1px solid ButtonText; }
-  .site-home [aria-pressed=true] { text-decoration: underline; }
+  .site-home [aria-pressed=true], html[lang=en] .site-home .lang-switch [lang=en],
+  html[lang=th] .site-home .lang-switch [lang=th] { text-decoration: underline; }
 }
 
 @container (max-width: 940px) {
@@ -321,6 +391,10 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .hero { grid-template-columns: 1fr; }
   .site-home .toolkit-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .site-home .site-search { order: 3; max-width: none; flex-basis: 100%; }
+}
+/* Leave room for a full icon target alongside a physical desktop scrollbar. */
+@media (min-width: 901px) {
+  html:not([data-navigation-expanded=true]) .site-home { --site-nav-rail-width: 84px; }
 }
 @media (max-width: 900px) {
   .site-home .home-frame { padding-inline: 24px; }
@@ -340,8 +414,8 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .header-inner, .site-home .header-actions { gap: 8px; }
   .site-home .header-inner { row-gap: 16px; }
   .site-home .brand { font-size: 1.25rem; gap: 8px; }
-  .site-home .google-login-btn, .site-home .logout-btn { min-height: 44px; padding: 8px 12px; font-size: .875rem; }
-  .site-home .google-login-btn { width: 44px; }
+  .site-home .google-login-btn, .site-home .logout-btn { padding: 8px 12px; font-size: .875rem; }
+  html body.site-home header .header-inner:has(.site-search) .google-login-btn { min-width: 48px; }
   .site-home #loginBtnText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .site-home .site-search input[type=search] { font-size: 1rem; }
   .site-home .hero { padding: 24px 0; gap: 28px; }
@@ -364,8 +438,8 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .app-desc { font-size: .9rem; margin-bottom: 0; }
   .site-home .section-label { font-size: 1.375rem; }
   .site-home #updatedTodayLabel { display: none; }
-  html body.site-home .site-navigation .site-nav-scroll { scrollbar-width: none; }
-  html body.site-home .site-navigation .site-nav-scroll::-webkit-scrollbar { display: none; }
+  html:not([data-navigation-expanded=true]) body.site-home .site-navigation .site-nav-scroll { scrollbar-width: none; }
+  html:not([data-navigation-expanded=true]) body.site-home .site-navigation .site-nav-scroll::-webkit-scrollbar { display: none; }
   .site-home .home-footer-links { margin-left: 0; }
   .site-home .footer-inner { gap: 8px; }
 }
@@ -382,11 +456,13 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .user-profile-bar { gap: 4px; }
   .site-home .user-profile-bar .user-avatar { display: none; }
 }
-@media (max-width: 420px) {
-  .site-home .header-actions { gap: 4px; }
-  .site-home .header-inner { column-gap: 4px; }
+@media (max-width: 450px) {
+  html body.site-home header .header-inner:has(.site-search),
+  html body.site-home header .header-inner:has(.site-search) > .header-actions { column-gap: 4px; }
+  html body.site-home header .header-inner:has(.site-search) > .brand { min-width: 44px; }
   .site-home .google-login-btn { padding-inline: 8px; }
-  .site-home .brand { min-height: 44px; font-size: 1rem; gap: 4px; }
+  .site-home .brand { font-size: 1rem; gap: 4px; }
+  .site-home .theme-switch { width: 88px; }
   .site-home .brand-logo { width: 40px; height: 40px; }
   .site-home .home-frame { padding-inline: 16px; }
   .site-home .header-inner:has(.user-profile-bar[style*="inline-flex"]) .brand-name { display: none; }
@@ -394,7 +470,7 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .hero-actions .deck-download .icon { display: none; }
   .site-home .toolkit { padding-inline: 12px; }
 }
-@media (max-width: 384px) {
+@media (max-width: 396px) {
   .site-home .home-frame { padding-inline: 12px; }
   .site-home .brand-name { display: none; }
   .site-home [data-category-filter] { padding-inline: 4px; }
@@ -402,4 +478,8 @@ html[data-theme] body.site-home .toolkit .toolkit-grid .toolkit-item:active {
   .site-home .hero-actions .icon { display: none; }
   .site-home .key-art { width: 32px; }
   .site-home .user-profile-bar .logout-btn { padding-inline: 6px; }
+}
+@media (max-width: 340px) {
+  .site-home .theme-switch { width: 80px; }
+  .site-home .lang-switch { min-width: 96px; }
 }
