@@ -43,6 +43,13 @@ pub fn after(milliseconds: i32, run: impl FnOnce() + 'static) {
     let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(callback.unchecked_ref(), milliseconds);
 }
 
+pub async fn pause(milliseconds: i32) {
+    let wait = js_sys::Promise::new(&mut |done, _| {
+        let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&done, milliseconds);
+    });
+    let _ = wasm_bindgen_futures::JsFuture::from(wait).await;
+}
+
 pub fn attr(element: &Element, name: &str) -> String {
     element.get_attribute(name).unwrap_or_default()
 }
@@ -65,6 +72,15 @@ pub fn load(key: &str) -> Option<String> {
 }
 pub fn save(key: &str, value: &str) -> bool {
     storage().is_some_and(|storage| storage.set_item(key, value).is_ok())
+}
+
+/// A short message at the edge of the page.
+pub fn toast(message: &str) {
+    for toast in all("#toast") {
+        toast.set_text_content(Some(message));
+        let _ = toast.class_list().add_1("show");
+        after(2200, move || drop(toast.class_list().remove_1("show")));
+    }
 }
 
 pub fn date(milliseconds: f64, thai: bool) -> String {

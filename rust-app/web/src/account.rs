@@ -1,5 +1,5 @@
 //! Sign-in state. The original site's module stays in charge of the session, so both editions share one account.
-use crate::{dom::{after, all, by_id, on, set_attr, style}, preferences::say};
+use crate::{dom::{by_id, on, set_attr, style, toast}, preferences::say};
 use serde::Deserialize;
 use std::{cell::RefCell, rc::Rc};
 use wasm_bindgen::prelude::*;
@@ -151,12 +151,4 @@ pub fn start_bar(changed: impl Fn(Option<User>) + 'static) {
         }
         changed(user);
     });
-}
-
-fn toast(message: &str) {
-    for toast in all("#toast") {
-        toast.set_text_content(Some(message));
-        let _ = toast.class_list().add_1("show");
-        after(2200, move || drop(toast.class_list().remove_1("show")));
-    }
 }

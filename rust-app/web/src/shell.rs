@@ -62,6 +62,25 @@ fn add_tool_menu() {
     nav.set_inner_html(&format!(
         r#"<div class="site-utility__links">{links}</div><p class="site-utility__offline" role="status" hidden data-th="ขณะนี้ออฟไลน์ เครื่องมือที่ต้องเชื่อมต่ออินเทอร์เน็ตอาจใช้งานไม่ได้ กรุณาเชื่อมต่อก่อนส่งข้อมูล" data-en="You are offline. Tools that need the internet may be unavailable. Reconnect before sending data."></p>"#
     ));
-    let _ = body().append_child(&nav);
-    preferences::watch(move || set_attr(&nav, "aria-label", say("เมนู Taithai Apps", "Taithai Apps navigation")));
+    // The chat fills the window, so its menu sits on top and the page makes room for it.
+    let chat = body().class_list().contains("tt-chat");
+    let _ = if chat { body().prepend_with_node_1(&nav) } else { body().append_with_node_1(&nav) };
+    let measure = {
+        let nav = nav.clone();
+        move || {
+            if chat {
+                style(&body(), "--tt-utility-height", &format!("{}px", nav.get_bounding_client_rect().height()));
+            }
+        }
+    };
+    let resized = measure.clone();
+    for name in ["resize", "online", "offline"] {
+        let resized = resized.clone();
+        on(&window(), name, move |_| after(0, resized.clone()));
+    }
+    preferences::watch(move || {
+        set_attr(&nav, "aria-label", say("เมนู Taithai Apps", "Taithai Apps navigation"));
+        // The labels are translated in the same round.
+        after(0, measure.clone());
+    });
 }

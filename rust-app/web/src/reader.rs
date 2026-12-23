@@ -61,13 +61,6 @@ fn stop_tracks(stream: &MediaStream) {
         track.unchecked_into::<MediaStreamTrack>().stop();
     }
 }
-async fn pause(milliseconds: i32) {
-    let wait = js_sys::Promise::new(&mut |done, _| {
-        let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&done, milliseconds);
-    });
-    let _ = JsFuture::from(wait).await;
-}
-
 pub fn start() {
     let app = Rc::new(Scanner::default());
     let click = |id: &str, run: fn(&Rc<Scanner>)| {

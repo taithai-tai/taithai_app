@@ -1,10 +1,12 @@
 //! Browser code for the Rust edition of taithai.app.
 mod account;
+mod chat;
 mod discovery;
 mod dom;
 mod help;
 mod home;
 mod navigation;
+mod peer;
 mod preferences;
 mod qr;
 mod reader;
@@ -26,6 +28,7 @@ pub fn start() {
         Some("home") => home::start(),
         Some("settings") => settings::start(),
         Some("help") => help::start(),
+        Some("chat") => chat::start(),
         Some("qr-generator") => qr::start(),
         Some("qr-reader") => reader::start(),
         Some("shortlinks") => shortlinks::start(),

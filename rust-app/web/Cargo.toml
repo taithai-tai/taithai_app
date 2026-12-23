@@ -22,6 +22,9 @@ features = [
   "CustomEvent", "CustomEventInit", "Document", "DomRect", "DomTokenList", "Element", "Event", "File", "FileList",
   "FileReader", "Headers", "History", "HtmlAnchorElement", "HtmlButtonElement", "HtmlCanvasElement", "HtmlElement", "HtmlFormElement",
   "HtmlImageElement", "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement", "HtmlVideoElement", "ImageData", "KeyboardEvent",
-  "Location", "MediaDevices", "MediaQueryList", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "MouseEvent", "Navigator", "Node", "NodeList", "Request", "RequestCache", "RequestCredentials", "RequestInit",
+  "Location", "MediaDevices", "MediaQueryList", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "MessageEvent", "MouseEvent", "Navigator", "Node", "NodeList", "Request", "RequestCache", "RequestCredentials", "RequestInit",
+  "RtcConfiguration", "RtcDataChannel", "RtcDataChannelEvent", "RtcDataChannelInit", "RtcDataChannelState", "RtcDataChannelType",
+  "RtcIceCandidate", "RtcIceCandidateInit", "RtcIceConnectionState", "RtcPeerConnection", "RtcPeerConnectionIceEvent",
+  "RtcSdpType", "RtcSessionDescription", "RtcSessionDescriptionInit", "WebSocket",
   "Response", "Storage", "StorageEvent", "Url", "UrlSearchParams", "Window", "console",
 ]

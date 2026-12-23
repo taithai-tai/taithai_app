@@ -17,6 +17,7 @@ pub const PAGES: &[Page] = &[
     Page { source: "about", original: "/about/", path: "/rust/about/" },
     Page { source: "qr-generator", original: "/QR%20Code%20Generator%20/", path: "/rust/QR-Code-Generator/" },
     Page { source: "qr-reader", original: "/QR%20Code%20Reader/", path: "/rust/QR-Code-Reader/" },
+    Page { source: "chat", original: "/temporary%20chat/", path: "/rust/temporary-chat/" },
     Page { source: "shortlinks", original: "/S/", path: "/rust/S/" },
 ];
 
