@@ -160,25 +160,59 @@
       }
     }
 
+    // What to go back to when a change cannot be stored.
+    let storedMovies = JSON.stringify(movies);
+
+    // False when the browser has no room. The change is undone then, and the page must stay open.
     function saveMoviesToStorage() {
+      const next = JSON.stringify(movies);
+      const previous = localStorage.getItem(STORAGE_KEY);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+        localStorage.setItem(STORAGE_KEY, next);
         localStorage.setItem('movie_memory_local_dirty', '1');
-        window.dispatchEvent(new CustomEvent('movie-memory:changed', { detail: movies }));
       } catch (e) {
-        showToast('⚠️ พื้นที่จัดเก็บเต็ม! ลองลดขนาดรูปภาพ');
+        if (localStorage.getItem(STORAGE_KEY) !== previous) {
+          if (previous === null) localStorage.removeItem(STORAGE_KEY);
+          else localStorage.setItem(STORAGE_KEY, previous);
+        }
+        movies = JSON.parse(storedMovies);
+        showToast('⚠️ พื้นที่จัดเก็บเต็ม ยังไม่ได้บันทึก ลองลดขนาดหรือเอารูปออก');
+        return false;
       }
+      storedMovies = next;
+      window.dispatchEvent(new CustomEvent('movie-memory:changed', { detail: movies }));
+      return true;
+    }
+
+    // The account must hear about a deletion, or the movie would come back from it.
+    function deleteMovie(id) {
+      movies = movies.filter(movie => movie.id !== id);
+      if (!saveMoviesToStorage()) return false;
+      try {
+        const deleted = JSON.parse(localStorage.getItem('movie_memory_deleted') || '[]');
+        localStorage.setItem('movie_memory_deleted', JSON.stringify([...deleted, id]));
+      } catch {}
+      return true;
     }
 
     window.addEventListener('movie-memory:replace', event => {
       const incoming = Array.isArray(event.detail) ? event.detail : [];
       movies = incoming.map(normalizeMovie);
+      storedMovies = JSON.stringify(movies);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+        localStorage.setItem(STORAGE_KEY, storedMovies);
       } catch (error) {
         showToast('ซิงก์ข้อมูลสำเร็จ แต่พื้นที่เก็บข้อมูลในเครื่องไม่เพียงพอ');
       }
       if (document.readyState !== 'loading') renderCollection();
+    });
+
+    // Another tab saved.
+    window.addEventListener('storage', event => {
+      if (event.key !== STORAGE_KEY) return;
+      movies = loadMoviesFromStorage();
+      storedMovies = JSON.stringify(movies);
+      renderCollection();
     });
 
     function showToast(msg) {
@@ -1110,7 +1144,7 @@
         });
       }
 
-      saveMoviesToStorage();
+      if (!saveMoviesToStorage()) return;
       renderCollection();
       const wasEditing = existingIndex >= 0;
       const wasAddingViewing = wasEditing && !requestedViewingId;
@@ -1848,7 +1882,7 @@
       const posterUrl = `${IMG_URL}${poster.file_path}`;
       movie.posterImg = posterUrl;
       movie.updatedAt = new Date().toISOString();
-      saveMoviesToStorage();
+      if (!saveMoviesToStorage()) return;
       renderCollection();
       $('inspectBgImg').src = posterUrl;
       $('inspectCoverImg').src = posterUrl;
@@ -1901,7 +1935,7 @@
       movie.rating = Math.min(5, Math.max(0, Math.round((Number($('reviewRatingVal').value) || 0) * 2) / 2));
       movie.note = $('reviewNoteInput').value.trim();
       movie.updatedAt = new Date().toISOString();
-      saveMoviesToStorage();
+      if (!saveMoviesToStorage()) return;
       renderCollection();
       if (!IS_FILE_MODE && currentRoute() === 'review') {
         sessionStorage.setItem('movie_memory_flash', '✓ แก้ไขรีวิวเรียบร้อยแล้ว');
@@ -1993,7 +2027,7 @@
         : [...currentViewings, viewing];
       syncLatestViewingFields(movie);
       movie.updatedAt = now;
-      saveMoviesToStorage();
+      if (!saveMoviesToStorage()) return;
       renderCollection();
       editingViewingId = null;
       const message = wasEditing
@@ -2014,8 +2048,7 @@
       if (!id) return;
       const movie = movies.find(item => item.id === id);
       if (!movie || !confirmDeleteTap(movie, $('deleteEntryBtn'))) return;
-      movies = movies.filter(m => m.id !== id);
-      saveMoviesToStorage();
+      if (!deleteMovie(id)) return;
       renderCollection();
       resetDeleteConfirmation();
       if (currentRoute() === 'add') sessionStorage.setItem('movie_memory_flash', '🗑️ ลบบันทึกเรียบร้อยแล้ว');
@@ -2051,8 +2084,7 @@
       if (!movie) return;
       if (!confirmDeleteTap(movie, $('inspectDeleteBtn'))) return;
 
-      movies = movies.filter(item => item.id !== movie.id);
-      saveMoviesToStorage();
+      if (!deleteMovie(movie.id)) return;
       renderCollection();
       inspectingMovieId = null;
       resetDeleteConfirmation();

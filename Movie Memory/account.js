@@ -28,15 +28,25 @@
     let myProfile = null;
     let peopleSearchTimer = null;
     let movieSyncTimer = null;
-    let movieSyncPromise = null;
-    let queuedMovieSync = null;
     let movieCollectionUnsubscribe = null;
+    let collection = [];
+    // Goes up with every change made here, so a slow save cannot undo a newer one.
+    let collectionVersion = 0;
+    // The account whose movies have been read. Nothing is sent before that.
+    let loadedUid = null;
+    let isSending = false;
+    let syncWarningShown = false;
     const profileSearchCache = new Map();
     const usernameCacheKey = uid => `movie_memory_username_${uid}`;
     const movieSyncKey = uid => `movie_memory_public_sync_v3_${uid}`;
     const accountMoviesKey = uid => `movie_memory_collection_${uid}`;
     const pendingSyncKey = uid => `movie_memory_pending_sync_${uid}`;
     const legacyOwnerKey = "movie_memory_legacy_owner_uid";
+    const collectionKey = "taithai_movie_memory_v2";
+    const changedKey = "movie_memory_local_dirty";
+    const deletedKey = "movie_memory_deleted";
+    const ACCOUNT_LIMIT = 300;
+    const RETRY_MS = 15000;
 
     function readStoredCollection(key) {
       try {
@@ -48,7 +58,7 @@
     }
 
     function currentLocalCollection() {
-      return readStoredCollection("taithai_movie_memory_v2");
+      return readStoredCollection(collectionKey);
     }
 
     function imageFingerprint(value) {
@@ -111,48 +121,145 @@
       });
     }
 
-    function mergeLegacyCollection(cloudMovies, localMovies) {
-      const merged = new Map((Array.isArray(cloudMovies) ? cloudMovies : []).map(movie => [movie.id, movie]));
-      (Array.isArray(localMovies) ? localMovies : []).forEach(movie => merged.set(movie.id, movie));
-      return [...merged.values()];
+    // Keeps the movies of both sides. The newer version wins where a movie is in both.
+    function joinCollections(first, second) {
+      const joined = new Map(mergeCloudWithLocal(first, second).map(movie => [movie.id, movie]));
+      second.forEach(movie => {
+        const other = joined.get(movie.id);
+        if (!other || String(movie.updatedAt || "") > String(other.updatedAt || "")) joined.set(movie.id, movie);
+      });
+      return [...joined.values()];
     }
 
-    async function syncMoviesIfNeeded(user, collection) {
-      if (!user) return;
-      const fingerprint = publicMovieFingerprint(collection);
-      if (localStorage.getItem(movieSyncKey(user.uid)) === fingerprint) {
-        localStorage.removeItem(pendingSyncKey(user.uid));
-        localStorage.removeItem("movie_memory_local_dirty");
-        return;
-      }
-      const saved = await saveMyMovieCollection(user, collection);
-      const cloudMovies = Array.isArray(saved) ? saved : saved.movies;
-      const syncedCollection = mergeCloudWithLocal(cloudMovies, collection);
-      localStorage.setItem(accountMoviesKey(user.uid), JSON.stringify(syncedCollection));
-      localStorage.setItem("taithai_movie_memory_v2", JSON.stringify(syncedCollection));
-      window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: syncedCollection }));
-      if (saved?.failedImageUploads) {
-        throw new Error("TICKET_IMAGE_SYNC_FAILED");
-      }
-      localStorage.setItem(movieSyncKey(user.uid), publicMovieFingerprint(syncedCollection));
-      localStorage.removeItem(pendingSyncKey(user.uid));
-      localStorage.removeItem("movie_memory_local_dirty");
+    function withoutDeleted(list) {
+      const deleted = new Set(readStoredCollection(deletedKey));
+      return list.filter(movie => !deleted.has(movie.id));
     }
 
-    function queueMovieSync(user, collection) {
-      queuedMovieSync = { user, collection };
-      if (!movieSyncPromise) {
-        movieSyncPromise = (async () => {
-          while (queuedMovieSync) {
-            const nextSync = queuedMovieSync;
-            queuedMovieSync = null;
-            await syncMoviesIfNeeded(nextSync.user, nextSync.collection);
+    // An out-of-date copy is worse than none.
+    function keepAccountCopy(uid, list) {
+      try {
+        localStorage.setItem(accountMoviesKey(uid), JSON.stringify(list));
+        return true;
+      } catch {
+        localStorage.removeItem(accountMoviesKey(uid));
+        localStorage.removeItem(pendingSyncKey(uid));
+        return false;
+      }
+    }
+
+    function remember(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        localStorage.removeItem(key);
+      }
+    }
+
+    // app.js stores and shows the replacement.
+    function showCollection(list) {
+      collection = list;
+      window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: list }));
+    }
+
+    const hasChanges = () => localStorage.getItem(changedKey) === "1";
+
+    // Sends the collection to the account, again if it changes meanwhile.
+    async function sendCollection() {
+      if (isSending) return;
+      isSending = true;
+      try {
+        while (signedInUser && loadedUid === signedInUser.uid) {
+          const user = signedInUser;
+          const sending = collection;
+          const version = collectionVersion;
+          if (localStorage.getItem(movieSyncKey(user.uid)) !== publicMovieFingerprint(sending)) {
+            if (sending.length > ACCOUNT_LIMIT) {
+              showToast(`บัญชีเก็บได้ ${ACCOUNT_LIMIT} เรื่อง การเปลี่ยนแปลงล่าสุดจึงอยู่เฉพาะในเครื่องนี้`);
+              return;
+            }
+            const saved = await saveMyMovieCollection(user, sending);
+            if (signedInUser?.uid !== user.uid) continue;
+            if (collectionVersion !== version) continue;
+            const synced = mergeCloudWithLocal(saved.movies, sending);
+            keepAccountCopy(user.uid, synced);
+            remember(movieSyncKey(user.uid), publicMovieFingerprint(synced));
+            showCollection(synced);
           }
-        })().finally(() => {
-          movieSyncPromise = null;
-        });
+          [pendingSyncKey(user.uid), changedKey, deletedKey].forEach(key => localStorage.removeItem(key));
+          syncWarningShown = false;
+          return;
+        }
+      } catch (error) {
+        console.warn("Movie sync failed:", error);
+        if (!syncWarningShown) {
+          syncWarningShown = true;
+          showToast(error?.message === "TICKET_UPLOAD_FAILED"
+            ? "บันทึกหนังแล้ว แต่รูปตั๋วยังรอซิงก์กับบัญชี"
+            : "บันทึกในเครื่องแล้ว แต่ซิงก์โปรไฟล์ไม่สำเร็จ");
+        }
+        scheduleSend(RETRY_MS);
+      } finally {
+        isSending = false;
       }
-      return movieSyncPromise;
+    }
+
+    function scheduleSend(delay) {
+      clearTimeout(movieSyncTimer);
+      movieSyncTimer = setTimeout(sendCollection, delay);
+    }
+
+    // Movies left here by another account go back to that account's copy.
+    function setAsideOtherAccount(uid) {
+      const owner = localStorage.getItem(legacyOwnerKey);
+      if (!owner || owner === uid) return;
+      if (hasChanges()) {
+        const theirs = withoutDeleted(joinCollections(readStoredCollection(accountMoviesKey(owner)), collection));
+        // Without room for both, the copy takes the place of what is shown.
+        if (!keepAccountCopy(owner, theirs)) {
+          localStorage.setItem(collectionKey, "[]");
+          keepAccountCopy(owner, theirs);
+        }
+        remember(pendingSyncKey(owner), "1");
+      }
+      [legacyOwnerKey, changedKey, deletedKey].forEach(key => localStorage.removeItem(key));
+      showCollection([]);
+    }
+
+    async function joinAccount(user) {
+      const isCurrent = () => signedInUser?.uid === user.uid;
+      let cloud;
+      while (!cloud) {
+        try {
+          cloud = await getMyMovieCollection(user);
+        } catch (error) {
+          // Changes stay in this browser until the account can be read.
+          console.warn("Movie collection load failed:", error);
+          await new Promise(resolve => setTimeout(resolve, RETRY_MS));
+        }
+        if (!isCurrent() || loadedUid === user.uid) return;
+      }
+      const copy = readStoredCollection(accountMoviesKey(user.uid));
+      const unsent = localStorage.getItem(pendingSyncKey(user.uid)) !== null;
+      let joined;
+      if (cloud.exists) joined = mergeCloudWithLocal(cloud.movies, copy);
+      else joined = copy.length || unsent || hasChanges() ? copy : collection;
+      if (unsent) joined = joinCollections(joined, copy);
+      if (hasChanges()) joined = joinCollections(joined, collection);
+      joined = withoutDeleted(joined);
+
+      remember(legacyOwnerKey, user.uid);
+      loadedUid = user.uid;
+      keepAccountCopy(user.uid, joined);
+      showCollection(joined);
+      sendCollection();
+      movieCollectionUnsubscribe = subscribeMyMovieCollection(user, remoteMovies => {
+        if (!isCurrent() || isSending || hasChanges() || localStorage.getItem(pendingSyncKey(user.uid)) !== null) return;
+        const latest = mergeCloudWithLocal(remoteMovies, collection);
+        keepAccountCopy(user.uid, latest);
+        remember(movieSyncKey(user.uid), publicMovieFingerprint(remoteMovies));
+        showCollection(latest);
+      });
     }
 
     async function openUsernameSetup() {
@@ -300,20 +407,20 @@
     });
 
     window.addEventListener("movie-memory:changed", event => {
-      clearTimeout(movieSyncTimer);
-      if (signedInUser) {
-        const collection = Array.isArray(event.detail) ? event.detail : [];
-        localStorage.setItem(legacyOwnerKey, signedInUser.uid);
-        localStorage.setItem(accountMoviesKey(signedInUser.uid), JSON.stringify(collection));
-        localStorage.setItem(pendingSyncKey(signedInUser.uid), publicMovieFingerprint(collection));
+      // app.js goes on editing its own list, so this needs a copy.
+      collection = structuredClone(Array.isArray(event.detail) ? event.detail : []);
+      collectionVersion += 1;
+      if (!signedInUser) return;
+      remember(legacyOwnerKey, signedInUser.uid);
+      // Until the account's movies are here, this may be only part of the collection.
+      if (loadedUid !== signedInUser.uid) return;
+      if (keepAccountCopy(signedInUser.uid, collection)) {
+        remember(pendingSyncKey(signedInUser.uid), publicMovieFingerprint(collection));
       }
-      movieSyncTimer = setTimeout(() => {
-        if (signedInUser) queueMovieSync(signedInUser, event.detail).catch(error => {
-          showToast(error?.message === "TICKET_IMAGE_SYNC_FAILED"
-            ? "บันทึกหนังแล้ว แต่รูปตั๋วยังรอซิงก์กับบัญชี"
-            : "บันทึกในเครื่องแล้ว แต่ซิงก์โปรไฟล์ไม่สำเร็จ");
-        });
-      }, 80);
+      scheduleSend(80);
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === collectionKey) collection = currentLocalCollection();
     });
 
     if (loginBtn) {
@@ -351,12 +458,14 @@
       });
     }
 
+    collection = currentLocalCollection();
     subscribeAuth(async (user) => {
       const previousUser = signedInUser;
       signedInUser = user;
-      if (previousUser?.uid !== user?.uid) myProfile = null;
-      if (movieCollectionUnsubscribe) {
-        movieCollectionUnsubscribe();
+      const accountChanged = previousUser?.uid !== user?.uid;
+      if (accountChanged) {
+        myProfile = null;
+        movieCollectionUnsubscribe?.();
         movieCollectionUnsubscribe = null;
       }
       if (user) {
@@ -373,43 +482,12 @@
           myProfile = { uid: user.uid, username: cachedUsername };
           if (userEmail) userEmail.textContent = `@${cachedUsername}`;
         }
+        if (accountChanged) {
+          loadedUid = null;
+          setAsideOtherAccount(user.uid);
+          joinAccount(user);
+        }
         try {
-          const cloudCollection = await getMyMovieCollection(user);
-          if (signedInUser?.uid !== user.uid) return;
-          const accountCollection = readStoredCollection(accountMoviesKey(user.uid));
-          const hasAccountCollection = localStorage.getItem(accountMoviesKey(user.uid)) !== null;
-          const hasPendingSync = localStorage.getItem(pendingSyncKey(user.uid)) !== null;
-          const legacyOwner = localStorage.getItem(legacyOwnerKey);
-          const hasLocalDirty = localStorage.getItem("movie_memory_local_dirty") === "1"
-            && (!legacyOwner || legacyOwner === user.uid);
-          let syncedCollection;
-
-          if (hasPendingSync && hasAccountCollection) {
-            syncedCollection = accountCollection;
-          } else if (hasLocalDirty) {
-            syncedCollection = currentLocalCollection();
-            localStorage.setItem(legacyOwnerKey, user.uid);
-          } else if (cloudCollection.source === "private") {
-            syncedCollection = mergeCloudWithLocal(cloudCollection.movies, accountCollection);
-          } else if (cloudCollection.source === "legacy") {
-            const migratableLocal = (!legacyOwner || legacyOwner === user.uid)
-              ? currentLocalCollection()
-              : accountCollection;
-            syncedCollection = mergeLegacyCollection(cloudCollection.movies, migratableLocal);
-            localStorage.setItem(legacyOwnerKey, user.uid);
-          } else if (accountCollection.length) {
-            syncedCollection = accountCollection;
-          } else if (!legacyOwner || legacyOwner === user.uid) {
-            syncedCollection = currentLocalCollection();
-            localStorage.setItem(legacyOwnerKey, user.uid);
-          } else {
-            syncedCollection = [];
-          }
-
-          localStorage.setItem(accountMoviesKey(user.uid), JSON.stringify(syncedCollection));
-          localStorage.setItem("taithai_movie_memory_v2", JSON.stringify(syncedCollection));
-          window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: syncedCollection }));
-
           const profile = await getMyPublicProfile(user);
           if (signedInUser?.uid !== user.uid) return;
           myProfile = profile;
@@ -421,27 +499,15 @@
           } else {
             if (userEmail) userEmail.textContent = "โหลดไอดีไม่สำเร็จ";
           }
-          await queueMovieSync(user, syncedCollection);
-          if (signedInUser?.uid !== user.uid) return;
-          movieCollectionUnsubscribe = subscribeMyMovieCollection(user, remoteMovies => {
-            if (signedInUser?.uid !== user.uid) return;
-            if (localStorage.getItem(pendingSyncKey(user.uid)) !== null) return;
-            const mergedMovies = mergeCloudWithLocal(remoteMovies, currentLocalCollection());
-            localStorage.setItem(accountMoviesKey(user.uid), JSON.stringify(mergedMovies));
-            localStorage.setItem(movieSyncKey(user.uid), publicMovieFingerprint(remoteMovies));
-            window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: mergedMovies }));
-          });
         } catch (error) {
           if (signedInUser?.uid !== user.uid) return;
-          console.warn("Profile sync failed:", error);
+          console.warn("Profile load failed:", error);
           if (!cachedUsername && userEmail) userEmail.textContent = "โหลดไอดีไม่สำเร็จ";
         }
       } else {
         myProfile = null;
-        if (previousUser) {
-          localStorage.setItem("taithai_movie_memory_v2", "[]");
-          window.dispatchEvent(new CustomEvent("movie-memory:replace", { detail: [] }));
-        }
+        if (previousUser) setAsideOtherAccount(null);
+        loadedUid = null;
         if (loginBtn) loginBtn.style.display = "inline-flex";
         if (userProfileBar) userProfileBar.style.display = "none";
       }

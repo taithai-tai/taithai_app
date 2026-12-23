@@ -88,6 +88,8 @@ thread_local! {
     static LISTENERS: RefCell<Vec<Listener>> = const { RefCell::new(Vec::new()) };
     /// Whose movies have been read from the account since this page opened.
     static LOADED: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// The account this page last heard about.
+    static LAST: RefCell<Option<String>> = const { RefCell::new(None) };
     static SENDING: Cell<bool> = const { Cell::new(false) };
     /// Goes up with every change made here.
     static VERSION: Cell<u32> = const { Cell::new(0) };
@@ -210,7 +212,7 @@ fn send() {
                 }
                 let saved = store(&uid, &to_json(&movies)).await;
                 if !account::is_current(&uid) {
-                    break;
+                    continue;
                 }
                 let Some(saved) = saved.ok().and_then(|json| json.as_string()) else {
                     toast(NOT_SENT);
@@ -245,14 +247,13 @@ async fn join(uid: String) {
             return;
         }
     };
-    let ours = load(OWNER).is_none_or(|owner| owner == uid);
     let movies = SignIn {
         account,
         copy: load(&copy_key(&uid)).map(|json| parse(&json)).unwrap_or_default(),
-        shown: if ours { with(<[Movie]>::to_vec) } else { Vec::new() },
+        shown: with(<[Movie]>::to_vec),
         unsent: load(&pending_key(&uid)).is_some(),
-        changed: ours && load(CHANGED).as_deref() == Some("1"),
-        deleted: if ours { deleted() } else { Vec::new() },
+        changed: load(CHANGED).as_deref() == Some("1"),
+        deleted: deleted(),
     }
     .collection();
     save(OWNER, &uid);
@@ -280,22 +281,40 @@ async fn join(uid: String) {
     changed.forget();
 }
 
+/// Movies left here by another account go back to that account's copy.
+fn set_aside_other_account(uid: Option<&str>) {
+    let Some(owner) = load(OWNER).filter(|owner| Some(owner.as_str()) != uid) else { return };
+    if load(CHANGED).as_deref() == Some("1") {
+        let copy = load(&copy_key(&owner)).map(|json| parse(&json)).unwrap_or_default();
+        let theirs = SignIn { copy, shown: with(<[Movie]>::to_vec), unsent: true, changed: true, deleted: deleted(), ..SignIn::default() }.collection();
+        // Without room for both, the copy takes the place of what is shown.
+        if !keep_copy(&owner, &theirs) {
+            save(KEY, "[]");
+            keep_copy(&owner, &theirs);
+        }
+        save(&pending_key(&owner), "1");
+    }
+    for key in [OWNER, CHANGED, DELETED] {
+        forget(key);
+    }
+    save(KEY, "[]");
+    show(Vec::new());
+}
+
 /// Call for every change of account.
 pub fn signed(user: Option<&User>) {
     let uid = user.map(|user| user.uid.clone());
-    if uid.is_some() && LOADED.with_borrow(|loaded| *loaded == uid) {
+    // The same account again: it is loaded, or being loaded.
+    if uid.is_some() && LAST.with_borrow(|last| *last == uid) {
         return;
     }
     if let Some(stop) = STOP.take() {
         let _ = stop.call0(&JsValue::NULL);
     }
-    let before = LOADED.take();
-    // The movies leave with their owner. Anything unsent waits in the account's copy.
-    let kept = |uid: &str| load(CHANGED).as_deref() != Some("1") || load(&copy_key(uid)).is_some();
-    if before.as_deref().is_some_and(kept) {
-        save(KEY, "[]");
-        forget(CHANGED);
-        show(Vec::new());
+    let had_account = LAST.replace(uid.clone()).is_some();
+    LOADED.take();
+    if uid.is_some() || had_account {
+        set_aside_other_account(uid.as_deref());
     }
     if let Some(uid) = uid {
         spawn_local(join(uid));
