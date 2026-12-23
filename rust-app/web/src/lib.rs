@@ -7,6 +7,7 @@ mod home;
 mod navigation;
 mod preferences;
 mod qr;
+mod reader;
 mod search;
 mod settings;
 mod shell;
@@ -26,6 +27,7 @@ pub fn start() {
         Some("settings") => settings::start(),
         Some("help") => help::start(),
         Some("qr-generator") => qr::start(),
+        Some("qr-reader") => reader::start(),
         Some("shortlinks") => shortlinks::start(),
         _ => {}
     }

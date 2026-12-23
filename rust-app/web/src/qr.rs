@@ -1,7 +1,7 @@
 //! QR generator. Encoding, drawing and the scan check all run on this device.
 use crate::{account, dom::*};
 use std::{cell::{Cell, RefCell}, f64::consts::TAU, rc::Rc};
-use taithai_core::qr::{Drawing, Matrix};
+use taithai_core::qr::{self, Matrix};
 use wasm_bindgen::{JsCast, JsValue, prelude::*};
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{
@@ -117,17 +117,13 @@ fn shape(context: &CanvasRenderingContext2d, x: f64, y: f64, width: f64, kind: &
     Ok(())
 }
 
-/// Pixels per square and the position of the first. Whole pixels keep edges crisp and preserve the quiet zone.
-fn layout(count: u32, size: u32, margin: u32) -> (u32, u32) {
-    let unit = (size / (count + margin * 2)).max(1);
-    (unit, (size - count * unit) / 2)
-}
-
 fn draw(matrix: &Matrix, size: u32, margin: u32) -> Result<(HtmlCanvasElement, CanvasRenderingContext2d), JsValue> {
     let (canvas, context) = new_canvas(size)?;
     let (dark, light, dots, corners) = (color("darkColor"), color("lightColor"), select("dotStyle"), select("cornerStyle"));
     let count = matrix.size();
-    let (unit, offset) = layout(count as u32, size, margin);
+    // Whole pixels per square keep edges crisp and preserve the quiet zone.
+    let unit = (size / (count as u32 + margin * 2)).max(1);
+    let offset = (size - count as u32 * unit) / 2;
     let at = |index: usize| f64::from(offset + index as u32 * unit);
     let unit = f64::from(unit);
     context.set_fill_style_str(&light);
@@ -165,11 +161,11 @@ async fn draw_logo(context: &CanvasRenderingContext2d, size: u32, logo: &str) ->
     context.draw_image_with_html_image_element_and_dw_and_dh(&image, (size - width) / 2.0, (size - height) / 2.0, width, height)
 }
 
-fn scans(context: &CanvasRenderingContext2d, count: usize, size: u32, margin: u32, expected: &str) -> Result<bool, JsValue> {
+/// Reads the finished image back with the same code as the QR reader page.
+fn scans(context: &CanvasRenderingContext2d, size: u32, expected: &str) -> Result<bool, JsValue> {
     let pixels = context.get_image_data(0.0, 0.0, f64::from(size), f64::from(size))?.data();
-    let (unit, offset) = layout(count as u32, size, margin);
-    let drawing = Drawing { rgba: &pixels, width: size as usize, count, unit: unit as usize, offset: offset as usize };
-    Ok(drawing.read().as_deref() == Some(expected))
+    let clear = qr::contrast(&color("darkColor"), &color("lightColor")) >= qr::MIN_CONTRAST;
+    Ok(clear && qr::read(&pixels, size as usize).as_deref() == Some(expected))
 }
 
 impl Generator {
@@ -221,7 +217,7 @@ impl Generator {
             set_attr(&by_id("qrImage"), "src", &url);
             preview(true);
             let count = matrix.size();
-            match scans(&context, count, size, margin, &text) {
+            match scans(&context, size, &text) {
                 Ok(true) => status(&format!("ตรวจแล้ว · อ่านข้อมูลตรงกับต้นฉบับ · {count} × {count} ช่อง"), "ok"),
                 Ok(false) => status("ตัวอ่านยังสแกนภาพนี้ไม่ได้ ลองเพิ่มความต่างสี ลดขนาดโลโก้ หรือเลือกช่องสี่เหลี่ยม", "warn"),
                 Err(_) => status("สร้างภาพแล้ว · ยังตรวจการสแกนไม่ได้ กรุณาทดลองอ่านก่อนพิมพ์", "warn"),

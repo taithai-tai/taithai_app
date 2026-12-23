@@ -21,7 +21,7 @@ features = [
   "Blob", "BlobPropertyBag", "CanvasRenderingContext2d", "Clipboard", "ClipboardItem", "Crypto", "CssStyleDeclaration",
   "CustomEvent", "CustomEventInit", "Document", "DomRect", "DomTokenList", "Element", "Event", "File", "FileList",
   "FileReader", "Headers", "History", "HtmlAnchorElement", "HtmlButtonElement", "HtmlCanvasElement", "HtmlElement", "HtmlFormElement",
-  "HtmlImageElement", "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement", "ImageData", "KeyboardEvent",
-  "Location", "MediaQueryList", "MouseEvent", "Navigator", "Node", "NodeList", "Request", "RequestCache", "RequestCredentials", "RequestInit",
+  "HtmlImageElement", "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement", "HtmlVideoElement", "ImageData", "KeyboardEvent",
+  "Location", "MediaDevices", "MediaQueryList", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "MouseEvent", "Navigator", "Node", "NodeList", "Request", "RequestCache", "RequestCredentials", "RequestInit",
   "Response", "Storage", "StorageEvent", "Url", "UrlSearchParams", "Window", "console",
 ]
