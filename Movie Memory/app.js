@@ -70,6 +70,23 @@
       return /^(https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(image) ? image : '';
     }
 
+    // The account's own name for a ticket picture. It stays when a link to the picture
+    // could not be made, so that saving does not lose the picture.
+    // A function, because movies are loaded before constants down here exist.
+    function isStoredTicket(value) {
+      return String(value || '').startsWith('taithai-ticket:');
+    }
+
+    function safeTicket(value) {
+      const image = safeText(value, 1500000);
+      return isStoredTicket(image) ? image : safeImage(image);
+    }
+
+    // What the browser can load.
+    function visibleImage(value) {
+      return isStoredTicket(value) ? '' : value || '';
+    }
+
     function normalizeViewing(raw, fallback = {}, index = 0) {
       const value = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
       const validDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '';
@@ -92,7 +109,7 @@
         seat: safeText(value.seat ?? fallback.seat, 40),
         companion: safeText(value.companion ?? fallback.companion, 80),
         memory: safeText(value.memory, 800),
-        ticketImg: safeImage(value.ticketImg || fallback.ticketImg),
+        ticketImg: safeTicket(value.ticketImg ?? fallback.ticketImg),
         createdAt: safeText(value.createdAt, 40)
       };
     }
@@ -204,7 +221,11 @@
       } catch (error) {
         showToast('ซิงก์ข้อมูลสำเร็จ แต่พื้นที่เก็บข้อมูลในเครื่องไม่เพียงพอ');
       }
-      if (document.readyState !== 'loading') renderCollection();
+      if (document.readyState === 'loading') return;
+      renderCollection();
+      // The account sends fresh links to the ticket pictures.
+      const inspected = movies.find(movie => movie.id === inspectingMovieId);
+      if (inspected && $('inspectModal').open) renderWatchHistory(inspected);
     });
 
     // Another tab saved.
@@ -407,7 +428,7 @@
 
       if (currentViewMode === 'ticket') {
         grid.innerHTML = filtered.map(m => {
-          const displayImg = m.ticketImg || m.posterImg || '';
+          const displayImg = visibleImage(m.ticketImg) || m.posterImg || '';
           return `
             <div class="ticket-stub-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="เปิดรายละเอียด ${escapeHtml(m.title)}">
               <div class="ticket-stub-top">
@@ -433,7 +454,7 @@
         }).join('');
       } else {
         grid.innerHTML = filtered.map(m => {
-          const displayImg = m.posterImg || m.ticketImg || '';
+          const displayImg = m.posterImg || visibleImage(m.ticketImg);
           return `
             <div class="movie-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="เปิดรายละเอียด ${escapeHtml(m.title)}">
               <div class="poster-bg">
@@ -498,8 +519,9 @@
     }
 
     function setFormImagePreview(value, hiddenInputId, previewImgId, overlayId, selectedCopy, emptyCopy) {
-      const safeValue = safeImage(value);
-      $(hiddenInputId).value = safeValue;
+      const stored = safeTicket(value);
+      const safeValue = visibleImage(stored);
+      $(hiddenInputId).value = stored;
       const preview = $(previewImgId);
       const overlay = $(overlayId);
       if (safeValue) {
@@ -1186,7 +1208,7 @@
               <span>👥 ${escapeHtml(viewing.companion || 'ดูคนเดียว')}</span>
             </div>
             ${viewing.memory ? `<p>${escapeHtml(viewing.memory)}</p>` : ''}
-            ${viewing.ticketImg ? `<img src="${escapeHtml(viewing.ticketImg)}" alt="ภาพความทรงจำจากการดูครั้งนี้" loading="lazy" decoding="async">` : ''}
+            ${visibleImage(viewing.ticketImg) ? `<img src="${escapeHtml(viewing.ticketImg)}" alt="ภาพความทรงจำจากการดูครั้งนี้" loading="lazy" decoding="async">` : ''}
           </div>
         </article>
       `).join('');
@@ -1206,7 +1228,7 @@
 
       inspectingMovieId = id;
       resetDeleteConfirmation();
-      const bgImg = movie.posterImg || movie.ticketImg || '';
+      const bgImg = movie.posterImg || visibleImage(movie.ticketImg);
       
       $('inspectBgImg').src = bgImg;
       $('inspectCoverImg').src = bgImg;
@@ -1449,14 +1471,14 @@
         }
       })();
 
-      const primaryPoster = movie.posterImg || movie.ticketImg;
+      const primaryPoster = movie.posterImg || visibleImage(movie.ticketImg);
       let poster = await loadShareImage(primaryPoster);
       const details = await detailsPromise;
       if (details) {
         englishTitle = details.title || details.original_title || englishTitle;
         if (details.poster_path) tmdbPoster = `${IMG_URL}${details.poster_path}`;
       }
-      const posterCandidates = [...new Set([tmdbPoster, movie.ticketImg].filter(candidate => candidate && candidate !== primaryPoster))];
+      const posterCandidates = [...new Set([tmdbPoster, visibleImage(movie.ticketImg)].filter(candidate => candidate && candidate !== primaryPoster))];
       for (const candidate of posterCandidates) {
         if (poster) break;
         poster = await loadShareImage(candidate);
@@ -1972,8 +1994,9 @@
       $('rewatchSeatInput').value = viewing?.seat || '';
       $('rewatchCompanionInput').value = viewing?.companion || '';
       $('rewatchMemoryInput').value = viewing?.memory || '';
-      const ticketImg = safeImage(viewing?.ticketImg);
-      $('rewatchTicketData').value = ticketImg;
+      const storedTicket = safeTicket(viewing?.ticketImg);
+      const ticketImg = visibleImage(storedTicket);
+      $('rewatchTicketData').value = storedTicket;
       if (ticketImg) {
         $('rewatchTicketPreviewImg').src = ticketImg;
         $('rewatchTicketPreviewImg').hidden = false;

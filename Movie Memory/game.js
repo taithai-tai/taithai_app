@@ -12,7 +12,7 @@ function loadMovies(){
   }catch{return[]}
 }
 function shuffle(list){const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy}
-function poster(movie){return movie.posterImg||movie.ticketImg||''}
+function poster(movie){const ticket=movie.ticketImg||'';return movie.posterImg||(ticket.startsWith('taithai-ticket:')?'':ticket)}
 function show(view){['introView','battleView','resultView'].forEach(id=>$(id).hidden=id!==view)}
 function init(){
   allMovies=loadMovies();
