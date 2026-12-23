@@ -41,7 +41,16 @@ const freshDeckLauncher = Object.freeze({
   fixedVisibility: 'public',
   aliases: Object.freeze(['freshdeck', 'windows'])
 });
-const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher]);
+// Private until forwarding is confirmed with real mail. Opening it also needs mailmask_settings.is_open in the database.
+const mailMaskLauncher = Object.freeze({
+  id: 'mailmask',
+  name: Object.freeze({ th: 'หน้ากากเมล', en: 'Mail mask' }),
+  href: '/mailmask/',
+  fixedVisibility: 'private',
+  locked: true,
+  aliases: Object.freeze(['email alias', 'masked email', 'ส่งต่อเมล'])
+});
+const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher, mailMaskLauncher]);
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
   shortlinks: 'shortlinks', 'movie-poster': 'movie-memory', 'analyze-movie-ticket': 'movie-memory',

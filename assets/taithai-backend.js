@@ -10,7 +10,8 @@ export async function callBackend(name, payload, token) {
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
-    const known = ['EMAIL_NOT_VERIFIED','USERNAME_TAKEN','INVALID_USERNAME','PROFILE_CHANGED','LEGACY_LOOKUP_PENDING','LEGACY_NAME_RESERVED','OWNER_REQUIRED','MEEMON_CHANGED','MEEMON_ACTIVE','MEEMON_NOT_FOUND','INVALID_MEEMON'];
+    const known = ['EMAIL_NOT_VERIFIED','USERNAME_TAKEN','INVALID_USERNAME','PROFILE_CHANGED','LEGACY_LOOKUP_PENDING','LEGACY_NAME_RESERVED','OWNER_REQUIRED','MEEMON_CHANGED','MEEMON_ACTIVE','MEEMON_NOT_FOUND','INVALID_MEEMON',
+      'MAILMASK_CLOSED','INVALID_MASK','MASK_TAKEN','MASK_LIMIT','MASK_NOT_FOUND','INVALID_DESTINATION'];
     const code = known.includes(detail.message) ? detail.message : 'PROFILE_SERVICE_UNAVAILABLE';
     throw Object.assign(new Error(code), { code });
   }

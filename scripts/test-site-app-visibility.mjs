@@ -76,7 +76,7 @@ test('home discovery hides private/unlisted cards and hero links until a verifie
   // Seven published tools plus the fixed Linktree and FreshDeck entries.
   assert.equal(app.total.textContent, '9');
   await tick();
-  app.setUser(owner); assert.equal(app.cards[3].hidden, false); assert.equal(app.total.textContent, '10');
+  app.setUser(owner); assert.equal(app.cards[3].hidden, false); assert.equal(app.total.textContent, '11');
   app.setUser({ ...owner, email: 'member@example.com' }); assert.equal(app.cards[3].hidden, true);
   app.setUser(owner); app.setUser(null); assert.equal(app.cards[3].hidden, true);
   app.setUser(owner);

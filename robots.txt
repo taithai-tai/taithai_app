@@ -4,6 +4,7 @@ Disallow: /api/
 Disallow: /support/inbox/
 Disallow: /account/
 Disallow: /meemon/
+Disallow: /mailmask/
 Disallow: /admin/
 Disallow: /taithai/news/
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { analyzeTicketImage, MAX_TICKET_IMAGE_BYTES } from './ticket-analyzer.js';
 import linktreePage from './api/linktree.js';
 import shortlinksHandler from './api/shortlinks.js';
+import mailmaskHandler from './api/mailmask.js';
 import aceHandler from './ace/api/ace.js';
 import { buildACE } from './ace/scripts/build.mjs';
 import { checkAppAccess, handleAccessSession, nodeWebRequest, sendWebResponse } from './server-lib/site-app-gate.js';
@@ -252,6 +253,10 @@ const server = http.createServer(async (req, res) => {
       req.query = Object.fromEntries(requestUrl.searchParams);
       if (shortCode) req.query.code = decodeURIComponent(shortCode[1]);
       await shortlinksHandler(req, res);
+      return;
+    }
+    if (requestUrl.pathname.replace(/\/$/, '') === '/api/mailmask') {
+      await mailmaskHandler(req, res);
       return;
     }
     if (/^\/api\/ace\/?(?:\?|$)/.test(req.url || '')) {

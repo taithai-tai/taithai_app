@@ -9,7 +9,7 @@ const DEFAULT_ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..
 export const SITE_NAVIGATION_PAGES=Object.freeze([
   ['index.html','home'],['account/index.html','account'],['settings/index.html','settings'],['help/index.html','help'],
   ['support/index.html','support'],['privacy/index.html','privacy'],['about/index.html','about'],['admin/index.html','admin'],
-  ['mail/index.html','mail'],['membership/index.html','membership'],['community/index.html','community'],['profile/index.html','profile'],['messages/index.html','messages']
+  ['mail/index.html','mail'],['membership/index.html','membership'],['community/index.html','community'],['profile/index.html','profile'],['messages/index.html','messages'],['mailmask/index.html','account']
 ].map(entry=>Object.freeze(entry)));
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const icons=body=>`<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
