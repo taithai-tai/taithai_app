@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-navigation-expanded="false">
+<head>
+  <meta charset="UTF-8" /><script>(function(d,p){try{p=(JSON.parse(localStorage.getItem('taithai.preferences.v1'))||{}).preferences||{};d.dataset.navigationExpanded=String(localStorage.getItem('taithai.navigation.expanded.v1')==='1')}catch(e){p={}}var t=p.theme==='dark'||p.theme==='light'?p.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.style.colorScheme=t;d.dataset.accent=p.accent||'terracotta';d.dataset.fontSize=p.fontSize||'default'})(document.documentElement)</script><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taithai Apps</title>
+  <link rel="canonical" href="/rust/">
+  <meta name="description" content="A growing collection of small browser apps by Taithai. Choose a useful tool for your everyday tasks." />
+  <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#151616" media="(prefers-color-scheme: dark)" />
+  <style>
+    [hidden] { display: none !important; }
+    .meemon-pixel-icon { width: 3px; height: 3px; background: currentColor; transform: translate(-6px, -6px); box-shadow: 3px 0, 9px 0, 12px 0, 0 3px, 3px 3px, 6px 3px, 9px 3px, 12px 3px, 0 6px, 6px 6px, 12px 6px, 0 9px, 3px 9px, 6px 9px, 9px 9px, 12px 9px, 3px 12px, 9px 12px; }
+  </style>
+  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css"><link rel="stylesheet" href="/rust/assets/site-soft-dashboard.css">
+  <link rel="stylesheet" href="/rust/assets/site-search.css"><link rel="stylesheet" href="/rust/assets/site-navigation.css"><meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script><script type="module" src="/assets/site-owner-ui.js"></script><script type="module" src="/assets/site-access-ui.js"></script></head>
+<body data-rust-page="home" class="site-home" data-page="home">
+  <a class="skip-link" href="#apps" id="skipLink" data-th="ข้ามไปแอปทั้งหมด" data-en="Skip to apps">Skip to apps</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden"><defs><symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol><symbol id="icon-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM21 15v3h-3v3h-3M21 21h.01"/></symbol><symbol id="icon-scan" viewBox="0 0 24 24"><path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M4 12h16"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol><symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5m2.5 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7L12 19"/></symbol><symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 3H20v19H6.5A2.5 2.5 0 0 1 4 19.5v-14A2.5 2.5 0 0 1 6.5 3zM8 7h8M8 11h6"/></symbol><symbol id="icon-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/></symbol><symbol id="icon-files" viewBox="0 0 24 24"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></symbol><symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="icon-ace" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M8 11h8M8 15h5"/></symbol><symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol><symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol></defs></svg>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="home-frame">
+    <nav class="home-rail site-navigation" data-site-navigation aria-label="Taithai"><button type="button" class="site-nav-toggle" data-nav-toggle aria-controls="site-nav-items" aria-expanded="false" aria-label="Expand menu"><svg class="nav-icon site-nav-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m4-13 4 4-4 4"/></svg><span class="site-nav-toggle-label" data-th="ขยายเมนู" data-en="Expand menu">Expand menu</span></button><button type="button" class="site-nav-scroll-control site-nav-prev" data-nav-previous aria-controls="site-nav-items" aria-label="Previous navigation items" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span class="site-nav-control-label" data-th="เลื่อนเมนูก่อนหน้า" data-en="Previous navigation items">Previous navigation items</span></button><div class="site-nav-scroll" data-nav-scroller id="site-nav-items" tabindex="0" aria-label="Main navigation"><a href="/rust/" data-navigation-item="home" aria-labelledby="site-nav-home-label" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span id="site-nav-home-label" class="site-nav-label soft-nav-label" data-th="หน้าแรก" data-en="Home">Home</span></a><a href="/mail/" data-navigation-item="mail" aria-labelledby="site-nav-mail-label" data-mail-access hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span id="site-nav-mail-label" class="site-nav-label soft-nav-label" data-th="อีเมล" data-en="Mail">Mail</span></a><a href="/community/" data-navigation-item="community" aria-labelledby="site-nav-community-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h10M7 12h10M7 16h6"/></svg><span id="site-nav-community-label" class="site-nav-label soft-nav-label" data-th="ชุมชน" data-en="Community">Community</span></a><a href="/profile/" data-navigation-item="profile" aria-labelledby="site-nav-profile-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="site-nav-profile-label" class="site-nav-label soft-nav-label" data-th="โปรไฟล์" data-en="Profile">Profile</span></a><a href="/messages/" data-navigation-item="messages" aria-labelledby="site-nav-messages-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-12 7l-6 3 2-6A8 8 0 1 1 21 11zM8 10h8M8 14h5"/></svg><span id="site-nav-messages-label" class="site-nav-label soft-nav-label" data-th="ข้อความ" data-en="Messages">Messages</span></a><a href="/account/" data-navigation-item="account" aria-labelledby="site-nav-account-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/></svg><span id="site-nav-account-label" class="site-nav-label soft-nav-label" data-th="บัญชี" data-en="Account">Account</span></a><a href="/rust/settings/" data-navigation-item="settings" aria-labelledby="site-nav-settings-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="m9 3 6 0 1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span id="site-nav-settings-label" class="site-nav-label soft-nav-label" data-th="ตั้งค่า" data-en="Settings">Settings</span></a><a href="/admin/" data-navigation-item="admin" aria-labelledby="site-nav-admin-label" data-dashboard-access hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg><span id="site-nav-admin-label" class="site-nav-label soft-nav-label" data-th="หลังบ้าน" data-en="Dashboard">Dashboard</span></a><a href="/rust/help/" data-navigation-item="help" aria-labelledby="site-nav-help-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2l-1.5 1v2M12 17h.01"/></svg><span id="site-nav-help-label" class="site-nav-label soft-nav-label" data-th="ช่วยเหลือ" data-en="Help">Help</span></a><a href="/support/" data-navigation-item="support" aria-labelledby="site-nav-support-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-12 7l-6 3 2-6A8 8 0 1 1 21 11zM12 7v5M12 15h.01"/></svg><span id="site-nav-support-label" class="site-nav-label soft-nav-label" data-th="แจ้งปัญหา" data-en="Support">Support</span></a><a href="/rust/privacy/" data-navigation-item="privacy" aria-labelledby="site-nav-privacy-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span id="site-nav-privacy-label" class="site-nav-label soft-nav-label" data-th="ความเป็นส่วนตัว" data-en="Privacy">Privacy</span></a><a href="/rust/about/" data-navigation-item="about" aria-labelledby="site-nav-about-label"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><span id="site-nav-about-label" class="site-nav-label soft-nav-label" data-th="เกี่ยวกับ" data-en="About">About</span></a></div><button type="button" class="site-nav-scroll-control site-nav-next" data-nav-next aria-controls="site-nav-items" aria-label="Next navigation items" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="site-nav-control-label" data-th="เลื่อนเมนูถัดไป" data-en="Next navigation items">Next navigation items</span></button></nav>
+    <div class="home-main">
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/rust/" aria-label="Taithai Apps home">
+        <span class="brand-logo" aria-hidden="true">t.</span>
+        <span class="brand-name">Taithai<span class="brand-dot">.app</span></span>
+      </a>
+
+      <div class="header-actions">
+
+
+        <a id="googleLoginBtn" class="google-login-btn" href="/account/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          <span id="loginBtnText" data-th="ลงชื่อเข้าใช้" data-en="Sign in">Sign in</span>
+        </a>
+
+        <div id="userProfileBar" class="user-profile-bar" style="display: none;">
+          <img id="userAvatar" class="user-avatar" src="" alt="" />
+          <div class="user-info-text">
+            <span id="userName" class="user-name">...</span>
+            <span id="userEmail" class="user-email">...</span>
+          </div>
+          <button id="logoutBtn" class="logout-btn" type="button" data-th="ออกจากระบบ" data-en="Sign out">Sign out</button>
+        </div>
+
+        <button class="theme-switch" type="button" role="switch" id="themeSwitch" aria-label="Dark mode" aria-checked="false">
+              <svg aria-hidden="true" class="icon day-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m7-1-2 3m5 6h-2m-1 7-2-2m-5 3v2m-5-5-2 2m-1-7H2m3-7 2 2"/></svg>
+              <svg aria-hidden="true" class="icon night-icon" viewBox="0 0 24 24"><path d="M20.8 13a9 9 0 1 1-10-10A7.5 7.5 0 0 0 20.8 13Z"/></svg>
+        </button>
+        <button class="lang-switch" type="button" id="languageSwitch" aria-label="Switch to Thai">
+          <span lang="en" aria-hidden="true">EN</span>
+          <span lang="th" aria-hidden="true">ไทย</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrapper">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+        <div class="hero-badge" id="heroBadge" data-th="Taithai Apps" data-en="Taithai Apps">Taithai Apps</div>
+
+        <div id="welcomeUserCard" class="welcome-user-card" style="display: none;">
+          <div class="welcome-avatar-wrap">
+            <img id="heroUserAvatar" src="" alt="" />
+          </div>
+          <div class="welcome-text">
+            <div class="welcome-title" id="welcomeGreeting">บัญชี</div>
+            <p id="welcomeEmail"></p>
+            <span class="status-online"><span id="authStatusText" data-th="เชื่อมต่อบัญชี Taithai แล้ว" data-en="Signed in to Taithai">Signed in to Taithai</span></span>
+          </div>
+        </div>
+
+        <h1 id="heroTitle"><span data-lang="en">Everyday tools,<br><span class="hi">one tap away.</span></span><span data-lang="th" hidden>แอปที่ใช้บ่อย<br><span class="hi">อยู่ใกล้แค่แตะ</span></span></h1>
+        <p id="heroDesc" data-th="ส่งลิงก์ เปิดห้องแชต หรือเก็บตั๋วหนังไว้ดูย้อนหลังได้ในเบราว์เซอร์" data-en="Share a link, start a chat or save a movie ticket in your browser.">Share a link, start a chat or save a movie ticket in your browser.</p>
+        <div class="hero-actions"><a class="browse-button" href="#apps"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span id="browseLabel" data-th="ดูแอปทั้งหมด" data-en="Browse apps">Browse apps</span></a>
+          <a class="deck-download" href="/freshdeck/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span><strong id="deckLabel" data-th="ดาวน์โหลด FreshDeck" data-en="Download FreshDeck">Download FreshDeck</strong><small>Windows 10 / 11</small></span></a>
+        </div>
+        </div>
+        <nav class="toolkit" aria-labelledby="toolkitLabel" hidden>
+          <div class="toolkit-header"><span id="toolkitLabel" data-th="ทางลัด" data-en="Quick launch">Quick launch</span><span class="speaker" aria-hidden="true"></span></div>
+          <div class="toolkit-grid">
+            <a class="toolkit-item" data-app="temporary-chat" href="/temporary%20chat/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#5626c8" stroke-linecap="round">
+                <defs><linearGradient id="talk" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#d2bfff"/><stop offset=".6" stop-color="#9160f9"/><stop offset="1" stop-color="#5626c8"/></linearGradient></defs>
+                <g transform="rotate(-9 40 40)">
+                <path id="bubble" d="M9 36C9 17 24 9 41 9S73 18 73 36 56 62 37 62l-15 8q-4 2-4-3l2-12Q9 49 9 36Z"/>
+                <use href="#bubble" fill="url(#talk)" transform="translate(0 -4)"/>
+                <path d="M16 24Q24 8 45 9" fill="none" stroke="white" stroke-width="3" opacity=".52"/>
+                <g class="chat-dots" fill="white"><circle cx="25" cy="32" r="4.7"/><circle cx="41" cy="32" r="4.7"/><circle cx="57" cy="32" r="4.7"/></g></g>
+              </svg>
+              <span id="quickChat" data-th="เริ่มแชต" data-en="Start a chat">Start a chat</span></a>
+            <a class="toolkit-item" data-app="qr-generator" href="/rust/QR-Code-Generator/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#067369" stroke-linecap="round">
+                <defs><linearGradient id="code" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#95edd7"/><stop offset=".6" stop-color="#40bda9"/><stop offset="1" stop-color="#067369"/></linearGradient></defs>
+                <g transform="rotate(9 40 40)">
+                <rect x="8" y="10" width="64" height="64" rx="16"/>
+                <rect x="8" y="5" width="64" height="64" rx="16" fill="url(#code)" stroke="#dcfff5" stroke-width="1.4"/>
+                <path d="M17 21Q18 13 27 13H50" fill="none" stroke="white" opacity=".37" stroke-width="2"/>
+                <g stroke="#fff" fill="none" stroke-width="5"><rect x="21" y="18" width="14" height="14" rx="3"/><rect x="45" y="18" width="14" height="14" rx="3"/><rect x="21" y="42" width="14" height="14" rx="3"/><path d="M45 43h3v5h10v-5m0 13h-8m-6 0h.1"/></g>
+                <path class="qr-beam" opacity="0" d="M15 14h50" stroke="#eaffb4" stroke-width="3"/></g>
+              </svg>
+              <span id="quickQr" data-th="สร้าง QR" data-en="Create QR">Create QR</span></a>
+            <a class="toolkit-item" data-app="movie-memory" href="/Movie-Memory/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#c74343" stroke-linecap="round">
+                <defs><linearGradient id="cinema" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#ffcbb8"/><stop offset=".6" stop-color="#fe8769"/><stop offset="1" stop-color="#c74343"/></linearGradient></defs>
+                <g transform="rotate(-6 40 40)">
+                <rect x="8" y="26" width="64" height="47" rx="12"/>
+                <rect x="8" y="23" width="64" height="46" rx="12" fill="url(#cinema)"/>
+                <path d="M35 40q0-3 3-2l13 8q3 2 0 4l-13 8q-3 2-3-2Z" fill="white"/>
+                <g class="clapper" transform="rotate(-11 8 24)"><rect x="8" y="11" width="64" height="15" rx="5" fill="#43375a"/><path d="M14 11h10l8 15H22zm20 0h10l8 15H42zm20 0h10l7 14h-9z" fill="#fff5ec"/><path d="M13 13H67" stroke="white" opacity=".5" stroke-width="2"/></g></g>
+              </svg>
+              <span id="quickMovie" data-th="บันทึกหนัง" data-en="Save movie">Save movie</span></a>
+            <a class="toolkit-item" data-app="chordly" href="/Chordly/">
+              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#2944b3" stroke-linecap="round">
+                <defs><linearGradient id="chords" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#a7dfff"/><stop offset=".6" stop-color="#568efb"/><stop offset="1" stop-color="#2944b3"/></linearGradient></defs>
+                <g class="music-note" transform="rotate(6 40 40)">
+                <path id="pair" d="M23 24q0-6 6-7L59 6q6-2 6 4v41c0 16-26 22-26 7q0-11 17-13V26l-24 8v27C32 77 6 82 6 67q0-11 17-13Z"/>
+                <use href="#pair" fill="url(#chords)" transform="translate(0 -4)"/>
+                <path d="m28 22 1-4 29-10M11 64q1-6 8-7m26-2q1-5 8-6" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>
+              </svg>
+              <span id="quickMusic" data-th="ดูคอร์ดเพลง" data-en="Play chords">Play chords</span></a>
+          </div>
+        </nav>
+      </section>
+
+      <div class="section-head" id="apps">
+        <h2 class="section-label" id="gridLabel" data-th="แอปทั้งหมด" data-en="All apps">All apps</h2>
+        <div class="stat-pill"><span class="stat-num">—</span> <span id="totalAppsLabel" class="visually-hidden" data-th="แอป" data-en="apps">apps</span></div>
+        <p class="section-note visually-hidden" id="gridNote" data-th="เลือกเครื่องมือที่อยากใช้ได้เลย" data-en="Choose what you need, make it yours">Choose what you need, make it yours</p>
+        <span id="updatedTodayLabel"></span>
+      </div>
+
+      <nav id="recentApps" aria-labelledby="recentAppsTitle" hidden>
+        <strong id="recentAppsTitle" data-th="เปิดล่าสุดบนเครื่องนี้" data-en="Recent on this device">Recent on this device</strong>
+        <div class="recent-app-actions"><span id="recentAppLinks"></span><button type="button" id="clearRecentApps" data-th="ล้างรายการ" data-en="Clear history">Clear history</button></div>
+      </nav>
+      <div class="directory-controls">
+        <div class="category-switch" role="group" aria-labelledby="gridLabel">
+          <button type="button" data-category-filter="all" aria-pressed="true" data-th="ทั้งหมด" data-en="All">All</button>
+          <button type="button" data-category-filter="share" aria-pressed="false" data-th="สื่อสาร" data-en="Social">Social</button>
+          <button type="button" data-category-filter="tools" aria-pressed="false" data-th="เครื่องมือ" data-en="Tools">Tools</button>
+          <button type="button" data-category-filter="work" aria-pressed="false" data-th="งาน" data-en="Work">Work</button>
+          <button type="button" data-category-filter="play" aria-pressed="false" data-th="บันเทิง" data-en="Leisure">Leisure</button>
+        </div>
+        <div class="app-search"><label for="appSearch" data-th="ค้นหาแอป" data-en="Find an app">Find an app</label><div class="app-search-control"><svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="appSearch" type="search" autocomplete="off" maxlength="100" aria-controls="appDirectory" /><button type="button" id="clearAppSearch" hidden data-th="ล้างคำค้น" data-en="Clear search">Clear search</button></div></div></div>
+      <p id="appSearchCount" role="status" aria-live="polite"></p>
+      <p id="appSearchEmpty" class="app-search-empty" hidden><span data-th="ไม่พบแอปที่ตรงกับคำค้น ลองเปลี่ยนคำค้น หรือดูคู่มือการใช้งาน" data-en="No matching apps. Try another search or browse the guides.">No matching apps. Try another search or browse the guides.</span> <a href="/rust/help/" data-th="เปิดคู่มือ" data-en="Open guides">Open guides</a></p>
+      <p id="appCatalogEmpty" class="app-search-empty" hidden data-th="ขณะนี้ยังไม่มีแอปที่เปิดให้คนทั่วไปใช้งาน คุณยังเปิดหน้าช่วยเหลือหรือแจ้งปัญหาได้จากเมนู" data-en="No apps are currently published. Help and support are still available from the menu.">No apps are currently published. Help and support are still available from the menu.</p>
+      <div id="appCatalogError" class="app-search-empty" role="status" hidden><p data-th="โหลดรายการแอปไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง" data-en="We could not load the app collection. Check your connection and try again.">We could not load the app collection. Check your connection and try again.</p><button type="button" id="reloadAppCatalog" class="browse-button" data-th="ลองอีกครั้ง" data-en="Try again">Try again</button></div>
+      <noscript><p class="app-search-empty">เปิด JavaScript เพื่อโหลดรายการแอปที่เผยแพร่อยู่ / Enable JavaScript to load the published apps.</p></noscript>
+      <div class="apps-grid" id="appDirectory" aria-labelledby="gridLabel" data-catalog-pending="true" hidden>
+        <a class="app-card meemon-launcher" data-app="meemon" href="/meemon/" data-category="work" hidden>
+          <div class="app-icon" aria-hidden="true"><span class="meemon-pixel-icon"></span></div>
+          <div>
+            <h3 class="app-name" data-th="มีมนต์ 16 บิต" data-en="Meemon 16-bit">Meemon 16-bit</h3>
+            <p class="app-desc" data-th="ตอกบัตรไลฟ์ ติดตามเป้ารายเดือน และดูประวัติการแก้ไขของทีม" data-en="Clock in for livestreams, track monthly goals, and review the team’s edit history.">Clock in for livestreams, track monthly goals, and review the team’s edit history.</p>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" data-th="สำหรับผู้ดูแล" data-en="Admin access">Admin access</span></div>
+        </a>
+
+        <a class="app-card" data-app="linktree" href="/linktree/" data-category="share">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7.2l4.2-4.1a4 4 0 0 0-5.6-5.7L12 5.8"/><path d="M14 11a4 4 0 0 0-5.7-.2l-4.2 4.1a4 4 0 0 0 5.6 5.7l2.3-2.4"/></svg></div>
+          <div>
+            <h3 class="app-name">Linktree</h3>
+            <p class="app-desc" data-th="รวมลิงก์ไว้ในโปรไฟล์ Liquid Glass ที่ปรับแต่งและแชร์ได้" data-en="Create and share a customizable Liquid Glass profile for all your links.">Create and share a customizable Liquid Glass profile for all your links.</p>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" data-th="โปรไฟล์" data-en="Profile">Profile</span></div>
+        </a>
+
+        <a class="app-card" data-app="temporary-chat" href="/temporary%20chat/" data-category="share">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName1" data-th="Taithai Temporary Chat" data-en="Taithai Temporary Chat">Taithai Temporary Chat</h3>
+            <div class="app-desc" id="appDesc1" data-th="สร้างห้อง แชร์ลิงก์ แล้วเริ่มคุยกันได้ทันที" data-en="Create a room, share the link, and start a conversation.">Create a room, share the link, and start a conversation.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag1" data-th="ห้องแชต" data-en="Chat rooms">Chat rooms</span></div>
+        </a>
+
+        <a class="app-card" data-app="qr-generator" href="/rust/QR-Code-Generator/" data-category="tools">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-qr"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName2" data-th="ตัวสร้างคิวอาร์โค้ด" data-en="QR Code Generator">QR Code Generator</h3>
+            <div class="app-desc" id="appDesc2" data-th="เปลี่ยนลิงก์หรือข้อความเป็นคิวอาร์โค้ด พร้อมนำไปแชร์" data-en="Turn a link or a piece of text into a QR code you can share.">Turn a link or a piece of text into a QR code you can share.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag2" data-th="คิวอาร์โค้ด" data-en="QR codes">QR codes</span></div>
+        </a>
+
+        <a class="app-card" data-app="qr-reader" href="/QR%20Code%20Reader/" data-category="tools">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-scan"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName3" data-th="ตัวอ่านคิวอาร์โค้ด" data-en="QR Code Reader">QR Code Reader</h3>
+            <div class="app-desc" id="appDesc3" data-th="สแกน QR Code ได้ทันทีผ่านกล้องหรือรูปภาพ พร้อมเปิดลิงก์จากผลลัพธ์ได้ในคลิกเดียว" data-en="Read a QR code with your camera or an image, then open the link.">Read a QR code with your camera or an image, then open the link.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag3" data-th="กล้องและรูปภาพ" data-en="Camera &amp; images">Camera &amp; images</span></div>
+        </a>
+        <a class="app-card" data-app="shortlinks" href="/rust/S/" data-category="tools">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName4" data-th="URL Shortener" data-en="URL Shortener">URL Shortener</h3>
+            <div class="app-desc" id="appDesc4" data-th="ย่อลิงก์ยาวให้แชร์ง่าย ด้วยลิงก์ taith.app/S/" data-en="Give a long URL a short home at taith.app/S/.">Give a long URL a short home at taith.app/S/.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag4" data-th="ลิงก์สั้น" data-en="Links">Links</span></div>
+        </a>
+        <a class="app-card" data-app="bu-degree-plan" href="/Bangkok%20Doctor%20Plan/" data-category="work">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName5" data-th="ตัวอ่าน Degree Plan BU" data-en="BU Degree Plan Explorer">BU Degree Plan Explorer</h3>
+            <div class="app-desc" id="appDesc5" data-th="ดึงรายการ PDF จาก degreeplan.bu.ac.th แล้วจัดหมวดหมู่ให้อ่านง่าย ค้นหาไว" data-en="Browse Bangkok University degree plans, organized by program.">Browse Bangkok University degree plans, organized by program.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag5" data-th="แผนการเรียน" data-en="Degree plans">Degree plans</span></div>
+        </a>
+        <a class="app-card" data-app="movie-memory" href="/Movie-Memory/" data-category="play">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName6" data-th="Movie Memory" data-en="Movie Memory">Movie Memory</h3>
+            <div class="app-desc" id="appDesc6" data-th="เก็บตั๋วหนัง คะแนน โรงภาพยนตร์ และความทรงจำเล็ก ๆ จากหนังทุกเรื่องที่เคยดู" data-en="Keep your tickets, ratings, and memories from every movie night.">Keep your tickets, ratings, and memories from every movie night.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag6" data-th="บันทึกหนัง" data-en="Movie journal">Movie journal</span></div>
+        </a>
+        <a class="app-card" data-app="public-drive" href="/Public%20Drive/index.html" data-category="share">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-files"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName7" data-th="Taithai Public Drive" data-en="Taithai Public Drive">Taithai Public Drive</h3>
+            <div class="app-desc" id="appDesc7" data-th="พื้นที่ฝากไฟล์สาธารณะ ทุกคนสามารถอัปโหลด ดู และดาวน์โหลดไฟล์ร่วมกันได้โดยไม่ต้องล็อกอิน" data-en="Upload, browse, and share files with anyone. No sign-in needed.">Upload, browse, and share files with anyone. No sign-in needed.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag7" data-th="ไฟล์สาธารณะ" data-en="Shared files">Shared files</span></div>
+        </a>
+        <a class="app-card" data-app="freshdeck" href="/freshdeck/" data-category="tools">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
+          <div><h3 class="app-name">FreshDeck by taithai.app</h3>
+            <div class="app-desc" id="deckDesc" data-th="เลือกชุดแอปแล้วติดตั้งบนคอมใหม่ในครั้งเดียว" data-en="Set up your Windows apps in one queue.">Set up your Windows apps in one queue.</div></div>
+          <div class="app-card-footer"><span class="app-tag" id="deckGo" data-th="ดาวน์โหลดสำหรับ Windows →" data-en="Download for Windows →">Download for Windows →</span></div>
+        </a>
+        <a class="app-card" data-app="chordly" href="/Chordly/" data-category="play">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-music"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName8" data-th="Chordly" data-en="Chordly">Chordly</h3>
+            <div class="app-desc" id="appDesc8" data-th="ค้นหาคอร์ดและเนื้อเพลง ปรับคีย์ เลือก Capo ดูแผนภาพคอร์ด และเลื่อนอัตโนมัติระหว่างเล่นเพลง" data-en="Find chords and lyrics, change the key, and follow along as you play.">Find chords and lyrics, change the key, and follow along as you play.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag8" data-th="ดนตรี" data-en="Music">Music</span></div>
+        </a>
+        <a class="app-card" data-app="ace" href="/ACE/" data-category="work">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-ace"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName10" data-th="ACE" data-en="ACE">ACE</h3>
+            <div class="app-desc" id="appDesc10" data-th="จัดเวลา จัดข้อมูล และร่างข้อความ ด้วยผู้ช่วย AI สำหรับชีวิตประจำวัน เว็บไซต์โครงงานการศึกษา" data-en="Plan your day, organize notes, and draft messages. An AI study project.">Plan your day, organize notes, and draft messages. An AI study project.</div>
+          </div>
+          <div class="app-card-footer"><span class="app-tag" id="appTag10" data-th="ผู้ช่วย AI" data-en="AI for everyday life">AI for everyday life</span></div>
+        </a>
+        <a class="app-card private-app-card" data-app="private-drive" href="/Private%20Drive/" data-category="work">
+          <div class="app-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg></div>
+          <div>
+            <h3 class="app-name" id="appName9" data-th="Taithai Private Drive" data-en="Taithai Private Drive">Taithai Private Drive</h3>
+            <div class="app-desc" id="appDesc9" data-th="พื้นที่ไฟล์ส่วนตัว เข้าใช้งานด้วยบัญชีเจ้าของเว็บไซต์" data-en="Open your private file space with the website owner account.">Open your private file space with the website owner account.</div>
+          </div>
+          <div class="app-card-footer"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg><span class="app-tag" id="appTag9" data-th="เฉพาะบัญชีเจ้าของ" data-en="Owner account required">Owner account required</span></div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left" id="footerLeft">Taithai Apps · <span id="footerYear"></span></div>
+      <div class="footer-right" id="footerRight" data-th="เครื่องมือเล็ก ๆ ที่สร้างโดย Taithai" data-en="Small tools, by Taithai">Small tools, by Taithai</div><nav class="home-footer-links" aria-label="Site"><a data-mail-access hidden href="/mail/" data-th="กล่องอีเมล" data-en="Mailbox">Mailbox</a><a href="/rust/settings/" data-th="ตั้งค่า" data-en="Settings">Settings</a><a href="/rust/help/" data-th="ช่วยเหลือ" data-en="Help">Help</a><a href="/support/" data-th="แจ้งปัญหา" data-en="Report a problem">Report a problem</a><a href="/rust/privacy/" data-th="ความเป็นส่วนตัว" data-en="Privacy">Privacy</a></nav>
+    </div>
+  </footer>
+    </div>
+  </div>
+
+  </body>
+</html>

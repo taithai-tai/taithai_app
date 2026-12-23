@@ -14,7 +14,7 @@ const excluded = new Set([
   '.git', '.github', '.agents', '.codex', '.firebase', 'api', '.gitignore', 'node_modules',
   'public', 'scripts', 'chordly', 'package.json', 'package-lock.json', 'server.js',
   'vercel.json', 'README.md', 'docs', 'ace', 'firebase-blueprint.json', 'firebase.json', 'firestore.indexes.json', 'firebase-debug.log',
-  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'supabase', 'server-lib', 'proxy.js', 'cloudflare-worker', '.vercel', '.wrangler'
+  '.firebaserc', 'firestore.rules', 'storage.rules', 'ticket-analyzer.js', 'supabase', 'server-lib', 'proxy.js', 'cloudflare-worker', 'rust-app', '.vercel', '.wrangler'
 ]);
 
 function run(command, args) {

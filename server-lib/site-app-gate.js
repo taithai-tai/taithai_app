@@ -128,7 +128,8 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
     const url = new URL(request.url);
     const pathname = normalizeCatalogPath(url.pathname);
     if (pathname === null || !unambiguousPath(url.pathname)) return { response: error('INVALID_PATH', 400), headers: {}, app: null };
-    const app = resolveApp(url.pathname);
+    // The Rust edition under /rust follows the same visibility as the original app.
+    const app = resolveApp(pathname.startsWith('/rust/') ? pathname.slice(5) : url.pathname);
     if (!app) return { response: null, headers: {}, app: null };
     let visibility = app.fixedVisibility;
     if (!visibility) {
