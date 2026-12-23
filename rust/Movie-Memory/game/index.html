@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"><script>(function(d,p){try{p=(JSON.parse(localStorage.getItem('taithai.preferences.v1'))||{}).preferences||{};d.dataset.navigationExpanded=String(localStorage.getItem('taithai.navigation.expanded.v1')==='1')}catch(e){p={}}var t=p.theme==='dark'||p.theme==='light'?p.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.style.colorScheme=t;d.dataset.accent=p.accent||'terracotta';d.dataset.fontSize=p.fontSize||'default'})(document.documentElement)</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Movie Memory">
+  <link rel="apple-touch-icon" sizes="180x180" href="/movie-memory-assets/app-icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/movie-memory-assets/app-icons/favicon-32.png">
+  <title>เกมเลือกหนังเรื่องโปรด — Movie Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link id="gameStyles" rel="stylesheet" href="/rust/assets/movie-game.css">
+  <link id="preferencesStyles" rel="stylesheet" href="/rust/assets/movie-preferences.css">
+  <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
+  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
+<meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script></head>
+<body data-rust-page="movie-game" class="taithai-design taithai-movie">
+  <div class="ambient one"></div><div class="ambient two"></div>
+  <header>
+    <a class="back-link" id="backToCollection" href="/rust/Movie-Memory/">← กลับไปคอลเลกชัน</a>
+    <div class="game-brand"><img id="gameBrandLogo" src="/movie-memory-assets/feature-icons/brand.jpg?v=20260728-1" alt=""> Movie Memory</div>
+    <button class="restart-header" id="restartHeaderBtn" type="button" hidden>เริ่มใหม่</button>
+  </header>
+  <main>
+    <section class="intro" id="introView">
+      <div class="kicker">🎮 MOVIE BATTLE</div>
+      <h1>หนังเรื่องไหนคือ<br><em>เรื่องโปรดที่สุด</em>ของคุณ?</h1>
+      <p>เลือกหนังระหว่างฝั่งซ้ายและขวาไปเรื่อย ๆ จนเหลือผู้ชนะเพียงเรื่องเดียว</p>
+      <div class="intro-count" id="introCount"></div>
+      <button class="primary-btn" id="startGameBtn" type="button">เริ่มเลือกหนัง ✨</button>
+      <a class="add-movie-link" id="addMovieLink" href="/rust/Movie-Memory/add/" hidden>เพิ่มหนังให้ครบอย่างน้อย 2 เรื่อง</a>
+    </section>
+
+    <section class="battle" id="battleView" hidden>
+      <div class="battle-top">
+        <div><span id="roundLabel">รอบที่ 1</span><strong>เลือกเรื่องที่ชอบมากกว่า</strong></div>
+        <span id="progressLabel"></span>
+      </div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="versus-grid">
+        <button class="movie-choice left" id="leftChoice" type="button">
+          <img id="leftPoster" alt=""><div class="choice-fade"></div>
+          <div class="choice-copy"><small>ฝั่งซ้าย</small><h2 id="leftTitle"></h2><span>แตะเพื่อเลือก</span></div>
+        </button>
+        <div class="vs-badge">VS</div>
+        <button class="movie-choice right" id="rightChoice" type="button">
+          <img id="rightPoster" alt=""><div class="choice-fade"></div>
+          <div class="choice-copy"><small>ฝั่งขวา</small><h2 id="rightTitle"></h2><span>แตะเพื่อเลือก</span></div>
+        </button>
+      </div>
+    </section>
+
+    <section class="result" id="resultView" aria-live="polite" hidden>
+      <div class="confetti">✦　✧　✦</div>
+      <div class="winner-card">
+        <img id="winnerPoster" alt=""><div class="winner-fade"></div>
+        <div class="winner-copy"><small>🏆 YOUR FAVORITE MOVIE</small><h1 id="winnerTitle"></h1><p>หนังที่คุณเลือกจนเป็นผู้ชนะ</p></div>
+      </div>
+      <div class="result-actions">
+        <button class="primary-btn" id="shareStoryBtn" type="button">แชร์ลง IG Story</button>
+        <button class="secondary-btn" id="restartBtn" type="button">เล่นอีกครั้ง</button>
+      </div>
+      <p class="share-help" id="shareHelp">ระบบจะสร้างภาพแนวตั้ง 1080×1920 สำหรับ Instagram Story</p>
+    </section>
+  </main>
+  <canvas id="storyCanvas" width="1080" height="1920" hidden></canvas>
+</body>
+</html>

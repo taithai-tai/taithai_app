@@ -105,6 +105,11 @@ pub async fn call(name: &str, payload: &serde_json::Value, token: &str) -> Resul
     rpc(name, &payload.to_string(), token).await?.as_string().ok_or(JsValue::NULL)
 }
 
+/// True once someone has signed in, false when they closed the form.
+pub async fn open_sign_in() -> Result<bool, JsValue> {
+    sign_in().await.map(|done| done.is_truthy())
+}
+
 /// The account controls used by the home page and the tools.
 pub fn start_bar(changed: impl Fn(Option<User>) + 'static) {
     let login: HtmlElement = by_id("googleLoginBtn");

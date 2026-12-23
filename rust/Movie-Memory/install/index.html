@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"><script>(function(d,p){try{p=(JSON.parse(localStorage.getItem('taithai.preferences.v1'))||{}).preferences||{};d.dataset.navigationExpanded=String(localStorage.getItem('taithai.navigation.expanded.v1')==='1')}catch(e){p={}}var t=p.theme==='dark'||p.theme==='light'?p.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.style.colorScheme=t;d.dataset.accent=p.accent||'terracotta';d.dataset.fontSize=p.fontSize||'default'})(document.documentElement)</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Movie Memory">
+  <link rel="apple-touch-icon" sizes="180x180" href="/movie-memory-assets/app-icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/movie-memory-assets/app-icons/favicon-32.png">
+  <title>เพิ่ม Movie Memory บนหน้าจอโทรศัพท์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link id="featurePageStyles" rel="stylesheet" href="/rust/assets/movie-feature-pages.css">
+  <link id="preferencesStyles" rel="stylesheet" href="/rust/assets/movie-preferences.css">
+  <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
+  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
+<meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script></head>
+<body data-rust-page="movie-install" class="taithai-design taithai-movie">
+  <header class="page-header">
+    <div class="page-shell">
+      <nav class="page-nav">
+        <a class="page-brand back-to-memory" href="/rust/Movie-Memory/"><span class="page-logo"><img src="/movie-memory-assets/feature-icons/brand.jpg?v=20260728-1" alt=""></span><span>Movie Memory</span></a>
+        <a class="page-button back-to-memory" href="/rust/Movie-Memory/">← กลับคอลเลกชัน</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main page-shell">
+    <div class="page-kicker">📲 ADD TO HOME SCREEN</div>
+    <h1 class="page-title">เปิด Movie Memory<br>เหมือนเป็น<em>แอป</em></h1>
+    <p class="page-intro">เพิ่มไอคอนไว้บนหน้าจอโทรศัพท์ แล้วเปิดคอลเลกชันได้ทันทีโดยไม่ต้องค้นหาลิงก์ใหม่ทุกครั้ง ระบบจะแสดงชื่อและไอคอน Movie Memory ให้อัตโนมัติ</p>
+
+    <section class="guide-grid">
+      <article class="guide-card" id="iosGuide">
+        <span class="guide-badge">เหมาะกับเครื่องนี้</span>
+        <div class="guide-icon"></div>
+        <h2>iPhone และ iPad</h2>
+        <p>เปิดเว็บไซต์นี้ด้วย Safari แล้วทำตามขั้นตอน</p>
+        <ol class="guide-steps">
+          <li><span>แตะปุ่ม <strong>แชร์</strong> รูปสี่เหลี่ยมมีลูกศรชี้ขึ้นที่แถบ Safari</span></li>
+          <li><span>เลื่อนเมนูแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม</strong></span></li>
+          <li><span>ตรวจสอบชื่อ Movie Memory แล้วแตะ <strong>เพิ่ม</strong></span></li>
+        </ol>
+      </article>
+
+      <article class="guide-card" id="androidGuide">
+        <span class="guide-badge">เหมาะกับเครื่องนี้</span>
+        <div class="guide-icon">🤖</div>
+        <h2>Android</h2>
+        <p>เปิดเว็บไซต์นี้ด้วย Chrome แล้วทำตามขั้นตอน</p>
+        <ol class="guide-steps">
+          <li><span>แตะเมนู <strong>⋮</strong> ด้านขวาบนของ Chrome</span></li>
+          <li><span>เลือก <strong>เพิ่มลงในหน้าจอหลัก</strong> หรือ <strong>ติดตั้งแอป</strong></span></li>
+          <li><span>แตะ <strong>เพิ่ม</strong> หรือ <strong>ติดตั้ง</strong> เพื่อยืนยัน</span></li>
+        </ol>
+      </article>
+    </section>
+
+    <aside class="install-note">
+      <span>💡</span>
+      <div>
+        <strong>ควรเพิ่มจากเว็บไซต์ที่ดีพลอยแล้ว</strong>
+        <p>เปิด <span id="appAddress">taithai.app/Movie-Memory/</span> บนโทรศัพท์ก่อนเพิ่มไอคอน เพื่อให้การเข้าสู่ระบบและการซิงก์ข้อมูลทำงานครบถ้วน</p>
+      </div>
+    </aside>
+    <p class="install-status" id="installStatus" role="status" aria-live="polite" hidden>✓ ตอนนี้คุณกำลังเปิด Movie Memory จากไอคอนบนหน้าจอแล้ว</p>
+  </main>
+</body>
+</html>

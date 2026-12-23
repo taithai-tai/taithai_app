@@ -5,6 +5,7 @@ mod discovery;
 mod dom;
 mod help;
 mod home;
+mod movies;
 mod navigation;
 mod peer;
 mod preferences;
@@ -29,6 +30,7 @@ pub fn start() {
         Some("settings") => settings::start(),
         Some("help") => help::start(),
         Some("chat") => chat::start(),
+        Some(page) if page.starts_with("movie") => movies::start(page),
         Some("qr-generator") => qr::start(),
         Some("qr-reader") => reader::start(),
         Some("shortlinks") => shortlinks::start(),

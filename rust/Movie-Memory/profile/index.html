@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"><script>(function(d,p){try{p=(JSON.parse(localStorage.getItem('taithai.preferences.v1'))||{}).preferences||{};d.dataset.navigationExpanded=String(localStorage.getItem('taithai.navigation.expanded.v1')==='1')}catch(e){p={}}var t=p.theme==='dark'||p.theme==='light'?p.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.style.colorScheme=t;d.dataset.accent=p.accent||'terracotta';d.dataset.fontSize=p.fontSize||'default'})(document.documentElement)</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Movie Memory">
+  <link rel="apple-touch-icon" sizes="180x180" href="/movie-memory-assets/app-icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/movie-memory-assets/app-icons/favicon-32.png">
+  <title>โปรไฟล์ — Movie Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://accounts.google.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link id="preferencesStyles" rel="stylesheet" href="/rust/assets/movie-preferences.css">
+  <style>
+    :root{--bg:#0d0a08;--surface:#19130f;--card:#211914;--line:#3b2a1e;--gold:#ffb547;--cream:#f8f1e7;--muted:#a69788}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#3b2115 0,transparent 34%),var(--bg);color:var(--cream);font-family:"Noto Sans Thai",sans-serif;min-height:100vh}
+    .shell{width:min(1180px,calc(100% - 36px));margin:auto}header{position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff12;background:#0d0a08df;backdrop-filter:blur(18px)}
+    nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font:700 19px "Space Grotesk"}
+    .logo{width:43px;height:43px;border:1px solid #8a642d;border-radius:14px;display:grid;place-items:center;background:#21160f}.actions{display:flex;align-items:center;gap:10px}
+    button,.button{font:600 14px inherit;border-radius:999px;padding:10px 17px;cursor:pointer;text-decoration:none}.primary{border:1px solid var(--gold);background:var(--gold);color:#1c1008}.secondary{border:1px solid var(--line);background:#ffffff0a;color:var(--cream)}
+    main{padding:48px 0 80px}.profile-head{display:flex;align-items:center;gap:22px;margin-bottom:32px}.avatar{width:94px;height:94px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:var(--surface)}
+    h1{margin:0;font-size:clamp(28px,5vw,48px);line-height:1.15}.handle{color:var(--gold);font-weight:600;margin-top:5px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 42px}
+    .stat{border:1px solid var(--line);background:#19130fbb;border-radius:18px;padding:18px}.stat strong{display:block;font:700 27px "Space Grotesk";color:var(--gold)}.stat span{font-size:12px;color:var(--muted)}
+    .section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.section-title h2{margin:0;font-size:22px}.section-title span{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}.movie{min-width:0;border:1px solid var(--line);border-radius:19px;overflow:hidden;background:var(--card);box-shadow:0 15px 35px #0005}
+    .poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#251d17}.placeholder{aspect-ratio:2/3;display:grid;place-items:center;font-size:48px;background:#251d17}
+    .info{padding:14px}.info h3{font-size:15px;line-height:1.35;margin:0 0 7px}.meta{font-size:12px;color:var(--muted)}.stars{color:var(--gold);font-size:12px;margin-top:5px}
+    .public-review{margin-top:12px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff08;overflow:hidden}.public-review summary{padding:10px;display:grid;gap:5px;list-style:none;cursor:pointer}.public-review summary::-webkit-details-marker{display:none}.public-review summary span{color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.public-review summary q{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:#d7d7dc;font-size:11px;line-height:1.55;white-space:pre-wrap}.public-review summary::after{content:"อ่านรีวิวทั้งหมด";color:var(--muted);font-size:9px;font-weight:600}.public-review[open] summary{border-bottom:1px solid #ffffff10}.public-review[open] summary q{display:none}.public-review[open] summary::after{content:"ย่อรีวิว"}.public-review p{margin:0;padding:11px;color:#ededf0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .guest{margin:42px 0 0;padding:26px;border:1px solid #8a642d;background:linear-gradient(135deg,#2c1c11,#17100c);border-radius:24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.guest h2{font-size:20px;margin:0 0 5px}.guest p{color:var(--muted);margin:0}
+    .empty,.loading{text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:22px;color:var(--muted);grid-column:1/-1}.profile-skeleton{height:220px;border-radius:24px;background:linear-gradient(90deg,#17110d 25%,#241a14 50%,#17110d 75%);background-size:200% 100%;animation:pulse 1.2s infinite}@keyframes pulse{to{background-position:-200% 0}}.error{max-width:560px;margin:80px auto;text-align:center}.error .icon{font-size:58px}
+    @media(max-width:650px){
+      .shell{width:calc(100% - 20px)}
+      nav{min-height:64px;gap:8px}.brand span:last-child{display:none}.logo{width:40px;height:40px}.actions{min-width:0;justify-content:flex-end;gap:7px}
+      .actions .button,.actions button{padding:9px 11px;font-size:12px;white-space:nowrap}
+      main{padding:28px 0 calc(60px + env(safe-area-inset-bottom))}
+      .profile-head{align-items:center;gap:14px;margin-bottom:24px}.avatar{width:70px;height:70px;flex:none}.profile-head h1{font-size:27px;overflow-wrap:anywhere}.handle{font-size:14px}
+      .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0 30px}.stat{padding:12px 8px;text-align:center;border-radius:14px}.stat strong{font-size:22px}.stat span{font-size:10px;line-height:1.3;display:block}
+      .section-title h2{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.movie{border-radius:15px}.info{padding:11px}.info h3{font-size:13px}.meta{font-size:10px}.stars{font-size:10px}.public-review{margin-top:9px;border-radius:11px}.public-review summary{padding:8px}.public-review summary q{-webkit-line-clamp:4;font-size:10px}.public-review p{padding:9px;font-size:11px}
+      .guest{margin-top:28px;padding:20px;align-items:stretch;flex-direction:column}.guest h2{font-size:18px}.guest .primary{width:100%;min-height:48px}
+      .empty,.loading{padding:48px 14px}.error{margin:50px auto}.error h1{font-size:28px}
+    }
+    @media(max-width:370px){.actions .secondary{font-size:0}.actions .secondary::after{content:"← กลับ";font-size:12px}.stats{grid-template-columns:1fr}.stat{text-align:left}}
+    :root{--bg:#000;--surface:rgba(18,18,20,.78);--card:#1c1c1e;--line:rgba(255,255,255,.11);--gold:#ff9f0a;--cream:#f5f5f7;--muted:#98989d}
+    body{background:radial-gradient(circle at 50% -20%,rgba(255,159,10,.1),transparent 36rem),linear-gradient(180deg,#070707,#000 46%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Noto Sans Thai",sans-serif;letter-spacing:-.006em}
+    header{border-bottom-color:rgba(255,255,255,.09);background:rgba(10,10,11,.72);backdrop-filter:saturate(180%) blur(26px);-webkit-backdrop-filter:saturate(180%) blur(26px)}
+    .brand{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Noto Sans Thai",sans-serif}.logo{overflow:hidden;border-color:rgba(255,255,255,.14);background:#1c1c1e}.logo img{width:100%;height:100%;display:block;object-fit:cover}
+    button,.button{letter-spacing:-.01em}.primary{border-color:transparent;background:var(--gold);color:#000}.secondary{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.075);backdrop-filter:blur(18px)}
+    h1{font-weight:720;letter-spacing:-.045em}.avatar{border-color:rgba(255,255,255,.22);box-shadow:0 12px 34px rgba(0,0,0,.32)}
+    .stat,.movie,.guest,.empty,.loading{border-color:rgba(255,255,255,.105);background:rgba(28,28,30,.72);box-shadow:inset 0 1px rgba(255,255,255,.035),0 18px 52px rgba(0,0,0,.25);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+    .stat strong{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif}.poster,.placeholder{background:#1c1c1e}
+    .profile-skeleton{background:linear-gradient(90deg,#121214 25%,#2c2c2e 50%,#121214 75%);background-size:200% 100%}
+  </style>
+  <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
+  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
+<meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script></head>
+<body data-rust-page="movie-profile" class="taithai-design taithai-movie">
+  <header><div class="shell"><nav>
+    <a class="brand" href="/rust/Movie-Memory/"><span class="logo"><img id="profileBrandLogo" src="/movie-memory-assets/feature-icons/brand.jpg?v=20260728-1" alt=""></span><span>Movie Memory</span></a>
+    <div class="actions"><a class="button secondary" href="/rust/Movie-Memory/">← คอลเลกชันของฉัน</a><button id="loginBtn" class="primary" hidden>เข้าสู่ระบบด้วยอีเมล</button></div>
+  </nav></div></header>
+  <main class="shell">
+    <div id="content"><div class="profile-skeleton" aria-label="กำลังเตรียมโปรไฟล์"></div></div>
+    <section class="guest" id="guestInvite" hidden>
+      <div><h2>เก็บทุกเรื่องที่คุณดูไว้เป็นความทรงจำ 🎬</h2><p>สมัครหรือเข้าสู่ระบบ แล้วเริ่มสร้างคอลเลกชันภาพยนตร์ของคุณเอง</p></div>
+      <button class="primary" id="guestLoginBtn">เข้าสู่ระบบด้วยอีเมล</button>
+    </section>
+  </main>
+</body>
+</html>

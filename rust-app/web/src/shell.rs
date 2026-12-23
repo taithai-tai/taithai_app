@@ -7,7 +7,7 @@ pub fn start() {
         let language = attr(&button, "data-language");
         on(&button, "click", move |_| preferences::set("language", &language));
     }
-    if body().class_list().contains("taithai-tool") {
+    if ["taithai-tool", "taithai-movie"].iter().any(|class| body().class_list().contains(class)) {
         add_tool_menu();
     }
     for year in all("#footerYear") {
@@ -43,6 +43,7 @@ fn connection() {
 }
 
 fn add_tool_menu() {
+    const MOVIES: (&str, &str, &str, &str) = ("/rust/Movie-Memory/settings/", "ตั้งค่า Movie Memory", "Movie Memory settings", r#"<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>"#);
     const LINKS: [(&str, &str, &str, &str); 5] = [
         ("/rust/", "แอปทั้งหมด", "All apps", r#"<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>"#),
         ("/rust/settings/", "ตั้งค่าเว็บไซต์", "Site settings", r#"<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>"#),
@@ -52,6 +53,7 @@ fn add_tool_menu() {
     ];
     let links: String = LINKS
         .iter()
+        .chain(body().class_list().contains("taithai-movie").then_some(&MOVIES))
         .map(|(href, th, en, icon)| {
             format!(r#"<a href="{href}"><svg class="site-utility__icon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{icon}</svg><span class="site-utility__label" data-th="{th}" data-en="{en}"></span></a>"#)
         })
