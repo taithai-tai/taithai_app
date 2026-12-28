@@ -30,6 +30,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .skip-link { position: fixed; z-index: 5; inset: .75rem auto auto .75rem; padding: .75rem 1rem; border-radius: .5rem; color: #fff; background: var(--ink); transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 
+@font-face {
+  font-family:StudioThai; src:url('/assets/fonts/noto-sans-thai.woff2') format('woff2');
+  font-weight:100 900; unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC; font-display:swap;
+}
+body.studio { font-family:StudioThai, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif; }
 .studio-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .studio-bar-inner, .workspace { width: min(100% - 4rem, 74rem); margin-inline: auto; }
 .studio-bar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; gap: 1rem; }

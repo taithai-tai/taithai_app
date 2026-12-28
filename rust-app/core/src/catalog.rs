@@ -45,7 +45,8 @@ impl Settings {
     /// The home directory lists public apps. Fixed launchers do not depend on saved settings.
     pub fn listed_on_home(&self, id: &str, owner: bool) -> bool {
         match id {
-            "linktree" | "freshdeck" => true,
+            "linktree" => true,
+            "ace" | "bu-degree-plan" | "freshdeck" => false,
             "meemon" => owner,
             _ => self.is_public(id),
         }
@@ -53,7 +54,7 @@ impl Settings {
 
     /// Help guides and app settings also show every app to the owner.
     pub fn discoverable(&self, id: &str, owner: bool) -> bool {
-        self.apps.contains_key(id) && (owner || self.is_public(id))
+        !matches!(id, "ace" | "bu-degree-plan" | "freshdeck") && self.apps.contains_key(id) && (owner || self.is_public(id))
     }
 
     fn is_public(&self, id: &str) -> bool {
@@ -87,7 +88,7 @@ mod tests {
         let settings = Settings::parse(&json(Some(("ace", "unlisted")))).unwrap();
         assert!(!settings.listed_on_home("ace", true));
         assert!(!settings.discoverable("ace", false));
-        assert!(settings.discoverable("ace", true));
+        assert!(!settings.discoverable("ace", true));
         assert!(!settings.listed_on_home("private-drive", false));
         assert!(!settings.listed_on_home("meemon", false));
         assert!(settings.listed_on_home("meemon", true));

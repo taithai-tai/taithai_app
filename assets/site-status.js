@@ -25,18 +25,10 @@ const checks = [
     if(!doc.querySelector('.profile-name')||!doc.querySelector('.profile-links a[href]')) throw Error('Unavailable');
     return t('เปิดโปรไฟล์ตัวอย่างและพบลิงก์','Sample profile and links available');
   }],
-  [['ตัวอ่านใบเกรด','Transcript reader'], async()=>{
-    await Promise.all(['/assets/pdfjs/pdf.min.mjs','/assets/pdfjs/pdf.worker.min.mjs'].map(url=>request(url,{method:'HEAD'})));
-    return t('โหลดตัวอ่านได้','Reader files available');
-  }],
   [['พื้นที่ Public Drive','Public Drive storage'], async()=>{
     const r=await request('https://taithai-public-drive.taithai5002.workers.dev/health');
     if(!(await r.json()).ready) throw Error('Unavailable');
     return t('เชื่อมต่อพื้นที่เก็บไฟล์ได้','Storage connected');
-  }],
-  [['เดโม AI ของ ACE','ACE live AI'], async()=>{
-    const data=await (await request('/api/ace/')).json();
-    return data.configured ? t('ตั้งค่าบริการแล้ว · ยังไม่ได้เรียกโมเดล','Configured · model not invoked') : t('เดโมสดยังไม่เปิด','Live demo unavailable');
   }]
 ];
 let version=0;

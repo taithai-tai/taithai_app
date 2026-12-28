@@ -33,8 +33,8 @@ test('route normalization handles encoded separators and traversal consistently 
 test('missing config preserves current public apps while Private Drive remains owner-only', () => {
   const initial = normalizeAppSettings(null);
   assert.equal(initial.revision, 0); assert.equal(initial.exists, false); assert.equal(initial.valid, true);
-  assert.equal(getPublicApps(initial).length, 9);
-  assert.equal(getVisibleApps(initial, { isOwner: true }).length, 10);
+  assert.equal(getPublicApps(initial).length, 7);
+  assert.equal(getVisibleApps(initial, { isOwner: true }).length, 8);
   assert.equal(initial.apps['private-drive'].visibility, 'private');
   assert.equal(APP_CATALOG.find(app => app.id === 'private-drive').locked, true);
 });
@@ -42,7 +42,7 @@ test('missing config preserves current public apps while Private Drive remains o
 test('unlisted apps remain outside public discovery and saved objects cannot mutate normalization', () => {
   const raw = stored(); raw.apps['movie-memory'].visibility = 'unlisted';
   const settings = normalizeAppSettings(raw);
-  assert.equal(settings.valid, true); assert.equal(getPublicApps(settings).length, 8);
+  assert.equal(settings.valid, true); assert.equal(getPublicApps(settings).length, 6);
   raw.apps.ace.visibility = 'private';
   assert.equal(settings.apps.ace.visibility, 'public');
 });
@@ -75,4 +75,10 @@ test('partial, unsupported or corrupt stored configuration fails closed instead 
     assert.ok(Object.values(result.apps).every(app => app.visibility === 'private'));
   }
   assert.equal(validAppVisibilityMap({}), false);
+});
+
+test('paused apps stay outside discovery even for owners with old public settings', () => {
+  for (const isOwner of [true, false]) for (const app of getDiscoverableApps(normalizeAppSettings(null), {isOwner})) {
+    assert.ok(!['ace', 'bu-degree-plan', 'freshdeck'].includes(app.id));
+  }
 });

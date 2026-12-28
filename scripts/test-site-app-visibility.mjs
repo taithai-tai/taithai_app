@@ -72,11 +72,11 @@ test('home discovery hides private/unlisted cards and hero links until a verifie
   const pending = deferred(); const app = homeFixture(() => pending.promise); const setup = app.start();
   assert.equal(app.nodes.appDirectory.hidden, true); assert.ok(app.cards.every(card => card.hidden)); assert.equal(app.toolkit.hidden, true);
   pending.resolve(settings({ 'movie-memory': 'unlisted', 'temporary-chat': 'private' })); const control = await setup;
-  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true', 'false', 'true', 'true']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
-  // Seven published tools plus the fixed Linktree and FreshDeck entries.
-  assert.equal(app.total.textContent, '9');
+  assert.deepEqual(app.cards.map(card => card.dataset.catalogVisible), ['false', 'false', 'true', 'false', 'true', 'false']); assert.ok(app.shortcuts.every(link => link.hidden)); assert.equal(app.nodes.appDirectory.hidden, false);
+  // Five published tools plus Linktree. Paused launchers stay hidden for owners as well.
+  assert.equal(app.total.textContent, '6');
   await tick();
-  app.setUser(owner); assert.equal(app.cards[3].hidden, false); assert.equal(app.total.textContent, '11');
+  app.setUser(owner); assert.equal(app.cards[3].hidden, false); assert.equal(app.total.textContent, '8');
   app.setUser({ ...owner, email: 'member@example.com' }); assert.equal(app.cards[3].hidden, true);
   app.setUser(owner); app.setUser(null); assert.equal(app.cards[3].hidden, true);
   app.setUser(owner);
@@ -96,7 +96,7 @@ test('home discovery hides private/unlisted cards and hero links until a verifie
 
 test('a failed or malformed catalog closes discovery and offers retry without restoring old private links', async () => {
   let value = settings({}); const app = homeFixture(async () => { if (value instanceof Error) throw value; return value; }); const control = await app.start();
-  assert.ok(app.cards.every((card, index) => card.hidden === (index === 3))); value = Error('offline'); await control.refresh();
+  assert.ok(app.cards.every((card, index) => card.hidden === (index === 3 || index === 5))); value = Error('offline'); await control.refresh();
   assert.ok(app.cards.every(card => card.hidden)); assert.equal(app.nodes.appCatalogError.hidden, false); assert.equal(app.nodes.reloadAppCatalog.disabled, false);
   value = { valid: false }; await control.refresh(); assert.equal(app.nodes.appDirectory.hidden, true);
   value = settings({ 'movie-memory': 'private' }); await control.refresh(); assert.equal(app.nodes.appCatalogError.hidden, true); assert.equal(app.cards[0].hidden, true); assert.equal(app.cards[1].hidden, false); control.destroy();

@@ -381,7 +381,50 @@
       $('mobileFilterToggle').setAttribute('aria-expanded', 'false');
     }
 
+
+    // Only actual saved movies appear here. The illustrated ticket does not create data.
+    let featuredId = null;
+    let lastMovies = [];
+    function renderReel(offset = 0) {
+      const newest = movies.reduce((a,b)=> !a || b.watchDate > a.watchDate ? b : a,null);
+      if (!offset) {
+        lastMovies = [...movies].sort((a,b)=>(b.watchDate||'').localeCompare(a.watchDate||'')).slice(0,5);
+        featuredId = newest?.id;
+      }
+      const n = lastMovies.length;
+      const i = n ? (Math.max(0,lastMovies.findIndex(m=>m.id===featuredId))+offset+n)%n : 0;
+      const m = lastMovies[i];
+      featuredId = m?.id;
+      $('reelNav').hidden = n<2;
+      $('filmPosition').textContent = n ? (i+1)+' / '+n : '';
+      $('filmKicker').textContent = m ? ui('film.last','ดูล่าสุด') : 'MOVIE MEMORY';
+      $('filmTitle').textContent = m ? m.title : ui('film.welcome','เรื่องแรกของคุณ');
+      $('filmMeta').textContent = m ? [formatDate(m.watchDate),m.cinema || m.format,m.seat].filter(Boolean).join('  ·  ') : ui('film.intro','เก็บตั๋ว ให้ดาว แล้วเขียนถึงวันที่ไปดูหนัง');
+      $('filmOpen').textContent = m ? ui('film.view','เปิดบันทึก')+'  ↗' : '＋ '+ui('film.first','บันทึกหนังเรื่องแรก');
+      $('filmOpen').onclick = ()=>m ? openInspectDialog(m.id) : openAddDialog();
+      $('filmStub').classList.toggle('is-blank', !m);
+      const details = $('stubDetails');
+      details.replaceChildren();
+      if (m) {
+        for (const [label,value] of [[ui('film.count','ครั้ง'),movieWatchCount(m)], [ui('film.rating','คะแนน'),m.rating ? m.rating+' / 5' : '—']]) {
+          const cell = document.createElement('div');
+          const small = document.createElement('small');
+          small.textContent = label;
+          cell.append(small, String(value)); details.append(cell);
+        }
+      } else {
+        const mark = document.createElement('b');
+        mark.textContent = 'ADMIT ONE';
+        details.append(mark);
+      }
+    }
+
     function renderCollection() {
+      if (currentRoute() === 'home') renderReel();
+      for (const [id,mode] of [['viewGridBtn','grid'],['viewListBtn','list'],['viewTicketBtn','ticket']]) {
+        $(id).setAttribute('aria-pressed',String(currentViewMode===mode));
+      }
+      document.querySelector('main.shell').classList.toggle('is-empty', !movies.length);
       const grid = $('collectionGrid');
       updateYearFilterOptions();
       const filtered = getFilteredMovies();
@@ -417,7 +460,7 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
-            <div class="empty-icon">${movies.length ? '🔎' : '🎬'}</div>
+            <div class="empty-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></div>
             <h3>${movies.length ? ui('collection.search.none', 'ไม่พบหนังที่ค้นหา') : ui('collection.empty.title', 'ยังไม่มีความทรงจำภาพยนตร์')}</h3>
             <p>${movies.length ? ui('collection.search.copy', 'ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองเพื่อดูหนังทั้งหมด') : ui('collection.empty.copy', 'เริ่มบันทึกหนังเรื่องแรก แล้วค่อย ๆ สร้างคอลเลกชันความทรงจำของคุณ')}</p>
             <button class="btn btn-primary" type="button" data-empty-action="${movies.length ? 'clear' : 'add'}">${movies.length ? ui('collection.search.clear', 'ล้างตัวกรอง') : ui('collection.empty.add', '✨ ＋ เพิ่มหนังเรื่องแรก')}</button>
@@ -430,14 +473,14 @@
         grid.innerHTML = filtered.map(m => {
           const displayImg = visibleImage(m.ticketImg) || m.posterImg || '';
           return `
-            <div class="ticket-stub-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="เปิดรายละเอียด ${escapeHtml(m.title)}">
+            <div class="ticket-stub-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="${ui('film.open','เปิดรายละเอียด')} ${escapeHtml(m.title)}">
               <div class="ticket-stub-top">
                 <span class="ticket-cinema-badge">${escapeHtml(m.cinema || m.format || 'CINEMA')}</span>
-                <span style="font-size:11px; color:var(--gold); font-weight:700">ดู ${movieWatchCount(m)} ครั้ง</span>
+                <span style="font-size:11px; color:var(--gold); font-weight:700">${ui('film.watches', 'ดู '+movieWatchCount(m)+' ครั้ง',{count:movieWatchCount(m)})}</span>
               </div>
               <div class="ticket-stub-body">
                 <div class="ticket-thumb">
-                  ${displayImg ? `<img src="${escapeHtml(displayImg)}" class="vertical-aspect" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async">` : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:28px">🎟️</div>`}
+                  ${displayImg ? `<img src="${escapeHtml(displayImg)}" class="vertical-aspect" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async">` : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:28px"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10"/></svg></div>`}
                 </div>
                 <div class="ticket-info">
                   <div class="ticket-title">${escapeHtml(m.title || 'ไม่มีชื่อ')}</div>
@@ -456,23 +499,23 @@
         grid.innerHTML = filtered.map(m => {
           const displayImg = m.posterImg || visibleImage(m.ticketImg);
           return `
-            <div class="movie-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="เปิดรายละเอียด ${escapeHtml(m.title)}">
+            <div class="movie-card" onclick="openInspectDialog('${m.id}')" role="link" tabindex="0" data-movie-id="${m.id}" aria-label="${ui('film.open','เปิดรายละเอียด')} ${escapeHtml(m.title)}">
               <div class="poster-bg">
-                ${displayImg ? `<img src="${escapeHtml(displayImg)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async">` : `<div class="no-poster-fill">🎬</div>`}
+                ${displayImg ? `<img src="${escapeHtml(displayImg)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async">` : `<div class="no-poster-fill" aria-hidden="true"></div>`}
                 <div class="poster-overlay"></div>
               </div>
               <div class="card-header">
                 <span class="badge-format">${escapeHtml(m.format || 'โรงภาพยนตร์')}</span>
-                <span class="badge-watch-count">ดู ${movieWatchCount(m)} ครั้ง</span>
+                <span class="badge-watch-count">${ui('film.watches', 'ดู '+movieWatchCount(m)+' ครั้ง',{count:movieWatchCount(m)})}</span>
                 ${m.releaseDate ? `<span class="badge-release">ฉาย ${escapeHtml(m.releaseDate.slice(0, 4))}</span>` : ''}
               </div>
               <div class="card-content">
-                <div class="watch-date-chip">📅 ${formatDate(m.watchDate)}</div>
+                <div class="watch-date-chip">${escapeHtml(formatDate(m.watchDate))}</div>
                 <h3>${escapeHtml(m.title || 'ไม่มีชื่อหนัง')}</h3>
                 <div class="card-meta-pills">
-                  ${m.cinema ? `<span class="meta-pill">📍 ${escapeHtml(m.cinema)}</span>` : ''}
-                  ${m.seat ? `<span class="meta-pill">💺 ${escapeHtml(m.seat)}</span>` : ''}
-                  ${m.companion ? `<span class="meta-pill">👥 ${escapeHtml(m.companion)}</span>` : ''}
+                  ${m.cinema ? `<span class="meta-pill">${escapeHtml(m.cinema)}</span>` : ''}
+                  ${m.seat ? `<span class="meta-pill">${escapeHtml(m.seat)}</span>` : ''}
+                  ${m.companion ? `<span class="meta-pill">${escapeHtml(m.companion)}</span>` : ''}
                 </div>
                 <div class="card-stars">${formatStars(m.rating)}</div>
               </div>
@@ -494,9 +537,9 @@
         return;
       }
       resetForm();
-      $('modalHeaderTitle').textContent = 'เพิ่มความทรงจำหนังใหม่';
+      $('modalHeaderTitle').textContent = ui('film.add','เพิ่มหนัง');
       $('deleteEntryBtn').style.display = 'none';
-      $('saveMovieBtn').textContent = '✨ บันทึกความทรงจำ';
+      $('saveMovieBtn').textContent = ui('film.save','บันทึก');
       $('wizardStepsBar').style.display = 'flex';
       switchWizardStep(1);
       openAsPage($('addEditModal'));
@@ -597,6 +640,9 @@
     }
 
     function switchWizardStep(stepNum, skipCatalogFetch = false) {
+      $('changeMethod').hidden = stepNum !== 3 || Boolean($('formMovieId').value);
+      $('wizardStepsBar').dataset.step = String(stepNum);
+      [1,2,3].forEach(i => $('stepIndicator'+i).setAttribute('aria-current', i===stepNum ? 'step' : 'false'));
       $('wizardStep1').style.display = stepNum === 1 ? 'grid' : 'none';
       $('wizardStep2').style.display = stepNum === 2 ? 'block' : 'none';
       $('movieForm').style.display = stepNum === 3 ? 'flex' : 'none';
@@ -1009,7 +1055,8 @@
       $('formPosterData').value = '';
       $('formTicketData').value = '';
       $('formTitleInput').value = '';
-      $('formWatchDateInput').value = new Date().toISOString().split('T')[0];
+      const today = new Date();
+      $('formWatchDateInput').value = new Date(today - today.getTimezoneOffset()*60000).toISOString().slice(0,10);
       $('formFormatInput').value = 'โรงภาพยนตร์';
       $('formCinemaInput').value = '';
       $('formSeatInput').value = '';
@@ -1174,7 +1221,7 @@
         ? '＋ เพิ่มการดูครั้งใหม่พร้อมรูปตั๋วแล้ว'
         : wasEditing
           ? '✓ แก้ไขข้อมูลหนังเรียบร้อยแล้ว'
-          : '✨ บันทึกตั๋วภาพยนตร์เรียบร้อยแล้ว';
+          : ui('film.saved','บันทึกหนังแล้ว');
       if (!IS_FILE_MODE && currentRoute() === 'add') {
         sessionStorage.setItem('movie_memory_flash', message);
         if (wasEditing) {
@@ -2213,6 +2260,17 @@
     // Event Listeners Setup
     document.addEventListener('DOMContentLoaded', () => {
       setupFeatureScroller();
+      $('filmPrev').onclick = ()=>renderReel(-1);
+      $('filmNext').onclick = ()=>renderReel(1);
+      $('choiceManualBtn').onclick = () => {
+        switchWizardStep(3);
+        $('formTitleInput').focus();
+      };
+      $('changeMethod').onclick = () => {
+        switchWizardStep(1);
+        $('choiceManualBtn').focus();
+      };
+      $('movieForm').addEventListener('submit', e => { e.preventDefault(); executeSaveMovie(); });
       renderCollection();
       restoreFilterSettings();
       renderCollection();
@@ -2263,7 +2321,6 @@
       // Wizard Navigation
       $('choiceTmdbBtn').addEventListener('click', () => switchWizardStep(2));
       $('choiceCameraBtn').addEventListener('click', () => {
-        resetForm();
         switchWizardStep(3);
         $('ticketFileInput').click();
       });

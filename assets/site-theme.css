@@ -138,3 +138,20 @@ html[data-theme="dark"] .tt-ace :is(.section-surface,.icon-button,.human-control
 .site-consent .button:focus-visible,.site-consent a:focus-visible { outline:3px solid var(--tt-accent,#a74128)!important; outline-offset:3px!important; }
 .site-consent a { display:inline-block!important; min-height:24px!important; padding:0!important; margin:0!important; color:var(--tt-accent,#a74128)!important; font:400 14px/1.5 system-ui,"Noto Sans Thai",sans-serif!important; text-decoration:underline!important; text-underline-offset:3px!important; }
 @media(max-width:680px) { .site-consent { inset:auto 12px 12px!important; width:auto!important; max-width:calc(100vw - 24px)!important; max-height:calc(80dvh - 24px)!important; padding:16px!important; } }
+
+/* Always use the bundled loopless face for Thai, also on mixed-language pages. */
+@font-face{font-family:TTThai;src:url('/assets/fonts/noto-sans-thai.woff2') format('woff2');font-weight:100 900;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC;font-display:swap}
+body.site-page,body.site-page :is(button,input,select,textarea,h1,h2,h3,p,span,label,a,strong,small,summary),body.site-home .site-consent *{font-family:TTThai,system-ui,sans-serif!important}
+
+/* Keep the settings controls clear of the consent panel on short screens. */
+body[data-page=settings] #siteAnalyticsConsent{position:static!important;inset:auto!important;max-height:none!important;width:min(94%,680px)!important;margin:24px auto calc(var(--site-nav-bottom-space,96px) + 30px)!important}
+html body.site-page[data-page=settings] {--tt-bg:#fff;--tt-surface:#fff;--tt-raised:#f5f5f5;--tt-text:#111;--tt-muted:#595959;--tt-border:#dedede;--bg:var(--tt-bg);--surface:var(--tt-surface);--raised:var(--tt-raised);--text:var(--tt-text);--text-mid:var(--tt-muted);--text-muted:var(--tt-muted);--border:var(--tt-border);background:var(--bg)}
+html[data-theme=dark] body.site-page[data-page=settings]{--tt-bg:#000;--tt-surface:#151515;--tt-raised:#242424;--tt-text:#fafafa;--tt-muted:#aaa;--tt-border:#323232}
+html body.site-page .site-brand .site-mark{background:transparent url('/assets/taithai-mark.svg') center/contain no-repeat;color:transparent;box-shadow:none;border:none;font-size:0;min-width:34px;min-height:34px}
+body[data-page=settings] .preview-mark {box-shadow:2px 3px 0 #888;background:var(--accent);color:#fff}
+
+/* The Thai-only unicode range leaves the chosen Latin family intact. */
+html[data-mm-language] body.taithai-movie:not(#cinema),
+html[data-mm-language] body.taithai-movie:not(#cinema) :is(h1,h2,h3,p,span,label,button,a,strong,small,input,textarea,select,[data-mm-i18n]) {
+  font-family:TTThai,var(--mm-font-family,system-ui),sans-serif!important;
+}

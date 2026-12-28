@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isAppPaused, resolveApp } from '../assets/site-app-catalog.js';
 import { buildACE } from '../ace/scripts/build.mjs';
 import { syncSiteNavigation } from './sync-site-navigation.mjs';
 
@@ -32,8 +33,11 @@ await mkdir(output, { recursive: true });
 
 const entries = await readdir(root, { withFileTypes: true });
 for (const entry of entries) {
-  if (excluded.has(entry.name) || entry.name.startsWith('.env') || entry.name.endsWith('.log')) continue;
-  await cp(path.join(root, entry.name), path.join(output, entry.name), { recursive: true });
+  if (isAppPaused(resolveApp('/' + entry.name)?.id) || excluded.has(entry.name) || entry.name.startsWith('.env') || entry.name.endsWith('.log')) continue;
+  await cp(path.join(root, entry.name), path.join(output, entry.name), {
+    recursive: true,
+    filter: source => !isAppPaused(resolveApp('/' + path.relative(root, source).split(path.sep).join('/'))?.id)
+  });
 }
 
 await cp(path.join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), path.join(output, 'assets/supabase-sdk.js'));
@@ -86,10 +90,10 @@ const inbox = path.join(output, 'support', 'inbox');
 await mkdir(inbox, { recursive: true });
 await cp(path.join(root, 'admin', 'index.html'), path.join(inbox, 'index.html'));
 
-await buildACE({ output: path.join(output, 'ACE'), basePath: '/ACE', siteUrl: 'https://taithai.app/ACE' });
+if (!isAppPaused('ace')) await buildACE({ output: path.join(output, 'ACE'), basePath: '/ACE', siteUrl: 'https://taithai.app/ACE' });
 
 await run(process.execPath, [path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'build', 'chordly', ...(process.env.TAITHAI_BUILD_BUNDLER === 'webpack' ? ['--webpack'] : [])]);
 await cp(path.join(root, 'chordly', 'out'), path.join(output, 'Chordly'), { recursive: true });
 
 await verifyBuiltPages(output);
-console.log('Static site, Chordly and ACE prepared in public/');
+console.log('Static site and enabled applications prepared in public/');

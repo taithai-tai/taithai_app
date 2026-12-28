@@ -1,5 +1,5 @@
 // Discovery filtering complements server access rules; it never edits report data.
-import { APP_CATALOG } from './site-app-catalog.js';
+import { APP_CATALOG, isAppPaused } from './site-app-catalog.js';
 const OWNER_EMAIL = 'taithai5002@gmail.com';
 const COPY = {
   th: { loading: 'กำลังโหลดรายการแอป…', failed: 'โหลดรายการแอปไม่สำเร็จ ลิงก์แอปยังไม่แสดง กรุณาลองอีกครั้ง ส่วนอื่นของหน้านี้ยังใช้งานได้', retry: 'ลองโหลดรายการแอปอีกครั้ง' },
@@ -8,7 +8,7 @@ const COPY = {
 export function isDiscoveryOwner(user) { return Boolean(user?.emailVerified === true && String(user.email || '').trim().toLowerCase() === OWNER_EMAIL); }
 /** Known selected support topics remain available, even when the app is no longer listed. */
 export function canDiscoverApp(appId, settings, { isOwner = false, selectedAppId = '' } = {}) {
-  if (!APP_CATALOG.some(app => app.id === appId)) return false;
+  if (isAppPaused(appId) || !APP_CATALOG.some(app => app.id === appId)) return false;
   if (appId === selectedAppId) return true;
   return Boolean(settings?.valid === true && (isOwner || settings.apps?.[appId]?.visibility === 'public'));
 }
@@ -45,7 +45,7 @@ export function initAppDiscovery({ window: win = globalThis.window, document: do
     for (const item of items) {
       const id = item.dataset.appDiscovery;
       const supportTopic = item.tagName?.toLowerCase() === 'option';
-      const permitted = canDiscoverApp(id, settings, { isOwner: owner, selectedAppId: supportTopic ? selected || queryApp : '' }) || supportTopic && id === queryApp;
+      const permitted = canDiscoverApp(id, settings, { isOwner: owner, selectedAppId: supportTopic ? selected || queryApp : '' }) || supportTopic && id === queryApp && !isAppPaused(id);
       item.dataset.discoveryVisible = String(permitted); item.hidden = !permitted;
       // Disabled options do not appear as accidental choices; preserve report selection and form locking.
       if (supportTopic) item.disabled = !permitted;

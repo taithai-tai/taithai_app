@@ -2,7 +2,7 @@
 import { readRecoveryVisibility } from './recovery-visibility.js';
 import { backendOrigin, publishableKey } from '../assets/taithai-backend.js';
 import { createHash } from 'node:crypto';
-import { normalizeAppSettings, normalizeCatalogPath, resolveApp } from '../assets/site-app-catalog.js';
+import { isAppPaused, normalizeAppSettings, normalizeCatalogPath, resolveApp } from '../assets/site-app-catalog.js';
 
 const PROJECT = 'gen-lang-client-0141234491';
 const DATABASE = 'ai-studio-remixtaithaiapp-75e1f35e-2cc5-45a8-8a42-e4a81ea8cffb';
@@ -131,6 +131,7 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
     // The Rust edition under /rust follows the same visibility as the original app.
     const app = resolveApp(pathname.startsWith('/rust/') ? pathname.slice(5) : url.pathname);
     if (!app) return { response: null, headers: {}, app: null };
+    if (isAppPaused(app.id)) return { response: new Response(null, { status: 404, headers: PRIVATE_HEADERS }), headers: {}, app };
     let visibility = app.fixedVisibility;
     if (!visibility) {
       let settings;

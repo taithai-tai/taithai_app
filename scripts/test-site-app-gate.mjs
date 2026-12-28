@@ -33,7 +33,7 @@ test('public app requests continue; unlisted continue with noindex; shared auth 
 
 test('private app aliases, script assets, generated copies, and APIs never continue for guests', async () => {
   const gate = createAppGate({ loadSettings: async () => settings(Object.fromEntries(APP_CATALOG.filter(app => !app.locked).map(app => [app.id, 'private']))), verifyOwner: fakeOwner });
-  const paths = ['/Movie-Memory/', '/Movie%20Memory/index.html', '/movie-memory-assets/app.js', '/Movie-Memory/profile/', '/Chordly/_next/static/a.js', '/api/chordly/charts', '/api/ace', '/api/shortlinks', '/api/shortlinks.js', '/api/movie-poster?url=test', '/api/analyze-movie-ticket', '/S/abc123', '/temporary%20chat/', '/QR%20Code%20Generator%20/', '/QR%20Code%20Reader/', '/Bangkok%20Doctor%20Plan/', '/Public%20Drive/', '/Private%20Drive/'];
+  const paths = ['/Movie-Memory/', '/Movie%20Memory/index.html', '/movie-memory-assets/app.js', '/Movie-Memory/profile/', '/Chordly/_next/static/a.js', '/api/chordly/charts', '/api/shortlinks', '/api/shortlinks.js', '/api/movie-poster?url=test', '/api/analyze-movie-ticket', '/S/abc123', '/temporary%20chat/', '/QR%20Code%20Generator%20/', '/QR%20Code%20Reader/', '/Public%20Drive/', '/Private%20Drive/'];
   for (const path of paths) {
     const result = await gate(request(path));
     assert.ok(result.response, path);
@@ -142,4 +142,14 @@ test('the active database must explicitly authorize every catalog app', async ()
   assert.deepEqual((await loadAppVisibility({fetchImpl:read})).apps,apps);
   delete raw.apps['qr-reader'];
   await assert.rejects(loadAppVisibility({fetchImpl:read}),/SETTINGS_INVALID/);
+});
+
+test('paused apps return 404 for all visitors without loading auth or settings', async () => {
+  const gate = createAppGate({ loadSettings: assert.fail, verifyOwner: assert.fail });
+  for (const path of ['/ACE/', '/ACE/assets/main.js', '/api/ace', '/api/ace.js', '/Bangkok%20Doctor%20Plan/', '/bangkok-doctor-plan/', '/freshdeck/', '/freshdeck/FreshDeckSetup.exe', '/freshdeck/update.txt', '/rust/ace/', '/windows/', '/assets/home-icons/ace.svg', '/assets/home-icons/degree-plan.webp']) {
+    const {response} = await gate(request(path));
+    assert.equal(response?.status, 404, path);
+    assert.match(response.headers.get('Cache-Control'), /no-store/);
+    assert.match(response.headers.get('X-Robots-Tag'), /noindex/);
+  }
 });

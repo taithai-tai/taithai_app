@@ -4,14 +4,15 @@ import fs from 'node:fs';
 import { normalizeAppSettings } from '../assets/site-app-catalog.js';
 import { canDiscoverApp, isDiscoveryOwner, supportAppId, initAppDiscovery } from '../assets/site-app-discovery.js';
 const owner = { uid: 'owner', email: 'taithai5002@gmail.com', emailVerified: true };
-const settings = () => ({ ...normalizeAppSettings(null), apps: { ...normalizeAppSettings(null).apps, 'movie-memory': { visibility: 'unlisted' }, ace: { visibility: 'private' } } });
+const settings = () => ({ ...normalizeAppSettings(null), apps: { ...normalizeAppSettings(null).apps, 'movie-memory': { visibility: 'unlisted' }, 'qr-reader': { visibility: 'private' } } });
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test('discovery filters hidden apps and trusts only the verified owner or a known selected support topic', () => {
   assert.equal(canDiscoverApp('movie-memory', settings()), false);
-  assert.equal(canDiscoverApp('ace', settings()), false);
+  assert.equal(canDiscoverApp('qr-reader', settings()), false);
   assert.equal(canDiscoverApp('chordly', settings()), true);
-  assert.equal(canDiscoverApp('ace', settings(), { isOwner: true }), true);
+  for (const id of ['ace','bu-degree-plan','freshdeck']) assert.equal(canDiscoverApp(id, settings(), { isOwner:true, selectedAppId:id }), false);
+  assert.equal(canDiscoverApp('qr-reader', settings(), { isOwner: true }), true);
   assert.equal(canDiscoverApp('movie-memory', settings(), { selectedAppId: 'movie-memory' }), true);
   assert.equal(canDiscoverApp('unknown-app', settings(), { isOwner: true }), false);
   assert.equal(canDiscoverApp('chordly', null), false);
@@ -46,10 +47,10 @@ function fixture({ selected = 'Taithai website', query = '', user = null, load }
   const help = add('div', 'helpGuides'); help.dataset.discoveryPending = 'true';
   const publicGuide = add('article', '', { appDiscovery: 'chordly' }, help); publicGuide.hidden = true;
   const hiddenGuide = add('article', '', { appDiscovery: 'movie-memory' }, help); hiddenGuide.hidden = true;
-  const privateGuide = add('article', '', { appDiscovery: 'ace' }, help); privateGuide.hidden = true;
+  const privateGuide = add('article', '', { appDiscovery: 'qr-reader' }, help); privateGuide.hidden = true;
   const support = add('select', 'reportApp'); support.value = selected;
   const hiddenOption = add('option', '', { appDiscovery: 'movie-memory' }, support); hiddenOption.hidden = hiddenOption.disabled = true;
-  const privateOption = add('option', '', { appDiscovery: 'ace' }, support); privateOption.hidden = privateOption.disabled = true;
+  const privateOption = add('option', '', { appDiscovery: 'qr-reader' }, support); privateOption.hidden = privateOption.disabled = true;
   const status = add('p', '', { appDiscoveryStatus: '' }); const shortcut = add('section', '', { ownerAppSettings: '' }); shortcut.hidden = true;
   const group = add('section', '', { appDiscoveryGroup: '' }); group.hidden = true;
   const settingsLink = add('a', '', { appDiscovery: 'movie-memory' }, group); settingsLink.hidden = true;
@@ -75,8 +76,8 @@ test('known direct support links and selected draft topics survive hidden app fi
   const queryApp = fixture({ query: '?app=Movie%20Memory' }); await flush();
   assert.equal(queryApp.hiddenOption.hidden, false); assert.equal(queryApp.hiddenOption.disabled, false);
   assert.equal(queryApp.hiddenGuide.hidden, true); assert.equal(queryApp.settingsLink.hidden, true); queryApp.controller.destroy();
-  const draft = fixture({ selected: 'ACE' }); await flush();
-  assert.equal(draft.privateOption.hidden, false); assert.equal(draft.support.value, 'ACE');
+  const draft = fixture({ selected: 'QR Code Reader' }); await flush();
+  assert.equal(draft.privateOption.hidden, false); assert.equal(draft.support.value, 'QR Code Reader');
   assert.equal(draft.privateGuide.hidden, true); draft.controller.destroy();
 });
 
@@ -98,9 +99,9 @@ test('load failure remains closed and displays a retry without erasing the selec
 
 test('service HTML keeps app discovery hidden before any module can execute', () => {
   const help = fs.readFileSync(new URL('../help/index.html', import.meta.url), 'utf8');
-  const cards = [...help.matchAll(/<article[^>]*data-help-card[^>]*>/g)]; assert.equal(cards.length, 10); assert.ok(cards.every(([tag]) => /data-app-discovery="[a-z-]+" hidden/.test(tag)));
+  const cards = [...help.matchAll(/<article[^>]*data-help-card[^>]*>/g)]; assert.equal(cards.length, 8); assert.ok(cards.every(([tag]) => /data-app-discovery="[a-z-]+" hidden/.test(tag)));
   const support = fs.readFileSync(new URL('../support/index.html', import.meta.url), 'utf8');
-  const options = [...support.matchAll(/<option[^>]*data-app-discovery[^>]*>/g)]; assert.equal(options.length, 10); assert.ok(options.every(([tag]) => /hidden disabled/.test(tag)));
+  const options = [...support.matchAll(/<option[^>]*data-app-discovery[^>]*>/g)]; assert.equal(options.length, 8); assert.ok(options.every(([tag]) => /hidden disabled/.test(tag)));
   const settings = fs.readFileSync(new URL('../settings/index.html', import.meta.url), 'utf8');
   assert.match(settings, /data-owner-app-settings hidden/); assert.match(settings, /href="\/admin\/#apps"/);
 });

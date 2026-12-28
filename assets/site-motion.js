@@ -165,7 +165,134 @@ export function initSiteMotion({ win = window, doc = document } = {}) {
     for (const effect of nativeTransitions) effect.skipTransition();
     nativeTransitions.clear();
   }
-  function preference() { if (reduced()) { clearEffects(); skipNative(); } }
+
+  // Animate only rendered interface copy. Leave inputs, account details, hidden
+  // controls and app content alone. Finish the current choice before a new one.
+  let finishChoice = null;
+  const finishAppearance = () => finishChoice?.();
+  const labels = [
+    'header', '.site-navigation', '.site-nav', '.page-nav', '.hero-copy', '.show-picker',
+    '.show-info', '.demo-caption', '.film-heading', '.ticket small', '.ticket b', '.qr-paper', '.chart small',
+    '.section-head', '#recentApps', '.app-name', '.app-desc', '.app-tag', '[data-category-filter]',
+    '#appSearchCount', '.stats-bar', 'footer', '[data-en][data-th]', '[data-mm-i18n]',
+    '[data-mm-i18n-html]', '[data-setting]', '[data-pref]', '#preferenceSaveState', '#consentState', '.site-consent'
+  ].join(',');
+  function wave(arriving, runs) {
+    const splitter = new Intl.Segmenter(root.lang, {granularity:'grapheme'});
+    const walker = doc.createTreeWalker(doc.body, win.NodeFilter.SHOW_TEXT);
+    const text = [];
+    // Measure before inserting any glyphs. One run per text node also keeps
+    // the original wrapping and grouping of anonymous flex items.
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const host = node.parentElement;
+      if (!node.data.trim() || !host?.closest(labels) ||
+          host.closest('svg,script,style,noscript,template,textarea,select,[hidden],[inert],[contenteditable],dialog:not([open]),[data-owner-only],[data-owner-app-settings],#welcomeUserCard,.user-info,#userEmail,#userName,#session-action,.visually-hidden,.sr-only,.skip-link')) continue;
+      const box = host.getBoundingClientRect();
+      if (!box.width || !box.height || box.bottom <= 0 || box.top >= win.innerHeight ||
+          box.right <= 0 || box.left >= win.innerWidth || win.getComputedStyle(host).visibility !== 'visible') continue;
+      text.push({node, row:Math.max(0,box.top) / win.innerHeight});
+    }
+    let budget = 1100;
+    for (const {node,row} of text) {
+      if (budget <= 0) break;
+      const run = doc.createElement('tt-run');
+      run.className = arriving ? 'tt-land' : 'tt-lift';
+      // Use whole words for a long paragraph on a densely populated page.
+      const parts = node.length > 180 || node.length > budget
+        ? Array.from(new Intl.Segmenter(root.lang, {granularity:'word'}).segment(node.data), s => s.segment)
+        : Array.from(splitter.segment(node.data), s => s.segment);
+      for (const [i,part] of parts.entries()) {
+        if (!part.trim()) { run.append(part); continue; }
+        const glyph = doc.createElement('tt-glyph');
+        const delay = 44 * row + 96 * i / Math.max(1,parts.length-1);
+        glyph.style.setProperty('--tt-beat', Math.round(delay) + 'ms');
+        glyph.textContent = part;
+        run.append(glyph);
+        budget--;
+      }
+      runs.push([run,node]);
+      node.replaceWith(run);
+    }
+  }
+
+  function changeLanguage(apply) {
+    finishAppearance();
+    if (reduced() || suspended || destroyed || !win.queueMicrotask || !doc.createTreeWalker ||
+        !win.NodeFilter || typeof Intl.Segmenter !== 'function') return apply();
+    let timer, committed = false;
+    const runs = [];
+    function restore() {
+      for (const [run, original] of runs) if (run.isConnected) run.replaceWith(original);
+      runs.length = 0;
+    }
+    function commit() {
+      if (committed) return;
+      committed = true;
+      apply();
+    }
+    function finish() {
+      if (finishChoice !== finish) return;
+      win.clearTimeout(timer);
+      finishChoice = null;
+      restore();
+      root.classList.remove('tt-language');
+      commit();
+    }
+    finishChoice = finish;
+    root.classList.add('tt-language');
+    try { wave(false, runs); } catch { return finish(); }
+    if (!runs.length) return finish();
+    timer = win.setTimeout(() => {
+      restore();
+      try { commit(); } finally {
+        if (finishChoice === finish) {
+          // Let the preference listeners update dynamic labels before measuring.
+          win.queueMicrotask(() => {
+            if (finishChoice !== finish) return;
+            if (reduced()) return finish();
+            try { wave(true, runs); } catch { return finish(); }
+            timer = win.setTimeout(finish, 490);
+          });
+        }
+      }
+    }, 320);
+  }
+
+  function changeTheme(button, apply) {
+    finishAppearance();
+    if (reduced() || suspended || destroyed || !doc.startViewTransition) return apply();
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, win.innerWidth - x), Math.max(y, win.innerHeight - y));
+    root.style.setProperty('--tt-x', x + 'px');
+    root.style.setProperty('--tt-y', y + 'px');
+    root.style.setProperty('--tt-radius', Math.ceil(radius + 2) + 'px');
+    root.classList.add('tt-wipe');
+    let wipe, committed = false;
+    function commit() {
+      if (committed) return;
+      committed = true;
+      apply();
+    }
+    function finish() {
+      if (finishChoice !== finish) return;
+      finishChoice = null;
+      wipe?.skipTransition();
+      root.classList.remove('tt-wipe');
+      for (const prop of ['--tt-x','--tt-y','--tt-radius']) root.style.removeProperty(prop);
+      commit();
+    }
+    finishChoice = finish;
+    try {
+      wipe = doc.startViewTransition(commit);
+      wipe.ready.catch(() => {});
+      const settled = () => { wipe = null; finish(); };
+      wipe.finished.then(settled, settled);
+    } catch { finish(); }
+  }
+
+  function preference() { if (reduced()) { finishAppearance(); clearEffects(); skipNative(); } }
   function transition(event) {
     const effect = event.viewTransition;
     if (!effect) return;
@@ -193,6 +320,7 @@ export function initSiteMotion({ win = window, doc = document } = {}) {
     }
   }
   function hide() {
+    finishAppearance();
     suspended = true;
     observer?.disconnect(); intersection?.disconnect();
     clearEffects();
@@ -227,6 +355,7 @@ export function initSiteMotion({ win = window, doc = document } = {}) {
   const rootObserver = win.MutationObserver ? new win.MutationObserver(preference) : null;
   rootObserver?.observe(root, {attributes:true, attributeFilter:['data-motion','data-mm-motion']});
   const controller = {
+    finishAppearance, changeLanguage, changeTheme,
     refresh: () => scan(),
     destroy() {
       if (destroyed) return;
@@ -243,6 +372,7 @@ export function initSiteMotion({ win = window, doc = document } = {}) {
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initSiteMotion(), {once:true});
-  else initSiteMotion();
+  const start = () => { window.TaithaiMotion = initSiteMotion(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
 }

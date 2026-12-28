@@ -10,11 +10,21 @@ export function materialMode() { return 'glass'; }
 
 const themeToggle = document.getElementById('theme-toggle');
 themeToggle?.addEventListener('click', () => {
-  prefs.set({ theme: root.dataset.theme === 'dark' ? 'light' : 'dark' });
+  const motion = window.TaithaiMotion;
+  motion?.finishAppearance();
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  const commit = () => prefs.set({theme});
+  if (motion) motion.changeTheme(themeToggle, commit);
+  else commit();
 });
 const languageToggle = document.getElementById('language-toggle');
 languageToggle?.addEventListener('click', () => {
-  prefs.set({ language: root.lang === 'th' ? 'en' : 'th' });
+  const motion = window.TaithaiMotion;
+  motion?.finishAppearance();
+  const language = root.lang === 'th' ? 'en' : 'th';
+  const commit = () => prefs.set({language});
+  if (motion) motion.changeLanguage(commit);
+  else commit();
 });
 
 function apply() {

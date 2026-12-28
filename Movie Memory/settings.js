@@ -23,9 +23,15 @@
 
   document.querySelectorAll('[data-setting][data-value]').forEach(button => {
     button.addEventListener('click', () => {
-      const prefs = api.update({ [button.dataset.setting]: button.dataset.value });
-      sync(prefs);
-      showToast('settings.saved');
+      const motion = window.TaithaiMotion;
+      motion?.finishAppearance();
+      const {setting, value} = button.dataset;
+      const apply = () => {
+        sync(api.update({[setting]:value}));
+        showToast('settings.saved');
+      };
+      if (motion && setting === 'language' && value !== api.get().language) motion.changeLanguage(apply);
+      else apply();
     });
   });
 
@@ -44,6 +50,7 @@
   });
 
   document.getElementById('resetPreferencesBtn').addEventListener('click', () => {
+    window.TaithaiMotion?.finishAppearance();
     const prefs = api.reset();
     sync(prefs);
     showToast('settings.resetDone');

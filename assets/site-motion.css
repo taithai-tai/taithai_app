@@ -217,3 +217,43 @@
 :root:is([data-motion="reduce"],[data-mm-motion="reduced"]) .site-home .home-rail a[href="/settings/"]>.nav-icon,
 :root:is([data-motion="reduce"],[data-mm-motion="reduced"]) .site-page .page-nav a[href="/settings/"]>.nav-icon,
 :root:is([data-motion="reduce"],[data-mm-motion="reduced"]) .site-utility a[data-utility-label="settings"]>.site-utility__icon { rotate:none!important; transition:none!important; }
+
+/* Keep the new color scheme above a still image of the previous one.
+   This override is scoped to an explicit theme choice, not navigation. */
+@media (prefers-reduced-motion:no-preference) {
+  :root.tt-wipe { view-transition-name:root; }
+  :root.tt-wipe * { view-transition-name:none!important; }
+  :root.tt-wipe, :root.tt-wipe *, :root.tt-wipe *::before, :root.tt-wipe *::after { transition:none!important; }
+  :root.tt-wipe::view-transition-group(root) { animation:none; }
+  :root.tt-wipe::view-transition-old(root), :root.tt-wipe::view-transition-new(root) {
+    animation:none;
+    mix-blend-mode:normal;
+  }
+  :root.tt-wipe::view-transition-new(root) { animation:tt-wipe .84s cubic-bezier(.32,.52,.2,1) both; }
+  @keyframes tt-wipe {
+    from { clip-path:circle(0px at var(--tt-x) var(--tt-y)); }
+    to { clip-path:circle(var(--tt-radius) at var(--tt-x) var(--tt-y)); }
+  }
+
+  /* Inline positioning preserves word wrapping, Thai marks and the baseline. */
+  :root.tt-language tt-run, :root.tt-language tt-glyph {
+    font:inherit!important; color:inherit!important; letter-spacing:inherit!important;
+    line-height:inherit!important; text-transform:inherit; pointer-events:none;
+  }
+  :root.tt-language tt-glyph {
+    position:relative;
+    animation:tt-lift 180ms cubic-bezier(.42,0,.7,.75) var(--tt-beat) both;
+  }
+  :root.tt-language .tt-land tt-glyph {
+    animation:tt-land 330ms cubic-bezier(.18,.66,.35,1) var(--tt-beat) both;
+  }
+  @keyframes tt-lift {
+    from { top:0; opacity:1; }
+    to { top:-.78em; opacity:0; }
+  }
+  @keyframes tt-land {
+    from { top:-.78em; opacity:0; }
+    68% { top:.1em; opacity:1; }
+    to { top:0; opacity:1; }
+  }
+}

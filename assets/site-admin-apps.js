@@ -1,6 +1,6 @@
 // App visibility follows Taithai's personal workbench direction.
 // Design pass informed by unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
-import { APP_CATALOG } from './site-app-catalog.js';
+import { APP_CATALOG, isAppPaused } from './site-app-catalog.js';
 const MODES = ['public', 'unlisted', 'private'];
 const COPY = {
   en: {
@@ -101,6 +101,7 @@ export function createAppVisibilityPanel({ document: doc, window: win, locale, i
     const form = el('form'); form.id = 'adminAppsForm'; form.setAttribute('aria-busy', String(loading || saving)); form.addEventListener('submit', save);
     const list = el('div', undefined, 'admin-app-list');
     for (const app of APP_CATALOG) {
+      if (isAppPaused(app.id)) continue;
       const name = app.name?.[locale()] || app.name?.en || app.id; const mode = draft[app.id].visibility;
       const row = el('section', undefined, 'admin-app-row'); const description = el('div', undefined, 'admin-app-name'); description.append(el('h3', name));
       const address = el('a', t().open, 'admin-app-link'); address.href = app.href; address.target = '_blank'; address.rel = 'noopener'; address.setAttribute('aria-label', `${t().open}: ${name}`); description.append(address);

@@ -246,3 +246,44 @@ test('duplicate boot, bfcache restore and destroy retain one handler and clean a
   assert.ok(f.mutations.every(observer => !observer.connected));
   const next = f.boot(); assert.notEqual(next, controller); assert.equal(f.doc.count('pointerdown'), 1); next.destroy();
 });
+
+test('rapid theme choices skip the older wipe without replaying its update', async () => {
+  const f = fixture(), controller = f.boot(), root = f.doc.documentElement;
+  const button = f.add('button'), calls = [], effects = [];
+  f.win.innerWidth = 1280;
+  f.win.innerHeight = 720;
+  f.doc.startViewTransition = update => {
+    const effect = {update, skipped:0, ready:Promise.resolve(), skipTransition() { this.skipped++; }};
+    effect.finished = new Promise(resolve => {effect.end = resolve;});
+    effects.push(effect);
+    return effect;
+  };
+  controller.changeTheme(button, () => calls.push('dark'));
+  assert.equal(root.style.getPropertyValue('--tt-x'), '60px');
+  assert.equal(root.style.getPropertyValue('--tt-y'), '22px');
+  assert.ok(parseFloat(root.style.getPropertyValue('--tt-radius')) >= Math.hypot(1220,698));
+  controller.changeTheme(button, () => calls.push('light'));
+  assert.equal(effects[0].skipped, 1);
+  effects[0].update(); effects[0].end();
+  await Promise.resolve();
+  assert.ok(has(root, 'tt-wipe'));
+  effects[1].update(); effects[1].end();
+  await Promise.resolve();
+  assert.deepEqual(calls, ['dark','light']);
+  assert.equal(root.style.getPropertyValue('--tt-radius'), '');
+  assert.ok(!has(root, 'tt-wipe'));
+  controller.destroy();
+});
+
+test('reduced motion or missing animation features apply both choices immediately', () => {
+  for (const reduced of [true,false]) {
+    const f = fixture({reduced}), controller = f.boot(), calls = [];
+    if (reduced) f.doc.startViewTransition = () => { calls.push('unexpected transition'); };
+    controller.changeTheme(f.add('button'), () => calls.push('dark'));
+    controller.changeLanguage(() => calls.push('th'));
+    assert.deepEqual(calls,['dark','th']);
+    assert.equal(f.timers.size,0);
+    assert.ok(!has(f.doc.documentElement, 'tt-language'));
+    controller.destroy();
+  }
+});

@@ -9,6 +9,7 @@ import linktreePage from './api/linktree.js';
 import shortlinksHandler from './api/shortlinks.js';
 import mailmaskHandler from './api/mailmask.js';
 import aceHandler from './ace/api/ace.js';
+import { isAppPaused } from './assets/site-app-catalog.js';
 import { buildACE } from './ace/scripts/build.mjs';
 import { checkAppAccess, handleAccessSession, nodeWebRequest, sendWebResponse } from './server-lib/site-app-gate.js';
 
@@ -23,7 +24,7 @@ try {
   }
 }
 const port = Number(process.env.PORT) || 3000;
-await buildACE({ output: path.join(root, 'public', 'ACE'), basePath: '/ACE' });
+if (!isAppPaused('ace')) await buildACE({ output: path.join(root, 'public', 'ACE'), basePath: '/ACE' });
 const mimeTypes = {
   '.woff2': 'font/woff2',
   '.html': 'text/html; charset=utf-8',

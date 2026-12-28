@@ -50,6 +50,9 @@ const mailMaskLauncher = Object.freeze({
   locked: true,
   aliases: Object.freeze(['email alias', 'masked email', 'ส่งต่อเมล'])
 });
+// Temporary release hold. Keep IDs and saved visibility documents intact.
+const paused = new Set(['ace', 'bu-degree-plan', 'freshdeck']);
+export const isAppPaused = id => paused.has(id);
 const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher, mailMaskLauncher]);
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
@@ -85,12 +88,14 @@ export function normalizeCatalogPath(value) {
 export function resolveApp(pathname) {
   const path = normalizeCatalogPath(pathname);
   if (path === null) return null;
+  if (path === '/assets/home-icons/ace.svg') return APP_CATALOG.find(app => app.id === 'ace');
+  if (path === '/assets/home-icons/degree-plan.webp') return APP_CATALOG.find(app => app.id === 'bu-degree-plan');
   const [, first, second] = path.split('/');
   if (first === 'api') {
     const id = apiApps[(second || '').replace(/\.js$/, '')];
     return fixedApps.find(app => app.id === id) || APP_CATALOG.find(app => app.id === id) || null;
   }
-  return fixedApps.find(app => app.id === first) || APP_CATALOG.find(app => app.aliases.includes(first)) || null;
+  return fixedApps.find(app => app.id === first || (app === freshDeckLauncher && app.aliases.includes(first))) || APP_CATALOG.find(app => app.aliases.includes(first)) || null;
 }
 
 function defaultApps(failClosed = false) {
@@ -129,13 +134,13 @@ export function normalizeAppSettings(raw) {
 /** Public discovery excludes unlisted and private apps. An authenticated owner can inspect all apps. */
 export function getVisibleApps(settings, { isOwner = false } = {}) {
   const normalized = settings?.valid !== undefined ? settings : normalizeAppSettings(settings);
-  if (!normalized.valid) return isOwner ? [...APP_CATALOG] : [];
-  return APP_CATALOG.filter(app => isOwner || normalized.apps[app.id]?.visibility === 'public');
+  if (!normalized.valid) return isOwner ? APP_CATALOG.filter(app => !isAppPaused(app.id)) : [];
+  return APP_CATALOG.filter(app => !isAppPaused(app.id) && (isOwner || normalized.apps[app.id]?.visibility === 'public'));
 }
 export const getPublicApps = settings => getVisibleApps(settings);
 
 /** Fixed launchers share discovery without changing saved visibility documents. */
 export function getDiscoverableApps(settings, { isOwner = false } = {}) {
   if (settings?.valid !== true) return [];
-  return [...fixedApps.filter(app => app.fixedVisibility === 'public' || isOwner), ...getPublicApps(settings)];
+  return [...fixedApps.filter(app => !isAppPaused(app.id) && (app.fixedVisibility === 'public' || isOwner)), ...getPublicApps(settings)];
 }

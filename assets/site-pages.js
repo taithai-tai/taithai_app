@@ -10,7 +10,23 @@ function translate() {
   if (heading) document.title = heading.textContent + ' · Taithai';
 }
 window.addEventListener('taithai:preferences', translate);
-document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => preferences.set({language:button.dataset.language})));
+function choosePreference(button, key, value) {
+  const motion = window.TaithaiMotion;
+  motion?.finishAppearance();
+  if (value === 'toggle') {
+    value = key === 'language' ? (lang() === 'th' ? 'en' : 'th')
+      : (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  }
+  if (preferences.get()[key] === value) return;
+  const apply = () => preferences.set({[key]:value});
+  if (motion && key === 'language') return motion.changeLanguage(apply);
+  if (motion && key === 'theme') {
+    const resolved = value === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : value;
+    if (document.documentElement.dataset.theme !== resolved) return motion.changeTheme(button, apply);
+  }
+  apply();
+}
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => choosePreference(button, 'language', button.dataset.language)));
 const year = document.getElementById('footerYear'); if (year) year.textContent = new Date().getFullYear();
 function connection() { const note = document.getElementById('offlineNotice'); if (note) note.hidden = navigator.onLine !== false; }
 window.addEventListener('online', connection); window.addEventListener('offline', connection); connection(); translate();
@@ -30,18 +46,18 @@ if (page === 'settings') {
     document.querySelectorAll('[data-consent]').forEach(button => button.setAttribute('aria-pressed', String(consent === button.dataset.consent)));
     document.getElementById('consentState').textContent = consent === 'granted' ? say('อนุญาตสถิติการใช้งานแล้ว ถอนความยินยอมได้ทุกเมื่อ', 'Analytics allowed. You can withdraw at any time.') : consent === 'denied' ? say('ไม่ส่งสถิติการใช้งาน ใช้เว็บไซต์ได้ตามปกติ', 'Analytics declined. The website remains usable.') : say('ยังไม่ได้เลือก จึงยังไม่เริ่มเก็บสถิติ', 'No choice yet, so tracking has not started.');
   }
-  document.querySelectorAll('[data-pref]').forEach(button => button.addEventListener('click', () => { preferences.set({[button.dataset.pref]:button.dataset.value}); sync(); }));
+  document.querySelectorAll('[data-pref]').forEach(button => button.addEventListener('click', () => choosePreference(button, button.dataset.pref, button.dataset.value)));
   document.querySelectorAll('[data-consent]').forEach(button => button.addEventListener('click', () => { window.TaithaiAnalytics?.setConsent(button.dataset.consent); sync(); }));
   document.getElementById('exportPreferences').addEventListener('click', () => { downloadText('taithai-settings.json', JSON.stringify(preferences.exportData(), null, 2)); announce('ดาวน์โหลดไฟล์การตั้งค่าแล้ว', 'Settings file downloaded'); });
   document.getElementById('importPreferences').addEventListener('change', async event => {
     const file = event.target.files[0]; if (!file) return;
-    try { if (file.size > 16384) throw new Error('size'); const value = await file.text(); preferences.importData(value); sync(); announce('นำเข้าการตั้งค่าแล้ว', 'Settings imported'); }
+    try { if (file.size > 16384) throw new Error('size'); const value = await file.text(); window.TaithaiMotion?.finishAppearance(); preferences.importData(value); sync(); announce('นำเข้าการตั้งค่าแล้ว', 'Settings imported'); }
     catch { announce('ไฟล์ไม่ใช่การตั้งค่า Taithai ที่รองรับ หรือไฟล์ใหญ่เกินไป ค่าปัจจุบันยังอยู่', 'This is not a supported Taithai settings file, or it is too large. Your settings are unchanged.', true); }
     finally { event.target.value = ''; }
   });
   document.getElementById('resetPreferences').addEventListener('click', () => {
     if (!confirm(say('คืนค่าธีม สี ภาษา ขนาดข้อความ และการเคลื่อนไหวหรือไม่ ข้อมูลแอปและความยินยอมสถิติจะยังอยู่', 'Reset theme, color, language, text size and motion? App data and analytics consent will be kept.'))) return;
-    preferences.reset(); sync(); announce('คืนค่าหน้าตาเริ่มต้นแล้ว ข้อมูลแอปยังอยู่', 'Appearance reset. Your app data is kept.');
+    window.TaithaiMotion?.finishAppearance(); preferences.reset(); sync(); announce('คืนค่าหน้าตาเริ่มต้นแล้ว ข้อมูลแอปยังอยู่', 'Appearance reset. Your app data is kept.');
   });
   window.addEventListener('taithai:preferences', sync); window.addEventListener('taithai:consent', sync); window.addEventListener('taithai:analytics-ready', sync); sync();
 }
@@ -62,7 +78,7 @@ if (page === 'home') {
   const languageSwitch = document.getElementById('languageSwitch');
   // Each two-state control has a single click target, including the current value.
   languageSwitch?.addEventListener('click', () => {
-    preferences.set({ language: lang() === 'th' ? 'en' : 'th' });
+    choosePreference(languageSwitch, 'language', 'toggle');
   });
   function updateControls() {
     search.placeholder = say('กรองชื่อหรือคำอธิบาย', 'Filter by name or description');
@@ -76,9 +92,7 @@ if (page === 'home') {
     themeSwitch.setAttribute('aria-label', say('โหมดมืด', 'Dark mode'));
     themeSwitch.title = dark ? say('ใช้โหมดสว่าง', 'Switch to light mode') : say('ใช้โหมดมืด', 'Switch to dark mode');
   }
-  themeSwitch?.addEventListener('click', () => {
-    preferences.set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
-  });
+  themeSwitch?.addEventListener('click', () => choosePreference(themeSwitch, 'theme', 'toggle'));
   window.addEventListener('taithai:preferences', updateControls);
   updateControls();
 
@@ -138,7 +152,7 @@ if (page === 'home') {
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a');
-    if (!link || link.origin !== location.origin) return;
+    if (!link || event.defaultPrevented || link.origin !== location.origin) return;
     const card = cards.find(item => publicCard(item) && localPath(item) === link.pathname);
     if (!card) return;
     const path = localPath(card);
