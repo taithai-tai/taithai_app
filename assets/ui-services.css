@@ -1,0 +1,160 @@
+/* Service pages share the portal's dock. Its scroll controls still use the native navigation controller. */
+html[data-ui=services]{scroll-padding-block:24px var(--site-nav-bottom-space,96px)}
+html[data-ui=services] body.site-page {
+  --bg:var(--u-bg);--surface:var(--u-paper);--raised:var(--u-hover);--text:var(--u-ink);--text-mid:var(--u-caption);
+  --text-muted:var(--u-caption);--border:var(--u-rule);--accent:var(--tt-accent);--accent-soft:var(--tt-accent-soft);
+  padding:0 var(--u-space) var(--site-nav-bottom-space,96px);
+}
+html[data-ui=services] body.site-page .soft-shell-frame{max-width:1216px;min-height:calc(100dvh - 96px);border:0;box-shadow:none;background:none}
+html[data-ui=services] body.site-page .site-header{border-radius:0;background:none;border-bottom:1px solid var(--border)}
+html[data-ui=services] body.site-page .site-header-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 0;min-height:0}
+html[data-ui=services] body.site-page .site-brand{gap:8px;font-size:1.2rem;font-weight:800;letter-spacing:-.035em}
+html[data-ui=services] body.site-page .site-search{max-width:360px;min-width:160px;flex:1 1 180px}
+html[data-ui=services] body.site-page .site-search input[type=search]{min-height:44px;padding-block:8px}
+html[data-ui=services] body.site-page .header-tools{gap:8px}
+html[data-ui=services] body.site-page :is(.header-account,.language-controls,.appearance-key){border:1px solid var(--border);color:var(--text);background:var(--surface);border-radius:99px;font-size:.9rem;font-weight:700}
+html[data-ui=services] body.site-page .appearance-key{width:44px;height:44px;display:grid;place-items:center;padding:0}
+html[data-ui=services] body.site-page .appearance-key svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+html[data-ui=services] body.site-page .appearance-key[aria-checked=true] .night-icon,html[data-ui=services] body.site-page .appearance-key[aria-checked=false] .day-icon{display:none}
+html[data-ui=services] body.site-page .language-controls{padding:3px;gap:0}
+html[data-ui=services] body.site-page .language-controls button{min-height:36px;min-width:44px;border-radius:36px;font-weight:700}
+html[data-ui=services] body.site-page .workspace{display:block;margin:auto;max-width:1040px;padding:clamp(24px,4vw,52px) 0 48px}
+html[data-ui=services] body.site-page:is(.social-page,[data-page=admin]) .workspace{max-width:1176px}
+html[data-ui=services] body.site-page .page-main{margin-inline:auto;width:100%;max-width:100%}
+html[data-ui=services] body.site-page .page-intro{position:relative;margin-bottom:28px;padding:0;max-width:64rem}
+html[data-ui=services] body.site-page .page-intro:has(.section-symbol){padding-inline-start:84px}
+html[data-ui=services] body.site-page .section-symbol{position:absolute;inset:4px auto auto 0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;
+ width:60px;height:60px;padding:13px;border-radius:18px;box-shadow:var(--u-layer);background:var(--surface);border:1px solid var(--text)}
+html[data-ui=services] body.site-page .page-intro .breadcrumb{display:none}
+html[data-ui=services] body.site-page :is(.page-intro,.soft-recovery,.access-page,.site-main) h1{font-size:clamp(1.85rem,3.5vw,3rem);font-weight:800;line-height:1.24;text-wrap:balance;overflow-wrap:anywhere}
+html[data-ui=services] body.site-page .page-intro>p:last-child{color:var(--text-mid);font-size:1rem;max-width:72ch;margin:8px 0 0}
+html[data-ui=services] body.site-page .page-stack{gap:22px}
+html[data-ui=services] body.site-page :is(.panel,.help-card,.social-dialog,.empty-state){background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:22px;box-shadow:none;min-width:0}
+html[data-ui=services] body.site-page .panel{padding:clamp(16px,2.5vw,28px)}
+html[data-ui=services] body.site-page .panel-head{align-items:baseline;gap:12px;flex-wrap:wrap}
+html[data-ui=services] body.site-page h2{font-size:clamp(1.2rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.02em}
+html[data-ui=services] body.site-page h3{font-size:1.075rem;font-weight:700}
+html[data-ui=services] body.site-page :is(.choice-group,.preview-card,.notice,.empty-state,.social-stat,.admin-stats .panel,.social-upload,.admin-table-wrap th){background:var(--surface);border:1px solid var(--border);box-shadow:none}
+html[data-ui=services] body.site-page :is(.preview-card,.notice,.empty-state,.social-stat,.admin-stats .panel){border-radius:16px}
+html[data-ui=services] body.site-page .preview-mark{background:var(--accent);color:var(--bg);box-shadow:var(--u-layer);border-radius:13px}
+html[data-ui=services] body.site-page .preview-card{background:var(--accent-soft);border:0}
+html[data-ui=services] body.site-page .setting-row{gap:16px;padding-block:20px;align-items:center}
+html[data-ui=services] body.site-page .choice-group{max-width:100%;border-radius:24px;padding:4px;display:flex;flex-wrap:wrap}
+html[data-ui=services] body.site-page .choice{min-height:40px;border:0;background:transparent;color:var(--text-mid);border-radius:20px;font-weight:650;padding:8px 14px}
+html[data-ui=services] body.site-page [data-pref=accent]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dot,#d66841);margin-right:7px;box-shadow:0 0 0 1px var(--bg)}
+html[data-ui=services] body.site-page [data-value=blue]{--dot:#558fdf}
+html[data-ui=services] body.site-page [data-value=green]{--dot:#3b9666}
+html[data-ui=services] body.site-page :is(.button,.admin-tabs button){min-height:44px;padding:10px 18px;border-radius:30px;border:1px solid var(--border);background:var(--surface);color:var(--text);box-shadow:none;font-weight:700}
+html[data-ui=services] body.site-page :is(.choice[aria-pressed=true],.language-controls [aria-pressed=true],.button-primary,.admin-tabs [aria-selected=true],.admin-tabs [aria-pressed=true]){background:var(--text);color:var(--bg);border-color:var(--text);box-shadow:none}
+html[data-ui=services] body.site-page :is(.button-danger,.notice-error){color:var(--u-error);background:color-mix(in srgb,var(--u-error) 6%,var(--bg));border-color:color-mix(in srgb,var(--u-error) 32%,var(--bg))}
+html[data-ui=services] body.site-page :is(.field,.page-main,.social-dialog,.site-main) :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select){
+  border:1px solid var(--border);border-radius:14px;box-shadow:none;color:var(--text);background:var(--surface);padding:12px 14px;max-width:100%;min-width:0}
+html[data-ui=services] body.site-page :is(.page-main,.site-main) :is(input,textarea,select):focus{border-color:var(--accent);background:var(--bg)}
+html[data-ui=services] body.site-page :is(.help-card,.faq,.admin-app-row,.social-thread,.social-person-row){transition:background .18s,border-color .18s}
+html[data-ui=services] body.site-page .help-card {position:relative;padding:20px;background:var(--surface);color:var(--text);border:1px solid transparent;border-radius:18px;text-decoration:none}
+html[data-ui=services] body.site-page a.help-card{padding-right:42px}
+html[data-ui=services] body.site-page a.help-card::after{content:"↗";position:absolute;top:16px;right:18px;font-size:20px}
+html[data-ui=services] body.site-page .faq{border-bottom:1px solid var(--border)}
+html[data-ui=services] body.site-page .faq summary{font-weight:700;padding:16px 0;cursor:pointer}
+html[data-ui=services] body.site-page .faq[open] summary{color:var(--accent)}
+html[data-ui=services] body.site-page :is(.status-label,.social-unread){background:var(--accent-soft);border-radius:20px;padding:5px 11px;color:var(--accent);font-weight:650;font-size:.85rem}
+html[data-ui=services] body.site-page .status-label:empty{display:none}
+html[data-ui=services] body.site-page .admin-app-savebar{bottom:var(--site-nav-bottom-space,96px);border:1px solid var(--border);background:var(--bg);border-radius:16px;box-shadow:0 8px 24px #0001}
+html[data-ui=services] body.site-page :is(.admin-table-wrap,.admin-app-list){border-radius:16px;border-color:var(--border)}
+html[data-ui=services] body.site-page .admin-stat-value{font-size:clamp(1.6rem,3vw,2.6rem);font-variant-numeric:tabular-nums;font-weight:800}
+html[data-ui=services] body.site-page .admin-chart rect{fill:var(--accent)}
+html[data-ui=services] body.site-page .social-profile-header{background:var(--surface)}
+html[data-ui=services] body.site-page .social-post-head{padding-bottom:14px;border-bottom:1px solid var(--border)}
+html[data-ui=services] body.site-page .social-post-meta{color:var(--text-mid)}
+html[data-ui=services] body.site-page .social-avatar{color:var(--text);background:var(--raised);border:1px solid var(--border);border-radius:50%}
+html[data-ui=services] body.site-page .social-thread-panel,html[data-ui=services] body.site-page .social-chat{border:1px solid var(--border);border-radius:20px;background:var(--bg)}
+html[data-ui=services] body.site-page .social-thread{border-radius:14px}
+html[data-ui=services] body.site-page .social-thread:is([aria-current=true],[aria-pressed=true]){background:var(--raised);color:var(--text)}
+html[data-ui=services] body.site-page .social-message-body{background:var(--surface);border-radius:18px 18px 18px 4px;padding:10px 14px;overflow-wrap:anywhere;color:var(--text)}
+html[data-ui=services] body.site-page .social-message:is(.mine,[data-mine=true]) .social-message-body{background:var(--text);color:var(--bg);border-radius:18px 18px 4px 18px}
+html[data-ui=services] body.site-page .site-footer{border-color:var(--border);margin:0;padding:24px 0;color:var(--text-mid)}
+html[data-ui=services] body.site-page :is(.access-page,.soft-recovery,.site-main){max-width:680px;margin:auto;width:100%;padding:clamp(28px,9vh,96px) 0}
+html[data-ui=services] body.site-page .soft-recovery .breadcrumb{font-size:clamp(4rem,12vw,8rem);color:var(--u-hint);font-weight:900;line-height:1;letter-spacing:-.04em}
+html[data-ui=services] body.site-page .site-main .panel{background:var(--surface);margin:0 auto!important;display:grid;gap:16px}
+html[data-ui=services] body.site-page nav.site-navigation.site-navigation {
+  position:fixed;inset:auto 12px max(16px,env(safe-area-inset-bottom));z-index:60;
+  display:flex;flex-direction:row;align-items:center;max-height:none;min-height:0;
+  width:min(100% - 24px, 550px);max-width:calc(100% - 24px);margin:auto;padding:4px 8px;gap:4px;
+  border:1px solid var(--border);border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter:blur(24px);box-shadow:0 8px 32px #0002;
+}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll{flex-direction:row;overflow:auto hidden;scrollbar-width:none;scrollbar-gutter:auto;max-height:none;min-width:0;gap:4px}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] :is(.site-nav-scroll>a,button){min-width:44px;width:44px;height:44px;min-height:44px;border-radius:99px;align-self:center;justify-content:center}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll>a[aria-current=page]{background:var(--text);color:var(--bg);box-shadow:none}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll>a:before,html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-toggle-label{display:none}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll-control .nav-icon{transform:rotate(-90deg)}
+html[data-navigation-expanded=true][data-ui] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll>a{min-width:max-content;width:auto;display:flex;gap:8px;padding:8px 12px}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-label{white-space:nowrap}
+html[data-ui=services] body.site-page .site-consent{bottom:var(--site-nav-bottom-space,96px)!important}
+@media(hover:hover){
+ html[data-ui=services] body.site-page :is(.header-account,.appearance-key,.button-secondary,a.help-card,.social-thread,.choice[aria-pressed=false]):hover{border-color:var(--text-muted);background:var(--raised);box-shadow:none}
+ html[data-ui=services] body.site-page .button-primary:hover{opacity:.82;background:var(--text);color:var(--bg)}
+}
+@media(max-width:800px){
+ html[data-ui=services] body.site-page .header-account{display:none}
+ html[data-ui=services] body.site-page .site-header-inner .site-search{flex:1 1 100%;max-width:none;order:3;width:100%}
+ html[data-ui=services] body.site-page .setting-row{align-items:flex-start;flex-direction:column;display:flex}
+ html[data-ui=services] body.site-page .setting-row .choice-group{width:max-content}
+ html[data-ui=services] body.site-page .choice{font-size:.9rem;padding:8px 12px}
+ html[data-ui=services] body.site-page .page-intro:has(.section-symbol){padding-inline-start:0}
+ html[data-ui=services] body.site-page .section-symbol{position:static;width:44px;height:44px;display:block;margin-bottom:16px;padding:9px;border-radius:13px}
+ html[data-ui=services] body.site-page .page-intro{margin-bottom:20px}
+ html[data-ui=services] body.site-page :is(.panel,.help-card){border-radius:18px}
+ html[data-ui=services] body.site-page .header-tools{gap:6px}
+ html[data-ui=services] body.site-page .site-header .site-brand{min-width:0}
+ html[data-ui=services] body.site-page .site-header-inner{gap:10px;padding-block:12px}
+}
+@media(max-width:369px){html[data-ui=services] body.site-page .site-brand span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll>a{display:flex;flex:none;align-items:center;justify-content:center}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] :is(.site-nav-toggle,.site-nav-scroll-control){padding:0;flex:0 0 44px;background:var(--u-paper);color:var(--u-ink)}
+html[data-ui=services] body.site-page nav.site-navigation[data-site-navigation] .site-nav-scroll-control .nav-icon{transform:rotate(-90deg)!important}
+html[data-ui=services][data-navigation-expanded=true] body.site-page nav.site-navigation.site-navigation{width:min(100% - 24px,1080px)}
+html[data-ui=services] body.site-page .panel :is(.button-row,.actions)+p{margin-top:14px}
+html[data-ui=services] body.site-page .panel .button+a:not(.button){display:inline-block;margin:8px 10px}
+
+/* Signed-in views share the landing page's hierarchy and touch targets. */
+html[data-ui=services] body.site-page .social-session{padding:16px 18px;background:var(--u-paper);border-radius:20px;gap:12px}
+html[data-ui=services] body.site-page :is(.social-session p,.social-handle,.social-time,.social-counter,.social-thread-preview,.social-message time){color:var(--u-caption)}
+html[data-ui=services] body.site-page .social-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0;margin-top:18px}
+html[data-ui=services] body.site-page .social-profile-stats .social-stat{display:grid;place-content:center;gap:4px;text-align:center;min-width:0;min-height:74px;padding:10px 4px;font-size:clamp(.8rem,3.3vw,.95rem);line-height:1.3;color:var(--u-caption);border:1px solid var(--u-rule);border-radius:16px;overflow-wrap:anywhere}
+html[data-ui=services] body.site-page .social-stat strong{color:var(--u-ink);font-weight:800;font-size:1.45rem;margin:0;letter-spacing:-.03em}
+html[data-ui=services] body.site-page .social-stat:enabled:hover{background:var(--u-hover);border-color:var(--u-ink)}
+html[data-ui=services] body.site-page .social-stat:enabled strong{color:var(--u-hint)}
+html[data-ui=services] body.site-page :is(.social-identity a,.social-thread-name,.social-section-head h2){font-weight:800}
+html[data-ui=services] body.site-page .social-avatar:not(img){background:var(--u-ink);color:var(--u-bg);font-weight:800;border:0}
+html[data-ui=services] body.site-page .social-avatar.large{box-shadow:0 0 0 3px var(--u-bg),0 0 0 5px var(--u-glint)}
+html[data-ui=services] body.site-page .social-thread-list{gap:8px;min-width:0}
+html[data-ui=services] body.site-page .social-thread[aria-current=true]{border-color:var(--u-rule);box-shadow:inset 4px 0 var(--u-glint);background:var(--u-paper)}
+html[data-ui=services] body.site-page .social-chat-head{background:var(--u-paper);border-color:var(--u-rule);gap:12px;padding:16px 18px}
+html[data-ui=services] body.site-page .social-chat-head .button{min-height:44px}
+html[data-ui=services] body.site-page .social-message-body{background:var(--u-paper);color:var(--u-ink);border:0;padding:11px 16px}
+html[data-ui=services] body.site-page .social-message.mine .social-message-body{background:var(--u-ink);color:var(--u-bg)}
+html[data-ui=services] body.site-page :is(.social-chat-compose,.social-compose-tools,.social-post-meta,.social-section-head){flex-wrap:wrap;gap:10px}
+html[data-ui=services] body.site-page :is(.social-dialog,.admin-dialog,dialog[open]){background:var(--u-bg);color:var(--u-ink);border:1px solid var(--u-rule);border-radius:24px;max-height:88dvh;overscroll-behavior:contain;overflow-y:auto}
+html[data-ui=services] body.site-page :is(.social-dialog-close,.admin-dialog-close){min-width:44px;min-height:44px;background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-rule);border-radius:50%}
+html[data-ui=services] body.site-page :is(.social-follow-list,.social-block-list,.admin-report-list){display:grid;gap:10px}
+html[data-ui=services] body.site-page .admin-tabs{display:flex;gap:6px;flex-wrap:wrap;white-space:normal;overflow:visible;padding-block:8px}
+html[data-ui=services] body.site-page .admin-tabs button{background:var(--u-paper);color:var(--u-caption);border:1px solid var(--u-rule);font-weight:750}
+html[data-ui=services] body.site-page .admin-tabs button:is([aria-selected=true],[aria-pressed=true],.active){border-color:var(--u-ink);background:var(--u-ink);color:var(--u-bg)}
+html[data-ui=services] body.site-page .admin-tabs button:is([aria-selected=true],[aria-pressed=true],.active)::before{content:"";display:inline-block;width:8px;height:8px;background:var(--u-glint);border-radius:50%;margin-inline-end:8px}
+html[data-ui=services] body.site-page :is(.admin-report-detail,.admin-report-card,.admin-report-body,.admin-app-row,.admin-roster-row,.admin-permission-choice,.admin-fields){border-color:var(--u-rule);color:var(--u-ink);border-radius:16px;overflow-wrap:anywhere;min-width:0}
+html[data-ui=services] body.site-page :is(.admin-report-detail,.admin-report-body,.admin-permission-choice,.admin-roster-row){background:var(--u-paper);padding:16px}
+html[data-ui=services] body.site-page :is(.admin-report-detail,.admin-fields,.admin-report-body,.admin-roster-row) :is(input:not([type=checkbox],[type=radio]),textarea,select){background:var(--u-bg);min-width:0;max-width:100%}
+html[data-ui=services] body.site-page .admin-permission-choice:has(input:checked){box-shadow:inset 4px 0 var(--u-glint)}
+html[data-ui=services] body.site-page :is(.admin-permission-choice,.admin-app-row,.admin-roster-row) input[type=checkbox]{accent-color:var(--u-hint);width:20px;height:20px}
+@media(max-width:640px){
+ html[data-ui=services] body.site-page .admin-tabs button{padding:9px 12px;font-size:.92rem}
+ html[data-ui=services] body.site-page :is(.admin-roster-row,.admin-fields,.admin-report-detail,.admin-permission-fields){grid-template-columns:minmax(0,1fr);flex-wrap:wrap;gap:10px}
+ html[data-ui=services] body.site-page :is(.social-session,.social-chat-head,.social-thread,.social-chat-compose){padding:12px}
+ html[data-ui=services] body.site-page .social-avatar.large{width:64px;height:64px}
+ html[data-ui=services] body.site-page .social-profile-stats{gap:5px}
+ html[data-ui=services] body.site-page .social-profile-header{padding:14px}
+ html[data-ui=services] body.site-page .social-person-row{flex-wrap:wrap;gap:10px}
+}

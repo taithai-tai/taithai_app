@@ -10,7 +10,35 @@ function translate() {
   if (heading) document.title = heading.textContent + ' · Taithai';
 }
 window.addEventListener('taithai:preferences', translate);
-document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => preferences.set({language:button.dataset.language})));
+function choosePreference(button, key, value) {
+  const motion = window.TaithaiMotion;
+  motion?.finishAppearance?.();
+  if (value === 'toggle') {
+    value = key === 'language' ? (lang() === 'th' ? 'en' : 'th')
+      : (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  }
+  if (preferences.get()[key] === value) return;
+  const apply = () => preferences.set({[key]:value});
+  if (motion?.changeLanguage && key === 'language') return motion.changeLanguage(apply);
+  if (motion?.changeTheme && key === 'theme') {
+    const resolved = value === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : value;
+    if (document.documentElement.dataset.theme !== resolved) return motion.changeTheme(button, apply);
+  }
+  apply();
+}
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => choosePreference(button, 'language', button.dataset.language)));
+const appearance = document.getElementById('serviceTheme');
+if (appearance) {
+  function reflectTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    appearance.setAttribute('aria-checked', String(dark));
+    appearance.setAttribute('aria-label', say('โหมดมืด', 'Dark mode'));
+    appearance.title = dark ? say('ใช้โหมดสว่าง', 'Switch to light mode') : say('ใช้โหมดมืด', 'Switch to dark mode');
+  }
+  appearance.addEventListener('click', () => choosePreference(appearance, 'theme', 'toggle'));
+  window.addEventListener('taithai:preferences', reflectTheme);
+  reflectTheme();
+}
 const year = document.getElementById('footerYear'); if (year) year.textContent = new Date().getFullYear();
 function connection() { const note = document.getElementById('offlineNotice'); if (note) note.hidden = navigator.onLine !== false; }
 window.addEventListener('online', connection); window.addEventListener('offline', connection); connection(); translate();

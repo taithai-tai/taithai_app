@@ -87,3 +87,328 @@
     Referrer-Policy = "no-referrer"
     X-Content-Type-Options = "nosniff"
     Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.stripe.com; connect-src 'self' https://*.googleapis.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.stripe.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.stripe.com; img-src 'self' data: https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; frame-ancestors 'self'; upgrade-insecure-requests"
+
+# Keep the alternate host for its own services. Open duplicate pages at their primary address.
+[[redirects]]
+  from = "/"
+  to = "https://taithai.app/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/account/"
+  to = "https://taithai.app/account/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/settings/"
+  to = "https://taithai.app/settings/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/help/"
+  to = "https://taithai.app/help/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/about/"
+  to = "https://taithai.app/about/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/privacy/"
+  to = "https://taithai.app/privacy/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/support/"
+  to = "https://taithai.app/support/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/support/inbox/"
+  to = "https://taithai.app/support/inbox/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/support/track/"
+  to = "https://taithai.app/support/track/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/community/"
+  to = "https://taithai.app/community/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/profile/"
+  to = "https://taithai.app/profile/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/messages/"
+  to = "https://taithai.app/messages/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/taithai/news/"
+  to = "https://taithai.app/taithai/news/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/a.html"
+  to = "https://taithai.app/a.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ai-healthcare/"
+  to = "https://taithai.app/ai-healthcare/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/"
+  to = "https://taithai.app/Movie-Memory/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Chordly/"
+  to = "https://taithai.app/Chordly/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Chordly/search/"
+  to = "https://taithai.app/Chordly/search/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Chordly/lookup/"
+  to = "https://taithai.app/Chordly/lookup/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Chordly/song/*"
+  to = "https://taithai.app/Chordly/song/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/S/"
+  to = "https://taithai.app/S/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/linktree/"
+  to = "https://taithai.app/linktree/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/mailmask/"
+  to = "https://taithai.app/mailmask/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/meemon/"
+  to = "https://taithai.app/meemon/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/status/"
+  to = "https://taithai.app/status/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/QR%20Code%20Generator%20/"
+  to = "https://taithai.app/QR%20Code%20Generator%20/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/QR%20Code%20Reader/"
+  to = "https://taithai.app/QR%20Code%20Reader/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Public%20Drive/"
+  to = "https://taithai.app/Public%20Drive/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Private%20Drive/"
+  to = "https://taithai.app/Private%20Drive/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Media%20Downloader/"
+  to = "https://taithai.app/Media%20Downloader/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/temporary%20chat/"
+  to = "https://taithai.app/temporary%20chat/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/account/"
+  to = "https://taithai.app/Movie-Memory/account/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/add/"
+  to = "https://taithai.app/Movie-Memory/add/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/dashboard/"
+  to = "https://taithai.app/Movie-Memory/dashboard/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/game/"
+  to = "https://taithai.app/Movie-Memory/game/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/install/"
+  to = "https://taithai.app/Movie-Memory/install/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/movie/"
+  to = "https://taithai.app/Movie-Memory/movie/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/posters/"
+  to = "https://taithai.app/Movie-Memory/posters/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/profile/"
+  to = "https://taithai.app/Movie-Memory/profile/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/recommendations/"
+  to = "https://taithai.app/Movie-Memory/recommendations/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/review/"
+  to = "https://taithai.app/Movie-Memory/review/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/rewatch/"
+  to = "https://taithai.app/Movie-Memory/rewatch/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/settings/"
+  to = "https://taithai.app/Movie-Memory/settings/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie-Memory/tutorial/"
+  to = "https://taithai.app/Movie-Memory/tutorial/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/"
+  to = "https://taithai.app/Movie-Memory/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/URL%20Shortener/"
+  to = "https://taithai.app/S/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/QR%20Code%20Generator/"
+  to = "https://taithai.app/QR%20Code%20Generator%20/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/game.html"
+  to = "https://taithai.app/Movie-Memory/game/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/dashboard.html"
+  to = "https://taithai.app/Movie-Memory/dashboard/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/recommendations.html"
+  to = "https://taithai.app/Movie-Memory/recommendations/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/install.html"
+  to = "https://taithai.app/Movie-Memory/install/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/tutorial.html"
+  to = "https://taithai.app/Movie-Memory/tutorial/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/settings.html"
+  to = "https://taithai.app/Movie-Memory/settings/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Movie%20Memory/profile.html"
+  to = "https://taithai.app/Movie-Memory/profile/"
+  status = 302
+  force = true

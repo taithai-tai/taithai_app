@@ -1,0 +1,46 @@
+/* Mail, admin and the inactive membership screen use the main service page controls. */
+html[data-ui=services] body[data-page=mail] .workspace{max-width:1360px}
+html[data-ui=services] body[data-page=membership] #membershipPanel .panel{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+html[data-ui=services] body .mail-workspace{gap:14px;align-items:start}
+html[data-ui=services] body .mail-workspace .panel{padding:clamp(14px,1.8vw,22px);border-radius:20px;min-width:0}
+html[data-ui=services] body :is(.mail-workspace,.mail-toolbar,.mail-compose,.mail-reader,.mail-search-controls,.mailbox-management,.membership-plan,.membership-identity,.mail-message-list){min-width:0;max-width:100%;overflow-wrap:anywhere}
+html[data-ui=services] body .mail-workspace :is(.mail-folder,.mail-message){background:transparent;color:var(--text);border:1px solid transparent;border-radius:14px;min-height:44px;text-align:start;transition:background-color .16s,border-color .16s}
+html[data-ui=services] body .mail-workspace .mail-folder[aria-current=page]{color:var(--bg);background:var(--text);font-weight:800}
+html[data-ui=services] body .mail-unread-count{display:inline-grid;place-items:center;background:var(--u-glint);color:#171717;min-width:24px;min-height:24px;border-radius:99px;font-weight:800;padding-inline:6px}
+html[data-ui=services] body .mail-workspace .mail-message{padding:14px;gap:5px}
+html[data-ui=services] body .mail-message-list .mail-message[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
+html[data-ui=services] body .mail-message-list .mail-message.is-unread{border-inline-start:3px solid var(--accent)}
+html[data-ui=services] body .mail-message.is-unread strong{font-weight:800}
+html[data-ui=services] body .mail-message-meta{font-size:.92rem;gap:6px 16px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+html[data-ui=services] body .mail-message-body{line-height:1.8;max-width:70ch;overflow-wrap:anywhere}
+html[data-ui=services] body .mail-compose textarea{min-height:13rem;line-height:1.7}
+html[data-ui=services] body :is(.mail-compose,.membership-plan,.mail-reader,.mail-toolbar) .button-row{gap:10px;flex-wrap:wrap}
+html[data-ui=services] body :is(.mail-search-controls,.mail-account-control,.mail-toolbar) :is(input,select){min-width:0;width:100%;max-width:100%}
+html[data-ui=services] body :is(.membership-price,.membership-new-total){color:var(--accent);font-size:1.45rem;font-weight:800}
+@media(hover:hover){html[data-ui=services] body .mail-workspace :is(.mail-message,.mail-folder):not([aria-current]):hover{background:var(--raised)}}
+@media(max-width:760px){
+ html[data-ui=services] body .mail-folders .mail-folder{flex:0 0 auto;width:max-content}
+ html[data-ui=services] body #membershipPanel .panel .button{width:100%;justify-content:center}
+ html[data-ui=services] body :is(.mail-message-meta,.membership-details,.mail-search-controls){grid-template-columns:minmax(0,1fr)}
+ html[data-ui=services] body .mail-workspace .mail-folders{flex-wrap:wrap;gap:6px}
+ html[data-ui=services] body .mail-workspace .mail-message{padding-inline:10px}
+ html[data-ui=services] body :is(.mail-toolbar,.mail-search-controls) .button-row{width:100%}
+}
+
+html[data-ui=services] body.site-page .site-brand .site-mark{display:block;flex:0 0 37px;width:37px;height:37px;border:0;border-radius:0;background:transparent url(/assets/taithai-mark.svg) center/contain no-repeat;box-shadow:none;color:transparent;font-size:0}
+
+html[data-ui=services] body[data-page=mail] :is(.mail-aliases,.mail-receiving-list,.mail-attachments,.mail-compose,.mail-reader){border:1px solid var(--u-rule);border-radius:20px;min-width:0;background:var(--u-bg);color:var(--u-ink);padding:clamp(14px,2.4vw,24px)}
+html[data-ui=services] body[data-page=mail] :is(.mail-compose,.mail-reader) h2{font-weight:800;font-size:1.45rem;line-height:1.4;overflow-wrap:anywhere}
+html[data-ui=services] body[data-page=mail] :is(.mail-alias-row,.mail-receiving-row,.mail-recipient-match,.mail-message-meta,.mail-reader .mail-attachments){border-color:var(--u-rule);background:var(--u-paper);color:var(--u-ink);padding:12px;border-radius:14px;overflow-wrap:anywhere}
+html[data-ui=services] body[data-page=mail] .mail-compose :is(input,textarea,select){background:var(--u-paper);border:1px solid var(--u-rule);border-radius:14px;padding:12px 14px}
+html[data-ui=services] body[data-page=mail] :is(.mail-compose,.mail-aliases) :is(input,textarea):focus{background:var(--u-bg);border-color:var(--u-hint)}
+html[data-ui=services] body[data-page=mail] :is(.mail-compose,.mail-reader) .button-row{padding-top:16px;border-top:1px solid var(--u-rule)}
+html[data-ui=services] body[data-page=mail] :is(.mail-receiving-source,.mail-message-date,.mail-alias-quota,.mail-recipient-note,.mail-message-preview){color:var(--u-caption)}
+html[data-ui=services] body[data-page=mail] .mail-html-frame{background:white;max-width:100%;border-radius:12px;border:1px solid var(--u-rule)}
+html[data-ui=services] body[data-page=membership] .membership-plan{position:relative;border:1px solid var(--u-rule);border-radius:22px;box-shadow:0 3px 0 var(--u-rule)}
+html[data-ui=services] body[data-page=membership] .membership-plan:has(input:checked){border-color:var(--u-hint);box-shadow:0 3px 0 var(--u-glint)}
+@media(max-width:640px){
+ html[data-ui=services] body[data-page=mail] :is(.mail-alias-row,.mail-receiving-row,.mail-view-controls,.mail-inbox-heading,.mail-recipient-match){gap:8px;flex-wrap:wrap;grid-template-columns:minmax(0,1fr)}
+ html[data-ui=services] body[data-page=mail] :is(.mail-compose,.mail-reader) .button-row .button{flex:1 1 auto}
+ html[data-ui=services] body[data-page=mail] .mail-compose textarea{min-height:9rem}
+}
