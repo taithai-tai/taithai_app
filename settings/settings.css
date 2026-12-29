@@ -1,0 +1,136 @@
+/* Keep global navigation, account permissions and Taithai appearance controls intact. */
+html[data-ui] body.site-page[data-page=settings] {
+  --st-bg:#f7f7f5; --st-card:#fff; --st-line:#e5e5e2; --st-accent:#ffc15b;
+  background:var(--st-bg)!important; color:var(--u-ink);
+}
+html[data-ui][data-theme=dark] body.site-page[data-page=settings] {
+  --st-bg:#101010; --st-card:#1c1c1c; --st-line:#383838;
+}
+html[data-ui][data-accent=blue] body.site-page[data-page=settings] {--st-accent:#90bbff}
+html[data-ui][data-accent=green] body.site-page[data-page=settings] {--st-accent:#84dcb1}
+body[data-page=settings] [hidden] {display:none!important}
+html[data-ui] body.site-page[data-page=settings] .workspace {max-width:1080px;padding-block:36px 42px}
+#main {
+  display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,50px);
+  font:550 1rem/1.55 var(--ui-font);color:var(--u-ink);overflow-wrap:anywhere;
+}
+#main :is(h1,h2,h3,p) {margin:0;letter-spacing:normal}
+#main :is(h1,h2,h3) {line-height:1.4;color:inherit}
+#main h1 {font-size:2rem;font-weight:800;letter-spacing:-.035em}
+#main h2 {font-size:1.3rem;margin:26px 0 12px;font-weight:760}
+#main h3 {font-size:1rem;font-weight:700}
+#main :is(small,p) {color:var(--u-caption);font-weight:500;font-size:.9rem;line-height:1.65}
+#main :is(a,button,.st-row,.st-person,.st-actions,.st-current,.st-tag,.st-heading) {
+  display:flex;align-items:center;gap:12px;min-width:0;
+}
+#main :is(a,button) {
+  font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;
+  text-decoration:none;text-align:start;background:transparent;
+  padding:10px 13px;min-height:44px;border-radius:13px;justify-content:center;
+  transition:transform .18s,background-color .2s;
+}
+#main :is(a,button):hover {background:var(--u-hover);transform:translateY(-1px)}
+#main :is(a,button):active {transform:scale(.98)}
+#main :is(a,button,input):focus-visible {outline:3px solid var(--tt-accent);outline-offset:2px}
+#main button:disabled {opacity:.65;cursor:wait}
+#main svg {width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#main .st-side {align-self:start;position:sticky;top:24px}
+#main .st-side nav {display:grid;gap:5px;margin-top:22px}
+#main .st-side a {justify-content:flex-start;gap:10px}
+#main .st-side nav a[aria-current], #main .st-box, #main dialog {
+  background:var(--st-card);border:1px solid var(--st-line);box-shadow:0 2px 3px #00000005;
+}
+#main .st-side nav a[aria-current] {font-weight:750}
+#main .st-side nav a[aria-current]::after {content:"";width:8px;height:8px;flex:none;background:var(--st-accent);border-radius:50%;margin-left:auto}
+#main .st-side>.st-link {margin-top:18px;color:var(--u-caption);padding:10px 14px;border-radius:13px}
+#main .st-side>.st-link svg:last-child {display:none}
+#main .st-mobile-help {display:none}
+#main .st-content {min-width:0;container-type:inline-size}
+#main .st-box {border-radius:23px;padding:0 22px;min-width:0}
+#main .st-box:not(.st-person)>*+* {border-top:1px solid var(--st-line)}
+#main .st-box>p {padding:17px 0}
+#main .st-row,#main .st-link,#main .st-person,#main .st-current {
+  min-height:70px;justify-content:flex-start;text-align:start;padding-block:16px;
+}
+#main .st-link {width:100%;padding-inline:0;border-radius:0}
+#main .st-link svg:last-child {margin-left:auto;width:17px;color:var(--u-caption)}
+#main .st-link:hover {background:var(--st-bg);transform:none}
+#main .st-row, #main .st-person {flex-wrap:wrap}
+#main .st-avatar {
+  display:grid;place-items:center;background:var(--st-accent);color:#171717;border-radius:50%;
+  width:54px;height:54px;font-size:1.45rem;font-weight:850;flex:none;
+}
+#main .st-id {flex:1;min-width:0;overflow-wrap:anywhere}
+#main .st-id>* {display:block}
+#main .st-id strong {font-size:1.08rem;font-weight:770}
+#main .st-primary,#main .st-primary:hover {background:var(--u-ink);color:var(--u-bg);padding:12px 18px;font-weight:710}
+#main .st-options {
+  display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;margin-left:auto;
+  background:var(--st-bg);padding:4px;border-radius:15px;
+}
+#main .st-options button {min-height:40px;gap:7px;font-size:.93rem;padding:6px 14px;text-align:center}
+#main .st-options [aria-pressed=true] {background:var(--st-card);box-shadow:0 1px 4px #0002;font-weight:800;border-color:var(--st-line)}
+#main .st-options [data-pref=accent]::before {content:none}
+#main .st-options i {width:14px;height:14px;border-radius:50%;background:#ffc15b;flex:none}
+#main [data-value=blue] i {background:#90bbff}
+#main [data-value=green] i {background:#84dcb1}
+#main :is(.st-danger,.notice-error,#stIssue) {color:var(--u-error)}
+#main #stLogout {margin:16px 0 0}
+#main :is(#settingsMessage,#stMessage,#preferenceSaveState) {margin:12px 4px}
+#main #preferenceSaveState {font-size:.81rem}
+#main dialog,body[data-page=settings] #account-devices {
+  color:var(--u-ink);background:var(--st-card);border:1px solid var(--st-line);margin:auto;
+  width:min(450px,calc(100vw - 28px));max-height:86dvh;padding:clamp(16px,4vw,24px);border-radius:25px;
+  overflow:auto;overscroll-behavior:contain;font-family:var(--ui-font);
+}
+body[data-page=settings] dialog::backdrop {background:#0006;backdrop-filter:blur(4px)}
+#main .st-heading h2 {margin:0}
+#main .st-heading {justify-content:space-between;margin-bottom:14px}
+#main #stClose {padding:8px;min-width:44px;background:var(--st-bg);border-radius:50%}
+#main .st-current {padding-top:4px}
+#main .st-current .st-avatar {width:44px;height:44px}
+#main .st-tag {font-size:.8rem;color:var(--u-success);gap:4px}
+#main .st-tag svg {width:16px}
+#main #stOther {border-block:1px solid var(--st-line);margin-top:16px}
+#main .st-actions {justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+#main #stCancel {border-color:var(--st-line)}
+#main #stInput {width:100%;padding:12px;font:inherit;margin:8px 0;background:var(--st-bg);border:1px solid var(--u-caption);border-radius:12px;color:inherit}
+body[data-page=settings] #account-devices ul {padding-inline-start:18px;overflow-wrap:anywhere}
+body[data-page=settings] #account-devices li {margin:14px 0}
+body[data-page=settings] #account-devices .button-row {margin-top:20px}
+/* Keep both consent choices available without covering the switch or name editor. */
+body[data-page=settings] #siteAnalyticsConsent {
+  position:static!important;width:min(100%,680px)!important;margin:0 auto 24px!important;
+  max-width:100%!important;max-height:none!important;box-shadow:none!important;border-radius:20px!important;
+}
+@keyframes st-enter {from{opacity:0;translate:0 7px}}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-motion=reduce]) #main :is([data-block],dialog[open]) {animation:st-enter .22s ease-out}
+}
+@media(max-width:860px){
+  html[data-ui] body.site-page[data-page=settings] .workspace {padding-block:20px}
+  #main {display:block}
+  #main .st-side {position:static}
+  #main h1 {font-size:1.65rem}
+  #main h2 {margin:20px 0 10px}
+  #main .st-side nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 18px}
+  #main .st-side nav a {font-size:.9rem;padding:8px;gap:6px;line-height:1.4}
+  #main .st-side>.st-link {display:none}
+  #main .st-mobile-help {display:block}
+  #main .st-mobile-help a {font-size:.92rem;min-height:48px;padding:10px 4px;color:var(--u-caption)}
+  #main .st-person>.st-primary {width:100%}
+}
+@container(max-width:620px){
+  #main .st-box {padding-inline:15px}
+  #main .st-person,#main .st-row {gap:9px;padding-block:14px}
+  #main .st-link {gap:8px;min-height:60px}
+  #main .st-avatar {width:44px;height:44px}
+  #main .st-options {width:100%;margin:0}
+  #main .st-options button {flex:1 1 auto;font-size:.88rem;padding:6px}
+}
+@media(max-width:390px) {
+  #main .st-side nav a {font-size:.86rem;padding:7px 5px}
+  #main .st-side nav svg {width:17px;height:17px}
+  #main .st-current {flex-wrap:wrap}
+  #main .st-tag {flex-basis:100%;padding-inline-start:56px}
+}
