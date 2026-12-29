@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="tools" lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,11 +28,13 @@
     .logout-btn{border:none;background:rgba(222,127,95,.15);color:var(--accent);font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;cursor:pointer;font-family:inherit}
   </style>
   <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
-  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css"></head>
+  <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css"><link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-tools.css">
+<script src="/assets/site-preferences.js"></script><script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
+</head>
 <body class="taithai-design taithai-tool tt-shortlink">
   <main class="card">
     <div class="header-bar">
-      <h1 style="margin:0">🔗 URL Shortener</h1>
+      <h1 style="margin:0">URL Shortener</h1>
       <div>
         <button id="googleLoginBtn" class="google-login-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>

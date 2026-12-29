@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="cinema" lang="th">
 <head>
   <meta charset="UTF-8">
   <script src="/assets/site-preferences.js"></script>
@@ -35,6 +35,8 @@
   <link rel="stylesheet" href="/assets/site-theme.css"><link rel="stylesheet" href="/assets/site-motion.css"><script type="module" src="/assets/site-motion.js"></script>
   <script src="/assets/site-utility.js" defer></script>
   <script type="module" src="/assets/site-telemetry.js"></script>
+<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-cinema.css">
+<script type="module" src="/assets/ui-controls.js"></script>
 </head>
 <body class="taithai-design taithai-movie">
   <header class="page-header">
@@ -49,7 +51,7 @@
             <img id="recommendationAvatar" alt="">
             <span id="recommendationUserName"></span>
           </div>
-          <button class="page-button primary login-copy" id="recommendationLoginBtn" type="button" hidden>G <span>เข้าสู่ระบบ</span></button>
+          <button class="page-button primary login-copy" id="recommendationLoginBtn" type="button" hidden><span>เข้าสู่ระบบ</span></button>
           <a class="page-button back-to-memory" href="./index.html">← คอลเลกชัน</a>
         </div>
       </nav>
@@ -96,7 +98,7 @@
     </section>
 
     <section class="recommendation-error" id="recommendationError" hidden>
-      <span>🎞️</span>
+      <span class="movie-placeholder" aria-hidden="true"></span>
       <h2>ยังเตรียมคำแนะนำไม่สำเร็จ</h2>
       <p>การเชื่อมต่อข้อมูลหนังอาจขัดข้องชั่วคราว ลองอีกครั้งได้เลย</p>
       <button class="page-button primary" id="retryRecommendationsBtn" type="button">ลองอีกครั้ง</button>

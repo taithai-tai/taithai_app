@@ -1,0 +1,83 @@
+/* Standalone pages. Artwork, game canvas, uploaded medical images and print views keep their native colours. */
+html[data-ui=lab],html[data-ui=news],html[data-ui=arcade] {
+ --ink:var(--u-ink);--muted:var(--u-caption);--line:var(--u-rule);--border:var(--u-rule);--paper:var(--u-bg);
+ --blue:var(--tt-accent);--ice:var(--u-paper);--accent:var(--tt-accent);
+ --background:var(--u-bg);--panel:var(--u-paper);--panel-dark:var(--u-hover);
+ --mint:var(--u-success);--gold:var(--u-hint);--lavender:var(--u-caption);--peach:var(--u-hint);--game-font:var(--ui-font)
+}
+html[data-ui=lab] body :is(.site-header,footer),html[data-ui=arcade] body .site-header {border-color:var(--u-rule);background:var(--u-bg);color:var(--u-ink);box-shadow:none}
+html[data-ui=lab] body .site-header{border-bottom:1px solid var(--u-rule);padding-block:16px}
+html[data-ui=lab] body :is(header a,.hero h1,.hero h1 span,.eyebrow,h2){color:var(--u-ink);font-weight:800;text-shadow:none}
+html[data-ui=lab] body .hero{background:var(--u-paper);border-radius:26px;padding:var(--u-space);box-shadow:none}
+html[data-ui=lab] body .hero h1 span{color:var(--u-hint)}
+html[data-ui=lab] body :is(.questions,.ask-form,.answer,.history-entry,.notice,.controls){border-radius:18px;background:var(--u-paper);border-color:var(--u-rule);color:var(--u-ink);box-shadow:none}
+html[data-ui=lab] body :is(button,.button,.toggle),html[data-ui=arcade] body :is(.button,.live-tabs button,.settings-tabs button,.close-button),html[data-ui=news] body button{
+ color:var(--u-ink);background:var(--u-paper);border:1px solid var(--u-rule);box-shadow:none;border-radius:24px;padding:9px 16px;font-weight:700;min-height:42px}
+html[data-ui=lab] body :is(.button,button[type=submit],button[aria-pressed=true]),html[data-ui=arcade] body :is(.button-main,[aria-selected=true],.live-tabs [aria-pressed=true]),html[data-ui=news] body button[type=submit]{color:var(--u-bg);background:var(--u-ink);border-color:var(--u-ink)}
+html[data-ui=lab] body :is(textarea,input,select),html[data-ui=arcade] body :is(textarea,input:not([type=radio],[type=checkbox]),select),html[data-ui=news] body :is(input,textarea,select){
+ border-radius:12px;border:1px solid var(--u-rule);background:var(--u-bg);color:var(--u-ink);max-width:100%;min-width:0}
+html[data-ui=arcade] body :is(.stats,.arcade,.team-progress,.payout,.game-dialog,.settings-dialog,.live-clock,.live-history,.live-edit-dialog,.reward-card,.settings-audit,.settings-person-panel,.live-person){
+ background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-rule);box-shadow:none;border-radius:20px}
+html[data-ui=arcade] body :is(.panel-header,.stage-footer,.stats-body,.reward-banner,.dialog-header,.period-control,.settings-tabs,.live-tabs,.settings-actions,.live-session-row,.live-event-row,.live-records,.account-strip,.payroll-formula,.team-chart-empty,.settings-changes){
+ background:var(--u-bg);border-color:var(--u-rule);color:var(--u-ink);box-shadow:none}
+html[data-ui=arcade] body :is(.brand,.game-title,.page-heading,.stats-body strong,.panel-header h2,.payout-heading,.money-value,.time-value,.live-heading,.reward-rate,.reward-amount,.game-dialog h2){
+ color:var(--u-ink);font-weight:800;text-shadow:none;letter-spacing:normal;-webkit-text-fill-color:currentColor}
+html[data-ui=arcade] body :is(.live-active,.character-tag,.stat-label,.settings-hint,.live-row-title,.quest-caption,.brand-section,.target-time,.settings-readonly,.live-message,.team-target){color:var(--u-caption);background:none}
+html[data-ui=arcade] body .brand-icon{background:white;color:#111;border:1px solid #141414;box-shadow:var(--u-layer);border-radius:12px}
+html[data-ui=arcade] body :is(.stage,.stage .player){--gold:#ffdc83;--mint:#a1edc6;--ink:#fff;--muted:#dadada;color:white}
+html[data-ui=arcade] body .stage{border-radius:14px;overflow:hidden}
+html[data-ui=arcade] body :is(.settings-error,.live-error,.live-void){color:var(--u-error)}
+@media screen {
+ html[data-ui=news] body .paper{border:0;box-shadow:none;margin:0 auto;padding:var(--u-space);color:var(--u-ink);background:var(--u-bg)}
+ html[data-ui=news] body :is(.masthead,.section-name,.dateline,.column,.footer,.headline,.topline){border-color:var(--u-rule);color:var(--u-ink)}
+ html[data-ui=news] body :is(.brand,.headline h1,.section-name){font-family:var(--ui-font);font-weight:850;letter-spacing:normal}
+ html[data-ui=news] body :is(.pairing,.notice,.stock-card,.setup,.brief,.alert,.routine){border-radius:18px;border:1px solid var(--u-rule);background:var(--u-paper);color:var(--u-ink);padding:18px}
+ html[data-ui=news] body :is(.status,.eyebrow,.subtle,.side-note){color:var(--u-caption)}
+ html[data-ui=news] body .column{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:640px){
+ html[data-ui=lab] body .site-header,html[data-ui=lab] body .account-controls,html[data-ui=lab] body .ask-form,html[data-ui=news] body .controls,html[data-ui=arcade] body .account-actions{gap:8px;flex-wrap:wrap}
+ html[data-ui=lab] body .hero h1{font-size:clamp(1.75rem,8vw,2.7rem)}
+ html[data-ui=arcade] body .button{padding-inline:12px}
+ html[data-ui=news] body .columns{grid-template-columns:minmax(0,1fr)}
+}
+
+html[data-ui=lab] body main section{background:var(--u-bg);border-color:var(--u-rule);color:var(--u-ink)}
+html[data-ui=lab] body main section.hero{background:var(--u-paper)}
+html[data-ui=lab] body :is(.ask-form,.questions,.controls){padding:14px;min-width:0}
+html[data-ui=lab] body .ask-form textarea{background:var(--u-bg);color:var(--u-ink)}
+html[data-ui=lab] body :is(.history-entry,.ask-form,.notice,.account-controls) a{color:var(--u-hint)}
+html[data-ui=lab] body .controls select{min-height:44px}
+html[data-ui=news] body #pair-form,html[data-ui=news] body #pair-form label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px}
+html[data-ui=news] body #pair-form{gap:16px}
+html[data-ui=news] body #pair-form :is(input,textarea){box-sizing:border-box;width:100%;padding:12px}
+html[data-ui=news] body #pair-form button{background:var(--u-ink);color:var(--u-bg);justify-self:start}
+html[data-ui=news] body .paper .topline{align-items:center;flex-wrap:wrap;gap:6px}
+@media(max-width:440px){html[data-ui=news] body .topline>span:first-child{display:none}}
+
+html[data-ui=lab] body .site-header,html[data-ui=arcade] body .header-inner{flex-wrap:wrap;gap:10px;height:auto}
+html[data-ui=arcade] body .header-inner{justify-content:space-between}
+
+/* Nested roster, team controls and clock forms */
+html[data-ui=arcade] body :is(.brand,.game-title,.page-heading h1,.player-label,.team-person,.character-tag,.game-dialog,.settings-dialog,.live-picker) {text-shadow:none;letter-spacing:normal}
+html[data-ui=arcade] body :is(.game-title span,.brand span:not(.brand-icon),.team-person,.live-picker legend,.game-dialog h2,.player-status,.live-glyph,.character-tag){color:var(--u-ink);text-shadow:none}
+html[data-ui=arcade] body :is(.page-heading select,.live-glyph,.live-picker,.live-person-label,.character-tag,.progress,.player-label){color:var(--u-ink);background:var(--u-paper);border:1px solid var(--u-rule);border-radius:11px;box-shadow:none}
+html[data-ui=arcade] body .live-picker{padding:14px}
+html[data-ui=arcade] body .live-person-label{min-height:42px;background:var(--u-bg);padding-inline:10px}
+html[data-ui=arcade] body .live-person-label::before{border-radius:4px;border-color:var(--u-caption)}
+html[data-ui=arcade] body :is(.live-person input:checked+.live-person-label,.settings-tabs .button[aria-pressed=true],.player[aria-pressed=true] .player-label){color:var(--u-bg);background:var(--u-ink);border-color:var(--u-ink);box-shadow:none}
+html[data-ui=arcade] body .live-person input:checked+.live-person-label::before{background:var(--u-glint);border-color:var(--u-glint)}
+html[data-ui=arcade] body .player[aria-pressed=true] .player-label *{color:inherit;text-shadow:none}
+html[data-ui=arcade] body .player-label strong{color:inherit;text-shadow:none}
+html[data-ui=arcade] body :is(.progress span,.player[aria-pressed=true] .platform){background:var(--u-glint);box-shadow:none}
+html[data-ui=arcade] body .progress::after{display:none}
+html[data-ui=arcade] body .game-dialog :is(.dialog-header,.settings-tabs,.settings-actions){background:var(--u-paper)}
+html[data-ui=arcade] body .game-dialog .close-button{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;padding:0}
+html[data-ui=arcade] body .game-dialog h2{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.5}
+html[data-ui=arcade] body .game-dialog .settings-audit{padding:10px;border-radius:12px}
+html[data-ui=arcade] body .live-person:focus-within .live-person-label{outline:2px solid var(--u-hint);outline-offset:2px}
+html[data-ui=arcade] body .live-active{background:var(--u-paper)}
+
+html[data-ui=arcade] body #quip{color:var(--u-ink)}
+html[data-ui=arcade] body .stage-footer .speech-mark,html[data-ui=arcade] body .game-title span{color:var(--u-hint)}
+html[data-ui=arcade] body .page-heading p{text-shadow:none;color:var(--u-caption)}

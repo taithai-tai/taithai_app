@@ -1,0 +1,59 @@
+/* Restyle the player chrome without changing note positions or diagram geometry. */
+html[data-ui=chordly] body.tt-chordly,html[data-ui=chordly] body.tt-chordly .netflixHome{
+ --bg:var(--u-bg);--surface:var(--u-paper);--surface2:var(--u-hover);--text:var(--u-ink);
+ --muted:var(--u-caption);--line:var(--u-rule);--accent:var(--u-hint);--accent2:var(--u-hint);
+ --chord:var(--tt-accent);--shadow:none;--hero-ink:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly :is(.siteHeader,footer){background:var(--u-bg);border-color:var(--u-rule)}
+html[data-ui=chordly] body.tt-chordly :is(.logo,.backToTai,.streamNav a,.eyebrow,.sectionHead h2,.artistName,.chartTitle,.songHeroText h1){color:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly .logoMark{border:1px solid #181818;border-radius:11px;background:white;color:#111;box-shadow:var(--u-layer)}
+html[data-ui=chordly] body.tt-chordly .backToTai{padding:9px 14px;border:1px solid var(--u-rule);border-radius:30px;font-weight:700}
+html[data-ui=chordly] body.tt-chordly .streamHero{min-height:clamp(490px,68vh,700px);background:var(--u-bg);align-items:center}
+html[data-ui=chordly] body.tt-chordly .streamHeroContent{padding-block:clamp(40px,7vw,82px)}
+html[data-ui=chordly] body.tt-chordly .streamHeroShade{background:linear-gradient(90deg,var(--u-bg) 16%,color-mix(in srgb,var(--u-bg) 94%,transparent) 38%,transparent 90%),linear-gradient(0deg,var(--u-bg),transparent 45%)}
+html[data-ui=chordly] body.tt-chordly .streamHeroContent h1{font-weight:850;color:var(--u-ink);text-shadow:none;font-size:clamp(2.2rem,5.3vw,4.8rem);text-wrap:balance}
+html[data-ui=chordly] body.tt-chordly :is(.streamTopBadge,.streamLabel,.views,.keyPill,.autoReadyBadge,.availability,.chartRank,.privacyBadge){color:var(--tt-accent);background:var(--tt-accent-soft);border:0;box-shadow:none;border-radius:24px}
+html[data-ui=chordly] body.tt-chordly :is(.searchBox,.suggestions,.streamEmptyHistory,.streamInlineError,.artistCard,.songCard,.chartCard,.missingState,.draftNotice,.asideCard,.sheetColumn,.diagramCard,.diagramSheet,.searchGroup,.emptyPage){
+ color:var(--u-ink);background:var(--u-paper);border-radius:20px;border:1px solid var(--u-rule);box-shadow:none}
+html[data-ui=chordly] body.tt-chordly :is(.streamHeroSearch,.headerSearch) .searchBox,html[data-ui=chordly] body.tt-chordly .searchBox{border-radius:36px;background:var(--u-bg);color:var(--u-ink);border-color:var(--u-rule)}
+html[data-ui=chordly] body.tt-chordly .searchBox input{color:var(--u-ink);min-width:0}
+html[data-ui=chordly] body.tt-chordly .searchBox input::placeholder{color:var(--u-caption)}
+html[data-ui=chordly] body.tt-chordly .searchBox:focus-within{border-color:var(--u-ink);box-shadow:0 0 0 1px var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly .suggestions{background:var(--u-bg);box-shadow:0 12px 40px #0002}
+html[data-ui=chordly] body.tt-chordly :is(.streamHeroActions a,.softButton,.iconButton,.viewModeTabs button,.instrumentTabs button,.railButtons button,.resetButton,.allResultsButton,.draftTranspose button,.keyControl button,.fontControl button,.scrollControl button,.secondaryRequest,.quickSearch a){
+ background:var(--u-paper);border:1px solid var(--u-rule);color:var(--u-ink);box-shadow:none;border-radius:32px;font-weight:700}
+html[data-ui=chordly] body.tt-chordly :is(.streamPrimary,.viewModeTabs button.active,.instrumentTabs button.active,.softButton.active,.scrollControl button.active,.streamHoverPlay,.chartPlay){color:var(--u-bg)!important;background:var(--u-ink);border-color:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly :is(.streamTileArt,.chartArtwork,.artwork,.heroArt,.lookupPoster){box-shadow:none;border-radius:18px}
+html[data-ui=chordly] body.tt-chordly .streamRank{color:var(--u-ink);-webkit-text-stroke:2px var(--u-bg);text-shadow:none}
+html[data-ui=chordly] body.tt-chordly :is(.streamRailHead h2,.streamTile strong,.streamEmptyHistory h2){font-weight:800;color:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly :is(.searchGroup,.missingState,.emptyPage,.asideCard,.draftNotice){padding:clamp(16px,2vw,28px)}
+html[data-ui=chordly] body.tt-chordly .searchGroup{background:var(--u-bg);margin-bottom:20px}
+html[data-ui=chordly] body.tt-chordly .songCard{border-color:transparent;background:transparent;border-radius:14px}
+html[data-ui=chordly] body.tt-chordly :is(.songHero,.lookupHero,.searchPageHead){padding-block:clamp(24px,4vw,48px);gap:clamp(16px,3vw,32px);border:0;background:none;color:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly :is(.songHeroText,.lookupHeroText,.sheetColumn,.songAside){min-width:0}
+html[data-ui=chordly] body.tt-chordly :is(.songHeroText,.lookupHeroText,.searchPageHead) h1{color:var(--u-ink);font-size:clamp(1.7rem,4vw,3.2rem);font-weight:850;overflow-wrap:anywhere}
+html[data-ui=chordly] body.tt-chordly .controlDock{background:color-mix(in srgb,var(--u-bg) 94%,transparent);border-color:var(--u-rule);box-shadow:0 5px 24px #00000008}
+html[data-ui=chordly] body.tt-chordly :is(.instrumentTabs,.viewModeTabs,.playingSummary,.timingControls,.autoChordControls,.selectControl select,.keyControl,.fontControl,.scrollControl,.draftViewBar){background:var(--u-paper);color:var(--u-ink);border-color:var(--u-rule);box-shadow:none}
+html[data-ui=chordly] body.tt-chordly :is(.sheetColumn,.chordSheet,.plainLyrics,.fullSheet,.scrollSheet,.diagramSheet){background:var(--u-bg);color:var(--u-ink);border-color:var(--u-rule)}
+html[data-ui=chordly] body.tt-chordly .chordSheet .token :is(.chord,.lyric,.bassNote){font-family:TaiThaiOnly,ui-monospace,Consolas,monospace!important}
+html[data-ui=chordly] body.tt-chordly :is(.chord,.sectionTitle,.shapeCode,.bassNote){color:var(--chord);text-shadow:none}
+html[data-ui=chordly] body.tt-chordly .chord:hover{color:var(--u-ink);background:var(--u-hover)}
+html[data-ui=chordly] body.tt-chordly .lyric{color:var(--u-ink)}
+html[data-ui=chordly] body.tt-chordly .diagramHead{color:var(--u-ink);border-color:var(--u-rule)}
+html[data-ui=chordly] body.tt-chordly .diagramOverlay{background:#0007;backdrop-filter:blur(6px)}
+html[data-ui=chordly] body.tt-chordly :is(.plainLyrics,.missingChord,.autoGeneratedDraft,.songList){min-width:0;overflow-wrap:anywhere}
+html[data-ui=chordly] body.tt-chordly :is(.posterFallback,.lookupSkeleton,.chartSkeleton){background:var(--u-hover);color:var(--u-ink)}
+@media(hover:hover){html[data-ui=chordly] body.tt-chordly :is(.songCard,.chartCard,.softButton,.backToTai,.iconButton,.railButtons button):hover{background:var(--u-hover);color:var(--u-ink)}}
+@media(max-width:680px){
+ html[data-ui=chordly] body.tt-chordly .streamHero{min-height:550px;align-items:end}
+ html[data-ui=chordly] body.tt-chordly .streamHeroContent{padding-top:136px;padding-bottom:24px}
+ html[data-ui=chordly] body.tt-chordly .streamHeroShade{background:linear-gradient(0deg,var(--u-bg) 15%,color-mix(in srgb,var(--u-bg) 92%,transparent) 54%,transparent 97%)}
+ html[data-ui=chordly] body.tt-chordly .streamHeroContent h1{font-size:clamp(2rem,9vw,2.65rem)}
+ html[data-ui=chordly] body.tt-chordly .sheetColumn{border-inline:none;border-radius:0}
+ html[data-ui=chordly] body.tt-chordly .searchGroup{padding:14px}
+ html[data-ui=chordly] body.tt-chordly .controlScroll{scroll-padding-inline:16px}
+}
+
+html[data-ui=chordly] body.tt-chordly .emptyPage a{background:var(--u-ink);color:var(--u-bg);font-weight:750;padding:12px 20px}
+html[data-ui=chordly] body.tt-chordly :is(.streamHero,.streamTileArt) .streamLabel{background:var(--u-paper);color:var(--u-ink)}
+
+html[data-ui=chordly] body.tt-chordly .posterArtwork:has(.posterFallback){background:var(--u-hover)!important;border:1px solid var(--u-rule)}

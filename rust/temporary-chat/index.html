@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-ui="tools" lang="en">
 <head>
 <meta charset="UTF-8"><script>(function(d,p){try{p=(JSON.parse(localStorage.getItem('taithai.preferences.v1'))||{}).preferences||{};d.dataset.navigationExpanded=String(localStorage.getItem('taithai.navigation.expanded.v1')==='1')}catch(e){p={}}var t=p.theme==='dark'||p.theme==='light'?p.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.style.colorScheme=t;d.dataset.accent=p.accent||'terracotta';d.dataset.fontSize=p.fontSize||'default'})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -210,7 +210,9 @@
 </style>
   <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
   <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
-<meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script></head>
+<meta name="robots" content="noindex"><script src="/release-info.js"></script><script type="module">import start from '/rust/pkg/app.js';start({module_or_path:'/rust/pkg/app_bg.wasm'})</script><link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-tools.css">
+<script src="/assets/site-preferences.js"></script><script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
+</head>
 <body data-rust-page="chat" class="taithai-design taithai-tool tt-chat">
 <div class="app" id="app">
   <div class="google-login-chat">

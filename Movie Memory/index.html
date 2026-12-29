@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="cinema" lang="th">
 <head>
   <meta charset="UTF-8">
   <script src="/assets/site-preferences.js"></script>
@@ -32,6 +32,8 @@
   <script src="/assets/site-utility.js" defer></script>
   <script type="module" src="/assets/site-telemetry.js"></script>
   <link rel="stylesheet" href="../assets/cinema.css">
+<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-cinema.css">
+<script type="module" src="/assets/ui-controls.js"></script>
 </head>
 <body id="cinema" class="taithai-design taithai-movie">
   <div class="grain"></div>
@@ -472,7 +474,12 @@
 
     <div class="ticket-inspect-body">
       <div>
-        <label>รีวิวของฉัน</label>
+        <div class="review-heading">
+          <strong><span lang="th">รีวิวของฉัน</span><span lang="en">My review</span></strong>
+          <button type="button" class="btn btn-ghost" id="inspectReviewBtn">
+            <span lang="th">เขียนหรือแก้ไขรีวิว</span><span lang="en">Write or edit review</span>
+          </button>
+        </div>
         <div class="inspect-quote" id="inspectNoteTxt"></div>
       </div>
 
@@ -715,7 +722,7 @@
     document.write(`<script src="${authBridgePath}"><\/script>`);
     document.write(`<script type="module" src="${movieMemoryAssetBase}account-loader.js?v=20261224-1"><\/script>`);
     document.write(`<script src="${movieMemoryAssetBase}ticket-movie-resolver.js?v=20260731-1"><\/script>`);
-    document.write(`<script src="${movieMemoryAssetBase}app.js?v=20261229-1"><\/script>`);
+    document.write(`<script src="${movieMemoryAssetBase}app.js?v=20261229-2"><\/script>`);
   </script>
 </body>
 </html>

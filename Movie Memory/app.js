@@ -1277,13 +1277,16 @@
       resetDeleteConfirmation();
       const bgImg = movie.posterImg || visibleImage(movie.ticketImg);
       
-      $('inspectBgImg').src = bgImg;
-      $('inspectCoverImg').src = bgImg;
+      for (const image of [$('inspectBgImg'), $('inspectCoverImg')]) {
+        image.onerror = () => image.removeAttribute('src');
+        if (bgImg) image.src = bgImg;
+        else image.removeAttribute('src');
+      }
       $('inspectFormatBadge').textContent = movie.format || 'โรงภาพยนตร์';
       $('inspectWatchCount').textContent = `ดูแล้ว ${movieWatchCount(movie)} ครั้ง`;
       $('inspectTitleTxt').textContent = movie.title || 'ไม่มีชื่อ';
       $('inspectStarsTxt').textContent = formatStars(movie.rating);
-      $('inspectNoteTxt').textContent = movie.note || 'ยังไม่มีรีวิวสำหรับหนังเรื่องนี้';
+      $('inspectNoteTxt').textContent = movie.note || (document.documentElement.lang === 'en' ? 'No review yet.' : 'ยังไม่มีรีวิวสำหรับหนังเรื่องนี้');
       renderWatchHistory(movie);
       loadWatchProviders(movie);
 
@@ -2522,6 +2525,7 @@
       $('closeInspectBtn').addEventListener('click', () => IS_FILE_MODE ? closeLocalPage($('inspectModal')) : currentRoute() === 'movie' ? goHome() : $('inspectModal').close());
       $('inspectCloseBtn').addEventListener('click', () => IS_FILE_MODE ? closeLocalPage($('inspectModal')) : currentRoute() === 'movie' ? goHome() : $('inspectModal').close());
       $('inspectEditBtn').addEventListener('click', () => openEditMovieDialog());
+      $('inspectReviewBtn')?.addEventListener('click', () => openReviewEditor());
       $('inspectRewatchBtn').addEventListener('click', () => openRewatchDialog());
       $('inspectWatchHistory').addEventListener('click', event => {
         const editButton = event.target.closest('[data-edit-viewing-id]');

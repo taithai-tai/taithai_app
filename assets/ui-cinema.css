@@ -1,0 +1,212 @@
+/* Shared library, routed dialogs, collection utilities, public profiles and the parallel Rust edition. */
+html[data-ui=cinema]{--film-color:var(--u-hint);--film-accent:var(--film-color)}
+html[data-ui=cinema][data-mm-accent=rose]{--film-color:#ab3159}
+html[data-ui=cinema][data-mm-accent=blue]{--film-color:#255ca7}
+html[data-ui=cinema][data-theme=dark][data-mm-accent=rose]{--film-color:#ffa6bf}
+html[data-ui=cinema][data-theme=dark][data-mm-accent=blue]{--film-color:#9fc7ff}
+html[data-ui=cinema] body.taithai-movie,html[data-ui=cinema] #cinema{
+ --cream:var(--u-ink);--gold:var(--film-color);--gold-light:var(--film-color);--gold-dark:var(--film-color);
+ --muted:var(--u-caption);--text:var(--u-ink);--surface-card:var(--u-paper);--border:var(--u-rule);--border-gold:var(--u-rule);
+ --shadow-gold:none;--shadow:none;--red:var(--u-error);--green:var(--u-success);
+}
+html[data-ui=cinema] body.taithai-movie :is(.ambient,.grain,.glow-spot){display:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-header,header){background:var(--u-bg);border-bottom:1px solid var(--u-rule);box-shadow:none;backdrop-filter:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-shell,.shell){max-width:1160px;width:calc(100% - 2 * var(--u-space));margin-inline:auto}
+html[data-ui=cinema] body.taithai-movie .page-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:76px;padding:14px 0}
+html[data-ui=cinema] body.taithai-movie :is(.page-brand,.brand,.game-brand){color:var(--u-ink);font-weight:800;letter-spacing:-.035em;gap:10px;text-decoration:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-logo,.brand-logo,.visual-brand,.logo){border:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+html[data-ui=cinema] body.taithai-movie :is(.page-logo,.brand-logo,.visual-brand,.logo,.game-brand) img{content:url(/assets/cinema-mark.svg);object-fit:contain;border:0;box-shadow:none;border-radius:0;filter:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-logo,.page-logo img,.game-brand img,.logo img){width:36px;height:36px}
+html[data-ui=cinema] body.taithai-movie :is(.page-actions,.actions,.result-actions){flex-wrap:wrap;gap:8px;min-width:0}
+html[data-ui=cinema] body.taithai-movie :is(.page-button,.button,.restart-header,.back-link,.secondary-btn,.account-badge,.btn-ghost,.google-login-btn,.mobile-filter-toggle,.view-btn,.change-poster-btn,.chip,.poster-option,.story-auto-color-btn){
+ border-radius:24px;min-height:42px;padding:9px 16px;border:1px solid var(--u-rule);background:var(--u-paper);color:var(--u-ink);box-shadow:none;font-weight:700;text-decoration:none;text-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-button.primary,.primary-btn,.button.primary,.btn-primary,.mobile-add-btn,.view-btn.active,.chip.active,.add-movie-link){
+ background:var(--u-ink);color:var(--u-bg);border:1px solid transparent;border-radius:32px;box-shadow:none;font-weight:750;text-shadow:none}
+html[data-ui=cinema] body.taithai-movie .add-movie-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px}
+html[data-ui=cinema] body.taithai-movie .page-main{padding-top:clamp(24px,4vw,52px);padding-bottom:48px}
+html[data-ui=cinema] body.taithai-movie :is(.page-kicker,.kicker,.section-title small,.form-section-title,.gold,.stars,.visual-stars){color:var(--film-color);font-weight:750;text-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(.page-title,.intro h1,.guest h1,.profile-head h1,.hero h1){font-size:clamp(2rem,4.1vw,3.5rem);letter-spacing:-.04em;line-height:1.2;margin:8px 0 14px;font-weight:850;color:var(--u-ink);-webkit-text-fill-color:currentColor;text-shadow:none;overflow-wrap:anywhere}
+html[data-ui=cinema] body.taithai-movie :is(.page-title,.intro h1,.hero h1) em{color:var(--film-color);font-style:normal;text-shadow:none;background:none;-webkit-text-fill-color:currentColor}
+html[data-ui=cinema] body.taithai-movie :is(.page-intro,.intro p,.guest p,.section-title p,.dashboard-stat span,.settings-panel-head p,.settings-choice-copy small,.settings-switch-copy small,.dashboard-empty,.guide-card p,.tutorial-card p,.guide-steps,.sync-note,.recommendation-summary,.share-help,.inspect-quote,.meta,.handle){color:var(--u-caption);text-shadow:none}
+html[data-ui=cinema] body.taithai-movie .page-intro{max-width:65ch;font-size:1.04rem;line-height:1.7}
+html[data-ui=cinema] body.taithai-movie :is(.dashboard-panel,.dashboard-stat,.guide-card,.tutorial-card,.install-note,.taste-panel,.recommendation-card,.settings-panel,.guest,.profile-head,.stat,.empty,.account-badge,.intro-count,.movie,.recommendation-error,.profile-skeleton,.ticket-stub-card,.social-movie,.watch-history-card,.watch-availability-section,.inspect-meta-grid,.inspect-quote,.review-rule-note,.story-editor-controls,.upload-box-card,.ticket-analysis-panel,.poster-picker-help,.rewatch-ticket-upload,.catalog-item-card,.choice-card-btn,.settings-switch-row,.people-results,.quote-box,.empty-state,.view-toggle,.toolbar){
+ border:1px solid var(--u-rule);background:var(--u-paper);box-shadow:none;color:var(--u-ink);border-radius:20px;min-width:0}
+html[data-ui=cinema] body.taithai-movie :is(.dashboard-panel,.guide-card,.settings-panel,.taste-panel,.install-note,.guest,.profile-head){padding:var(--u-space);background:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie :is(.dashboard-panel,.dashboard-stat,.tutorial-card,.guide-card,.settings-panel,.recommendation-card,.profile-head,.guest,.movie)::before{background:none;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(h2,h3,.recommendation-card strong,.settings-choice strong,.settings-switch-copy strong,.settings-label,.guide-steps strong,.stat strong){color:var(--u-ink);font-weight:750;text-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(.dashboard-stat,.stat){border:0;padding:clamp(14px,2vw,24px);text-align:left}
+html[data-ui=cinema] body.taithai-movie :is(.dashboard-stat,.stat) strong{font-size:clamp(1.65rem,3.5vw,2.8rem);font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+html[data-ui=cinema] body.taithai-movie .dashboard-stat:first-child{background:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .dashboard-stat:first-child strong{color:var(--u-glint)}
+html[data-ui=cinema][data-theme=dark] body.taithai-movie .dashboard-stat:first-child strong{color:#945100}
+html[data-ui=cinema] body.taithai-movie .dashboard-stat:first-child span{color:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie .breakdown-track{background:var(--u-hover);border-radius:8px}
+html[data-ui=cinema] body.taithai-movie .breakdown-track>*{background:var(--film-color);border-radius:8px}
+html[data-ui=cinema] body.taithai-movie :is(.settings-panel-icon,.guide-icon,.guest .icon){border-radius:14px;background:var(--u-paper);border:1px solid var(--u-rule);box-shadow:var(--u-layer);color:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .settings-choice{padding:14px;border-radius:16px;background:var(--u-paper);border:1px solid transparent;box-shadow:none;color:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .settings-choice[aria-pressed=true]{background:var(--u-bg);border:1px solid var(--u-ink);box-shadow:0 0 0 1px var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .settings-choice[aria-pressed=true] .settings-choice-mark,html[data-ui=cinema] body.taithai-movie .settings-switch[aria-checked=true]{background:var(--u-ink);border-color:var(--u-ink);color:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie .settings-switch[aria-checked=true]::after{background:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie .settings-preview{border-radius:16px;background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-rule)}
+html[data-ui=cinema] body.taithai-movie .settings-danger{color:var(--u-error)}
+html[data-ui=cinema] body.taithai-movie :is(.guide-badge,.visual-callout,.vs-badge,.visual-floating-add,.visual-save){background:var(--u-glint);color:#111;border:0;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie .tutorial-card{background:var(--u-bg);overflow:hidden}
+html[data-ui=cinema] body.taithai-movie .tutorial-visual{background:var(--u-paper);border:0;border-bottom:1px solid var(--u-rule)}
+html[data-ui=cinema] body.taithai-movie :is(.visual-dialog,.visual-search-line,.visual-ui-button,.visual-form-row){background:var(--u-bg);color:var(--u-ink);border:1px solid var(--u-rule);box-shadow:none}
+html[data-ui=cinema] body.taithai-movie .visual-focus{outline:2px solid var(--u-glint);outline-offset:3px}
+html[data-ui=cinema] body.taithai-movie .recommendation-hero{background:var(--u-paper);color:var(--u-ink);border:0;border-radius:24px;box-shadow:none;padding:var(--u-space)}
+html[data-ui=cinema] body.taithai-movie .recommendation-hero-art{background:transparent;box-shadow:none;transform:none}
+html[data-ui=cinema] body.taithai-movie .recommendation-hero-art img{content:url(/assets/afterglow.svg);object-fit:cover;border:0;border-radius:18px;box-shadow:var(--u-layer);filter:none;transform:none}
+html[data-ui=cinema] body.taithai-movie :is(.recommendation-skeleton,.progress,.intro-count){background:var(--u-hover);color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie .progress>*{background:var(--u-glint)}
+html[data-ui=cinema] body.taithai-movie :is(.movie-choice,.winner-card,.movie-card){box-shadow:none;border:1px solid var(--u-rule);border-radius:20px;overflow:hidden}
+html[data-ui=cinema] body.taithai-movie :is(.choice-copy,.winner-copy,.card-content) :is(h2,h3,strong){color:white}
+html[data-ui=cinema] body.taithai-movie :is(.choice-fade,.winner-fade){background:linear-gradient(transparent,#000c)}
+html[data-ui=cinema] body.taithai-movie :is(.profile-head .avatar,.avatar){border:2px solid var(--u-rule);box-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(.guest,.empty,.dashboard-empty){border-style:dashed;text-align:center}
+html[data-ui=cinema] body.taithai-movie :is(.poster,.watch-history-card,.social-movie,.ticket-inspect-poster,.upload-preview-thumb){border-radius:14px;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(dialog,.modal-header,.modal-footer,.ticket-inspect-body,.social-profile-head,.story-editor-body,.form-container,.catalog-header-title,.catalog-search-bar,.wizard-steps,.poster-picker-body){
+ background:var(--u-bg);color:var(--u-ink);border-color:var(--u-rule);box-shadow:none}
+html[data-ui=cinema] body.taithai-movie dialog:not(.route-page dialog){border-radius:24px}
+html[data-ui=cinema] body.taithai-movie :is(.close-modal-btn,.step-num,.watch-region-badge,.watch-count-pill,.badge-format,.story-auto-color-btn){background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-rule);box-shadow:none}
+html[data-ui=cinema] body.taithai-movie .wizard-step.active .step-num{background:var(--u-ink);color:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie :is(.form-grid,.profile-form,.catalog-search-bar,.rewatch-ticket-upload,.review-rule-note,.story-editor-controls) :is(input:not([type=color],[type=range],[type=file]),textarea,select){background:var(--u-paper);border-radius:14px;color:var(--u-ink);border:1px solid var(--u-rule);box-shadow:none;min-width:0;max-width:100%}
+html[data-ui=cinema] body.taithai-movie :is(.watch-history-card,.story-editor-controls,.profile-dialog-body,.poster-picker-body,.ticket-inspect-body,.review-rule-note,.ticket-analysis-panel) :is(p,small,label){color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie .poster-option{border-radius:16px;overflow:hidden;padding:0}
+html[data-ui=cinema] body.taithai-movie .poster-option:is(.selected,[aria-pressed=true]){outline:3px solid var(--film-color);outline-offset:2px}
+html[data-ui=cinema] body.taithai-movie .story-editor-controls{padding:16px}
+html[data-ui=cinema] body.taithai-movie .inspect-quote{border-left:3px solid var(--u-glint);padding:16px}
+html[data-ui=cinema] body.taithai-movie .watch-history-card{padding:16px}
+html[data-ui=cinema] body.taithai-movie :is(.feature-shortcut-card,.btn-ghost,.page-button,.choice-card-btn,.settings-choice):enabled:hover{border-color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie a.page-button:hover{border-color:var(--u-caption)}
+html[data-mm-density=compact][data-ui=cinema] .taithai-movie :is(.dashboard-panel,.settings-panel,.dashboard-stat,.settings-choice){padding:14px}
+@media(min-width:900px){
+ html[data-ui=cinema] body.taithai-movie .page-title em{margin-left:.22em}
+ html[data-ui=cinema] body.taithai-movie .page-title{max-width:24ch}
+ html[data-ui=cinema] body.taithai-movie .dashboard-stats{gap:14px}
+}
+@media(max-width:680px){
+ html[data-ui=cinema] body.taithai-movie .page-nav{gap:12px;padding:12px 0;min-height:auto}
+ html[data-ui=cinema] body.taithai-movie :is(.page-button,.button,.back-link,.secondary-btn,.account-badge){padding:8px 12px;font-size:.86rem}
+ html[data-ui=cinema] body.taithai-movie .page-actions{width:100%;justify-content:space-between;gap:6px}
+ html[data-ui=cinema] body.taithai-movie :is(.page-title,.intro h1,.guest h1,.hero h1){font-size:clamp(1.7rem,7.4vw,2.25rem)}
+ html[data-ui=cinema] body.taithai-movie :is(.settings-layout,.dashboard-panels,.guide-grid,.tutorial-grid){grid-template-columns:minmax(0,1fr);gap:16px}
+ html[data-ui=cinema] body.taithai-movie :is(.dashboard-stats,.stats){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ html[data-ui=cinema] body.taithai-movie .settings-choice{overflow-wrap:anywhere;padding:12px}
+ html[data-ui=cinema] body.taithai-movie .game-brand img{width:30px;height:30px}
+ html[data-ui=cinema] body.taithai-movie .settings-actions{flex-wrap:wrap}
+}
+
+html[data-ui=cinema] body.taithai-movie .dashboard-empty{background:var(--u-paper);border:1px dashed var(--u-rule);border-radius:20px;box-shadow:none}
+html[data-ui=cinema] body[data-rust-page=movies] :is(.hero>div,.feature-shortcuts-shell,.feature-shortcuts){min-width:0;max-width:100%}
+html[data-ui=cinema] body[data-rust-page=movies] .feature-shortcuts-shell{width:100%}
+html[data-ui=cinema] body[data-rust-page=movies] .feature-shortcuts{box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-ui=cinema] body[data-rust-page=movies] .feature-shortcut-card{border:1px solid var(--u-rule);background:var(--u-paper);color:var(--u-ink);border-radius:18px;box-shadow:none}
+html[data-ui=cinema] body[data-rust-page=movies] .feature-shortcut-icon{border-radius:15px;box-shadow:var(--u-layer)}
+@media(max-width:800px){
+ html[data-ui=cinema] body[data-rust-page=movies] .hero{grid-template-columns:minmax(0,1fr)}
+ html[data-ui=cinema] body[data-rust-page=movies] .feature-shortcuts{padding-inline:32px;scroll-padding-inline:32px}
+ html[data-ui=cinema] body[data-rust-page=movies] .feature-scroll-btn{width:32px;height:38px}
+}
+
+/* A poster can be absent for a manual entry. This hero stays dark in both themes. */
+html[data-ui=cinema] body #inspectModal .ticket-inspect-hero{background:#151515 url(/assets/afterglow.svg) center 44%/cover;min-height:240px;height:auto}
+html[data-ui=cinema] body #inspectModal .ticket-inspect-content{padding-top:68px;min-height:250px;background:linear-gradient(0deg,#080808ed,#08080840);color:white}
+html[data-ui=cinema] body #inspectTitleTxt{color:white;overflow-wrap:anywhere;line-height:1.32;letter-spacing:-.015em;font-size:clamp(1.32rem,3.1vw,2.25rem)}
+html[data-ui=cinema] body #inspectStarsTxt{--gold:#ffbe5c}
+html[data-ui=cinema] body #inspectModal .ticket-inspect-cover{background:#171717 url(/assets/cinema-mark.svg) center 28%/46% no-repeat;border:1px solid #ffffff5c;box-shadow:none}
+html[data-ui=cinema] body #inspectModal .ticket-inspect-cover button{font-size:.73rem;line-height:1.35;padding:6px;min-height:38px}
+html[data-ui=cinema] body #inspectModal img:is([src=""],:not([src])){visibility:hidden}
+html[data-ui=cinema] body #inspectModal .review-heading{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+html[data-ui=cinema]:lang(en) .review-heading span[lang=th],html[data-ui=cinema]:not(:lang(en)) .review-heading span[lang=en]{display:none}
+html[data-ui=cinema] body #inspectNoteTxt{font-style:normal;line-height:1.7;overflow-wrap:anywhere}
+html[data-ui=cinema] body[data-rust-page] #inspectNoteTxt[role=link]::after{content:"✎  เขียนหรือแก้ไขรีวิว";display:block;font-weight:700;color:var(--film-color);margin-top:12px}
+html[data-ui=cinema]:lang(en) body[data-rust-page] #inspectNoteTxt[role=link]::after{content:"✎  Write or edit review"}
+html[data-ui=cinema] body #inspectModal .inspect-share-btn{background:var(--u-ink);color:var(--u-bg);border-radius:24px;box-shadow:none}
+html[data-ui=cinema] body #inspectDeleteBtn{color:var(--u-error)}
+html[data-ui=cinema] body #inspectModal .ticket-inspect-body{grid-template-columns:minmax(0,1fr)}
+
+html[data-ui=cinema] body.taithai-movie .page-brand.back-to-memory>span:last-child{display:inline;font-weight:800;font-size:1.04rem}
+html[data-ui=cinema] body #reviewModal #reviewNoteInput{min-height:9rem;padding:14px;line-height:1.65;resize:vertical}
+html[data-ui=cinema] body .review-form-container .review-rule-note{padding:12px 16px;border-radius:16px;line-height:1.6}
+html[data-ui=cinema] body.taithai-movie .collection-grid .movie-card .no-poster-fill{background:#151515 url(/assets/afterglow.svg) center/cover;font-size:0}
+html[data-ui=cinema] body.taithai-movie .collection-grid .movie-card .card-content{background:linear-gradient(0deg,#080808 0%,rgba(8,8,8,.88) 72%,rgba(8,8,8,.65));color:white}
+html[data-ui=cinema] body.taithai-movie .collection-grid .movie-card .card-content h3{color:white;overflow-wrap:anywhere}
+html[data-ui=cinema] body.taithai-movie .collection-grid .movie-card :is(.watch-date-chip,.card-stars){color:#ffca7f}
+html[data-ui=cinema] body.taithai-movie .movie-card .badge-watch-count{background:#ffbf60;color:#151515}
+html[data-ui=cinema] body.taithai-movie .feature-scroll-btn{color:var(--u-ink);background:var(--u-bg);border:1px solid var(--u-rule);box-shadow:none}
+html[data-ui=cinema] body.taithai-movie .feature-scroll-btn:disabled{opacity:.45}
+
+html[data-ui=cinema] body.taithai-movie #rewatchMemoryInput{min-height:7rem;line-height:1.6;resize:vertical}
+html[data-ui=cinema] :is(#cinema,.taithai-movie) :is(input,textarea)::placeholder{color:var(--u-caption);opacity:1}
+@media(max-width:760px){
+  html[data-ui=cinema] #cinema .choice-card-btn>div{display:block;width:100%}
+  html[data-ui=cinema] #cinema .choice-card-btn>div>:not(.choice-icon){display:block;text-align:left}
+  html[data-ui=cinema] body.taithai-movie .dashboard-stat:last-child strong{font-size:clamp(1rem,5.2vw,1.45rem);line-height:1.35;overflow-wrap:anywhere}
+}
+
+html[data-ui=cinema] body.taithai-movie :is(.page-nav,header nav,header .page-actions,header .actions){gap:12px;flex-wrap:wrap}
+html[data-ui=cinema] body.taithai-movie .page-nav>.page-brand{margin-inline-end:auto}
+html[data-ui=cinema] body.taithai-movie .page-nav>.page-actions{flex-wrap:wrap;justify-content:end}
+html[data-ui=cinema] body.taithai-movie header:has(.game-brand){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html[data-ui=cinema] body.taithai-movie header .game-brand{position:static;transform:none;min-width:0}
+html[data-ui=cinema] body.taithai-movie header .account-badge img:not([src]),html[data-ui=cinema] body.taithai-movie header img[src=""]{display:none}
+html[data-ui=cinema] body.taithai-movie :is(.story-editor-modal,.people-results,.profile-dialog-body,.poster-picker-body,.ticket-inspect-body){color:var(--u-ink);background:var(--u-bg);border-color:var(--u-rule)}
+html[data-ui=cinema] body.taithai-movie :is(.story-editor-controls,.watch-history-card,.watch-provider-status,.story-auto-color-btn,.story-color-picker,.people-result,.profile-stat){background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-rule);border-radius:16px;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie :is(.story-editor-subtitle,.story-control-help,.story-control-label,.story-preview-loading,.watch-history-card small,.ticket-inspect-body small,.profile-help){color:var(--u-caption);line-height:1.6}
+html[data-ui=cinema] body.taithai-movie .story-auto-color-btn[aria-pressed=true]{border-color:var(--u-hint);box-shadow:0 0 0 1px var(--u-hint)}
+html[data-ui=cinema] body.taithai-movie .story-color-presets{flex-wrap:wrap}
+html[data-ui=cinema] body.taithai-movie .people-results {padding:8px;box-shadow:0 10px 32px #0002}
+html[data-ui=cinema] body.taithai-movie .people-results button:hover{background:var(--u-hover)}
+@media(max-width:850px){
+ html[data-ui=cinema] #cinema header nav:has(.page-appearance){display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+ html[data-ui=cinema] #cinema header nav .nav-actions{display:contents}
+ html[data-ui=cinema] #cinema header nav .brand{margin-inline-end:auto}
+ html[data-ui=cinema] #cinema header nav .page-appearance{order:1}
+ html[data-ui=cinema] #cinema header nav #peopleSearchWrap{order:3;flex:1 0 100%;width:100%;max-width:none}
+ html[data-ui=cinema] #cinema header nav #userProfileBar{max-width:100%;min-width:0;overflow-wrap:anywhere}
+ html[data-ui=cinema] body.taithai-movie header .page-nav :is(.page-button,.page-actions){order:2}
+ html[data-ui=cinema] body.taithai-movie header .page-nav>.page-button{min-height:42px}
+ html[data-ui=cinema] body.taithai-movie header:has(.game-brand) .back-link{order:3}
+ html[data-ui=cinema] body.taithai-movie header :is(.game-brand,.page-brand){flex-shrink:0}
+}
+@media(max-width:520px){
+ html[data-ui=cinema] #cinema header nav #googleLoginBtn,html[data-ui=cinema] #cinema header nav #userProfileBar{order:2}
+ html[data-ui=cinema] #cinema header nav #peopleSearchWrap{flex:1 0 48%;min-width:9rem}
+ html[data-ui=cinema] body.taithai-movie .story-editor-body{grid-template-columns:minmax(0,1fr)}
+ html[data-ui=cinema] body.taithai-movie .story-editor-controls{padding:14px}
+}
+
+/* Sign-in progress, poster selection and share preview */
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback{background:#08080877;backdrop-filter:blur(6px)}
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback-card{background:var(--u-bg);border:1px solid var(--u-rule);color:var(--u-ink);border-radius:24px;box-shadow:0 20px 56px #0002}
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback h2{font-family:var(--ui-font);line-height:1.4;letter-spacing:normal;color:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback :is(.mm-auth-feedback-copy,.mm-auth-slow-note,.mm-auth-progress>span){color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie .mm-auth-spinner i{background:var(--u-bg)}
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback.is-error .mm-auth-spinner i{background:transparent}
+html[data-ui=cinema] body.taithai-movie .mm-auth-progress>span.is-active{color:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie .mm-auth-feedback-close{color:var(--u-ink);background:var(--u-paper);border:1px solid var(--u-rule);min-height:44px;font:700 .94rem var(--ui-font)}
+html[data-ui=cinema] body.taithai-movie .movie-placeholder{display:block;width:52px;height:52px;background:transparent url(/assets/cinema-mark.svg) center/contain no-repeat;margin:0 auto 16px}
+html[data-ui=cinema] body.taithai-movie .guide-icon svg{display:block;margin:auto;color:var(--u-ink)}
+html[data-ui=cinema] body.taithai-movie header .back-link::after{content:none}
+html[data-ui=cinema] body.taithai-movie header .login-copy span{display:inline;font-size:.94rem;line-height:1.4}
+html[data-ui=cinema] body.taithai-movie .page-actions button.login-copy{width:auto;min-height:44px;padding:9px 14px}
+html[data-ui=cinema] body.taithai-movie .story-color-presets button{flex:none;min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;aspect-ratio:1}
+html[data-ui=cinema] body.taithai-movie #storyEditorModal #confirmStoryShareBtn{color:var(--u-bg);background:var(--u-ink);border-radius:30px;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie #posterPickerModal .poster-picker-help{background:transparent;padding:0;border:0;color:var(--u-caption);line-height:1.65}
+html[data-ui=cinema] body.taithai-movie #posterPickerModal .poster-picker-status{background:var(--u-paper);border:1px dashed var(--u-rule);border-radius:16px;color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie #posterPickerModal .poster-picker-status small{color:var(--u-caption)}
+html[data-ui=cinema] body.taithai-movie header nav:has(.actions){padding-block:12px;align-items:center}
+html[data-ui=cinema] body.taithai-movie header nav:has(.actions) .brand span:last-child{display:inline;color:var(--u-ink)}
+@media(max-width:680px){
+ html[data-ui=cinema] body.taithai-movie header nav:has(.actions) .actions{order:2;width:100%;justify-content:space-between}
+ html[data-ui=cinema] body.taithai-movie header nav:has(.actions) .secondary::after{content:none}
+ html[data-ui=cinema] body.taithai-movie header .page-nav>.page-actions{justify-content:space-between;width:100%}
+ html[data-ui=cinema] body.taithai-movie .story-preview-shell{box-shadow:0 10px 28px #0003}
+}
+html[data-ui=cinema] body.taithai-movie :is(#loginBtn,#guestLoginBtn,button.primary){background:var(--u-ink);color:var(--u-bg);border:1px solid var(--u-ink);font:750 .9rem/1.45 var(--ui-font);min-height:44px;padding:9px 14px;box-shadow:none}
+html[data-ui=cinema] body.taithai-movie .guide-steps li::before{background:var(--u-ink);color:var(--u-bg);border-color:var(--u-ink);box-shadow:none}
+@media(max-width:370px){
+ html[data-ui=cinema] body.taithai-movie header nav:has(.actions) .actions{flex-wrap:wrap;gap:6px}
+ html[data-ui=cinema] body.taithai-movie header nav:has(.actions) .actions :is(a,#loginBtn){flex:1 1 auto;text-align:center;padding-inline:10px}
+}

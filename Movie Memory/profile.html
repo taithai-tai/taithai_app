@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="cinema" lang="th">
 <head>
   <meta charset="UTF-8">
   <script src="/assets/site-preferences.js"></script>
@@ -69,6 +69,8 @@
   <link rel="stylesheet" href="/assets/site-theme.css"><link rel="stylesheet" href="/assets/site-motion.css"><script type="module" src="/assets/site-motion.js"></script>
   <script src="/assets/site-utility.js" defer></script>
   <script type="module" src="/assets/site-telemetry.js"></script>
+<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-cinema.css">
+<script type="module" src="/assets/ui-controls.js"></script>
 </head>
 <body class="taithai-design taithai-movie">
   <header><div class="shell"><nav>
@@ -78,7 +80,7 @@
   <main class="shell">
     <div id="content"><div class="profile-skeleton" aria-label="กำลังเตรียมโปรไฟล์"></div></div>
     <section class="guest" id="guestInvite" hidden>
-      <div><h2>เก็บทุกเรื่องที่คุณดูไว้เป็นความทรงจำ 🎬</h2><p>สมัครหรือเข้าสู่ระบบ แล้วเริ่มสร้างคอลเลกชันภาพยนตร์ของคุณเอง</p></div>
+      <div><h2>เก็บทุกเรื่องที่คุณดูไว้เป็นความทรงจำ</h2><p>สมัครหรือเข้าสู่ระบบ แล้วเริ่มสร้างคอลเลกชันภาพยนตร์ของคุณเอง</p></div>
       <button class="primary" id="guestLoginBtn">เข้าสู่ระบบด้วยอีเมล</button>
     </section>
   </main>
@@ -89,7 +91,7 @@
     window.setTimeout(() => {
       const content = document.getElementById("content");
       if (content?.querySelector(".profile-skeleton")) {
-        content.innerHTML = '<div class="error"><div class="icon">🎞️</div><h1>เชื่อมต่อโปรไฟล์ไม่สำเร็จ</h1><p>กรุณากลับไปค้นหาบัญชีอีกครั้ง</p><a class="button primary" href="/Movie-Memory/">กลับไป Movie Memory</a></div>';
+        content.innerHTML = '<div class="error"><div class="icon movie-placeholder" aria-hidden="true"></div><h1>เชื่อมต่อโปรไฟล์ไม่สำเร็จ</h1><p>กรุณากลับไปค้นหาบัญชีอีกครั้ง</p><a class="button primary" href="/Movie-Memory/">กลับไป Movie Memory</a></div>';
       }
     }, 12000);
   </script>
@@ -146,7 +148,7 @@
             </article>`).join(""):`<div class="empty">บัญชีนี้ยังไม่มีภาพยนตร์ในคอลเลกชัน</div>`}</section>`;
       }catch(error){
         const timedOut=error?.message==="LOAD_TIMEOUT";
-        content.innerHTML=`<div class="error"><div class="icon">🎞️</div><h1>${timedOut?"โหลดข้อมูลไม่สำเร็จ":"ไม่พบโปรไฟล์นี้"}</h1><p>${timedOut?"การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง":"ไอดีอาจถูกเปลี่ยน หรือยังไม่ได้สร้างโปรไฟล์"}</p><button class="button primary" id="retryProfileBtn">ลองโหลดอีกครั้ง</button> <a class="button secondary" href="/Movie-Memory/">กลับ</a></div>`;
+        content.innerHTML=`<div class="error"><div class="icon movie-placeholder" aria-hidden="true"></div><h1>${timedOut?"โหลดข้อมูลไม่สำเร็จ":"ไม่พบโปรไฟล์นี้"}</h1><p>${timedOut?"การเชื่อมต่อใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง":"ไอดีอาจถูกเปลี่ยน หรือยังไม่ได้สร้างโปรไฟล์"}</p><button class="button primary" id="retryProfileBtn">ลองโหลดอีกครั้ง</button> <a class="button secondary" href="/Movie-Memory/">กลับ</a></div>`;
         document.getElementById("retryProfileBtn").addEventListener("click",()=>{content.innerHTML='<div class="loading">กำลังโหลดข้อมูลอีกครั้ง...</div>';loadProfile()});
       }
     }

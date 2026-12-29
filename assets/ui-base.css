@@ -1,0 +1,95 @@
+/* The same two local subsets on every route, including offline and error pages. */
+@font-face{font-family:TaiThaiOnly;src:url(/assets/fonts/noto-sans-thai.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:TaiText;src:url(/assets/fonts/nunito.woff2) format("woff2");font-style:normal;font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+html:root[data-ui] {
+  --tt-ui:1; --ui-font:TaiThaiOnly,TaiText,system-ui,sans-serif;
+  --u-bg:#fff; --u-paper:#f7f7f7; --u-hover:#eaeaea; --u-ink:#101010;
+  --u-caption:#5b5b5b; --u-rule:#dedede; --u-hint:#945100; --u-glint:#ffbe5c;
+  --u-error:#a52230; --u-success:#176342; --u-layer:2px 3px 0 #8d8d8d;
+  --u-curve:cubic-bezier(.22,1,.36,1); --u-space:clamp(16px,3vw,32px);
+}
+html:root[data-ui][data-theme=dark] {
+  --u-bg:#050505; --u-paper:#171717; --u-hover:#282828; --u-ink:#fafafa; --u-rule:#353535;
+  --u-caption:#b4b4b4; --u-hint:#ffc46b; --u-error:#ff959e; --u-success:#83daac; --u-layer:2px 3px 0 #686868;
+}
+html:root[data-ui]:not([data-ui=home]) {
+  color-scheme:light; background:var(--u-bg);
+  --tt-bg:var(--u-bg); --tt-surface:var(--u-paper); --tt-raised:var(--u-hover); --tt-text:var(--u-ink);
+  --tt-muted:var(--u-caption); --tt-border:var(--u-rule); --tt-accent:var(--u-hint);
+  --tt-accent-soft:color-mix(in srgb,var(--tt-accent) 10%,var(--u-bg));
+  --font-ui:var(--ui-font); --danger:var(--u-error); --success:var(--u-success);
+}
+html:root[data-ui][data-theme=dark] {color-scheme:dark}
+html:root[data-ui][data-accent=blue]:not([data-ui=home]) {--tt-accent:#255ca7}
+html:root[data-ui][data-accent=green]:not([data-ui=home]) {--tt-accent:#216748}
+html:root[data-ui][data-accent=blue][data-theme=dark] {--tt-accent:#99c3ff}
+html:root[data-ui][data-accent=green][data-theme=dark] {--tt-accent:#98d5ad}
+html[data-ui=cinema][data-mm-font]:not([data-mm-font=system]){--ui-font:TaiThaiOnly,var(--mm-font-family,TaiText),sans-serif}
+html[data-ui] body:not(#showcase):not(.public-page) {
+  background:var(--u-bg); color:var(--u-ink); font-family:var(--ui-font)!important;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-ui] body:not(#showcase) :is(h1,h2,h3,h4,p,button,input,textarea,select,label,a,summary,small,span,strong,legend,th,td,figcaption):not(.profile-view *,[data-font] *,code *,pre *,svg *) {
+  font-family:var(--ui-font)!important;
+}
+html[data-ui] body:not(#showcase) :is(h1,h2,h3):lang(th){letter-spacing:normal;line-height:1.35;text-wrap:balance}
+html[data-ui] body :is(.site-utility,.site-consent,.taithai-sign-in,.site-search-popup,.site-navigation) *{font-family:var(--ui-font)!important}
+html[data-ui] body :is(.site-utility__links,.site-search-popup,.site-search input[type=search]) {
+  background:var(--u-paper); color:var(--u-ink); border:1px solid var(--u-rule); box-shadow:none;
+}
+html[data-ui] body .site-search-popup {background:var(--u-bg);border-radius:20px;box-shadow:0 12px 42px #0002}
+html[data-ui] body .site-search-option:is(:hover,[aria-selected=true]) {color:var(--u-ink);background:var(--u-hover)}
+html[data-ui] body .site-utility .site-utility__links{border-radius:28px}
+html[data-ui] body .site-utility a {color:var(--u-caption);border-radius:24px}
+html[data-ui] body .site-utility a:is(:hover,:focus-visible){color:var(--u-ink);background:var(--u-hover)}
+html[data-ui] body .site-consent {border-radius:20px!important;background:var(--u-bg)!important;box-shadow:0 8px 40px #0002!important}
+html[data-ui] body .site-consent .button{border-radius:24px!important}
+html[data-ui] body dialog.taithai-sign-in{
+  --glass:var(--u-bg);--ink:var(--u-ink);--line:var(--u-rule);--muted-ink:var(--u-caption);
+  --field:var(--u-paper);--primary:var(--u-ink);--on-primary:var(--u-bg);
+  box-shadow:0 20px 72px #0003;border-radius:24px;
+}
+html[data-ui] dialog::backdrop{background:#0007;backdrop-filter:blur(5px)}
+html[data-ui] body :is(a,button,select,summary,input,textarea,[role=button]):focus-visible{outline:3px solid var(--tt-accent,var(--u-hint));outline-offset:3px}
+html[data-ui] body :where(button,a,summary,[role=button]) {touch-action:manipulation}
+html[data-ui] :where(button,input,textarea,select) {accent-color:var(--tt-accent)}
+@media (prefers-reduced-motion:no-preference){
+  html[data-ui]:not([data-motion=reduce]) :where(button,a,summary,[role=button]){transition:background-color .18s,color .18s,border-color .18s,scale .18s var(--u-curve)}
+  html[data-ui]:not([data-motion=reduce]) :where(button:enabled,a[href],summary):active{scale:.975}
+  html[data-ui]:not([data-motion=reduce]) :where(dialog[open],details[open]>:not(summary),.site-search-popup:not([hidden])){animation:ui-open .24s var(--u-curve)}
+}
+@keyframes ui-open{from{opacity:0;translate:0 8px}}
+@media(prefers-reduced-motion:reduce){html[data-ui] *,html[data-ui] *::before,html[data-ui] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:620px){html[data-ui] body :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:max(16px,1rem)}}
+
+html[data-ui] body .portal-exit{display:inline-flex;gap:10px;align-items:center;color:var(--u-caption);text-underline-offset:4px;text-decoration:none;font-size:.95rem;font-weight:700;min-height:44px;margin-block:8px}
+html[data-ui] body .portal-exit:before{content:"";width:26px;height:26px;background:url(/assets/taithai-mark.svg) center/contain no-repeat}
+html[data-ui] body .portal-exit:hover{color:var(--u-ink);text-decoration:underline}
+@media print{html[data-ui] body .portal-exit{display:none}}
+
+/* Inline controls stay in the layout, away from dialogs and submit buttons. */
+html[data-ui] body .page-appearance {display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;position:static;line-height:1}
+html[data-ui] body .page-topline {display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border-bottom:1px solid var(--u-rule);padding:0 0 12px;margin:0 0 clamp(22px,4vw,42px)}
+html[data-ui] body .page-topline .portal-exit{margin:0;font-size:1rem;color:var(--u-ink);font-weight:800}
+html[data-ui] body .page-appearance :is(button,a)[class] {
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-height:44px;min-width:44px;height:44px;width:auto;margin:0;padding:0 11px;
+  border-radius:24px;border:1px solid var(--u-rule);background:var(--u-paper);
+  color:var(--u-ink);font:800 .9rem/1 var(--ui-font);box-shadow:none;cursor:pointer;
+  text-decoration:none;position:static;transform:none;letter-spacing:normal
+}
+html[data-ui] body .page-appearance :is(button,a)[class]:hover{background:var(--u-hover);border-color:var(--u-caption)}
+html[data-ui] body .page-appearance svg{display:block;height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+html[data-ui] .page-tone[aria-checked=true] .moon,html[data-ui] .page-tone[aria-checked=false] .sun{display:none}
+html[data-ui] body dialog.taithai-sign-in :is(input,button){border-radius:14px;min-height:46px}
+html[data-ui] body dialog.taithai-sign-in .signin-status{color:var(--u-error);overflow-wrap:anywhere}
+html[data-ui] body dialog.taithai-sign-in :is(.signin-hint,.signin-actions){line-height:1.6;margin-block:8px}
+html[data-ui] body dialog.taithai-sign-in .signin-close{width:44px;min-width:44px;min-height:44px;border-radius:50%;padding:0}
+html[data-ui] body dialog.taithai-sign-in h2{font-weight:800;font-size:1.5rem}
+html[data-ui] body dialog.taithai-sign-in button[type=submit]{border:0;background:var(--u-ink);color:var(--u-bg);font-weight:750;border-radius:30px}
+@media(prefers-reduced-motion:no-preference){
+  html[data-ui]:not([data-motion=reduce]):not([data-mm-motion=reduced]) .page-tone svg{animation:ui-turn .32s var(--u-curve)}
+  html[data-ui]:not([data-motion=reduce]):not([data-mm-motion=reduced]) :is(.social-follow-list,.social-message,.social-post-editor,.social-profile-form,.mail-reader,.admin-report-list,.admin-table-wrap,.mail-compose,.gallery-main img,.people-results:not([hidden]),.story-editor-controls,.story-preview-shell,.watch-history-card,.profile-form,.poster-picker-body){animation:ui-open .26s var(--u-curve)}
+}
+@keyframes ui-turn{from{rotate:-42deg;scale:.75}}
+@media print{html[data-ui] body :is(.page-topline,.page-appearance){display:none}}

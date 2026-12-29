@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-navigation-expanded="false">
+<html data-ui="classic" lang="en" data-navigation-expanded="false">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Taithai Apps</title>
@@ -12,7 +12,9 @@
     .meemon-pixel-icon { width: 3px; height: 3px; background: currentColor; transform: translate(-6px, -6px); box-shadow: 3px 0, 9px 0, 12px 0, 0 3px, 3px 3px, 6px 3px, 9px 3px, 12px 3px, 0 6px, 6px 6px, 12px 6px, 0 9px, 3px 9px, 6px 9px, 9px 9px, 12px 9px, 3px 12px, 9px 12px; }
   </style>
   <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css"><link rel="stylesheet" href="/rust/assets/site-soft-dashboard.css">
-  <link rel="stylesheet" href="/rust/assets/site-search.css"><link rel="stylesheet" href="/rust/assets/site-navigation.css"></head>
+  <link rel="stylesheet" href="/rust/assets/site-search.css"><link rel="stylesheet" href="/rust/assets/site-navigation.css"><link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-classic.css">
+<script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
+</head>
 <body class="site-home" data-page="home">
   <a class="skip-link" href="#apps" id="skipLink" data-th="ข้ามไปแอปทั้งหมด" data-en="Skip to apps">Skip to apps</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden"><defs><symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol><symbol id="icon-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM21 15v3h-3v3h-3M21 21h.01"/></symbol><symbol id="icon-scan" viewBox="0 0 24 24"><path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M4 12h16"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol><symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5m2.5 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7L12 19"/></symbol><symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 3H20v19H6.5A2.5 2.5 0 0 1 4 19.5v-14A2.5 2.5 0 0 1 6.5 3zM8 7h8M8 11h6"/></symbol><symbol id="icon-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/></symbol><symbol id="icon-files" viewBox="0 0 24 24"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></symbol><symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="icon-ace" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M8 11h8M8 15h5"/></symbol><symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol><symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol></defs></svg>
@@ -84,44 +86,16 @@
           <div class="toolkit-header"><span id="toolkitLabel" data-th="ทางลัด" data-en="Quick launch">Quick launch</span><span class="speaker" aria-hidden="true"></span></div>
           <div class="toolkit-grid">
             <a class="toolkit-item" data-app="temporary-chat" href="/temporary%20chat/">
-              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#5626c8" stroke-linecap="round">
-                <defs><linearGradient id="talk" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#d2bfff"/><stop offset=".6" stop-color="#9160f9"/><stop offset="1" stop-color="#5626c8"/></linearGradient></defs>
-                <g transform="rotate(-9 40 40)">
-                <path id="bubble" d="M9 36C9 17 24 9 41 9S73 18 73 36 56 62 37 62l-15 8q-4 2-4-3l2-12Q9 49 9 36Z"/>
-                <use href="#bubble" fill="url(#talk)" transform="translate(0 -4)"/>
-                <path d="M16 24Q24 8 45 9" fill="none" stroke="white" stroke-width="3" opacity=".52"/>
-                <g class="chat-dots" fill="white"><circle cx="25" cy="32" r="4.7"/><circle cx="41" cy="32" r="4.7"/><circle cx="57" cy="32" r="4.7"/></g></g>
-              </svg>
+              <svg aria-hidden="true" class="key-art icon" viewBox="0 0 24 24"><use href="#icon-chat"></use></svg>
               <span id="quickChat" data-th="เริ่มแชต" data-en="Start a chat">Start a chat</span></a>
             <a class="toolkit-item" data-app="qr-generator" href="/QR%20Code%20Generator%20/">
-              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#067369" stroke-linecap="round">
-                <defs><linearGradient id="code" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#95edd7"/><stop offset=".6" stop-color="#40bda9"/><stop offset="1" stop-color="#067369"/></linearGradient></defs>
-                <g transform="rotate(9 40 40)">
-                <rect x="8" y="10" width="64" height="64" rx="16"/>
-                <rect x="8" y="5" width="64" height="64" rx="16" fill="url(#code)" stroke="#dcfff5" stroke-width="1.4"/>
-                <path d="M17 21Q18 13 27 13H50" fill="none" stroke="white" opacity=".37" stroke-width="2"/>
-                <g stroke="#fff" fill="none" stroke-width="5"><rect x="21" y="18" width="14" height="14" rx="3"/><rect x="45" y="18" width="14" height="14" rx="3"/><rect x="21" y="42" width="14" height="14" rx="3"/><path d="M45 43h3v5h10v-5m0 13h-8m-6 0h.1"/></g>
-                <path class="qr-beam" opacity="0" d="M15 14h50" stroke="#eaffb4" stroke-width="3"/></g>
-              </svg>
+              <svg aria-hidden="true" class="key-art icon" viewBox="0 0 24 24"><use href="#icon-qr"></use></svg>
               <span id="quickQr" data-th="สร้าง QR" data-en="Create QR">Create QR</span></a>
             <a class="toolkit-item" data-app="movie-memory" href="/Movie-Memory/">
-              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#c74343" stroke-linecap="round">
-                <defs><linearGradient id="cinema" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#ffcbb8"/><stop offset=".6" stop-color="#fe8769"/><stop offset="1" stop-color="#c74343"/></linearGradient></defs>
-                <g transform="rotate(-6 40 40)">
-                <rect x="8" y="26" width="64" height="47" rx="12"/>
-                <rect x="8" y="23" width="64" height="46" rx="12" fill="url(#cinema)"/>
-                <path d="M35 40q0-3 3-2l13 8q3 2 0 4l-13 8q-3 2-3-2Z" fill="white"/>
-                <g class="clapper" transform="rotate(-11 8 24)"><rect x="8" y="11" width="64" height="15" rx="5" fill="#43375a"/><path d="M14 11h10l8 15H22zm20 0h10l8 15H42zm20 0h10l7 14h-9z" fill="#fff5ec"/><path d="M13 13H67" stroke="white" opacity=".5" stroke-width="2"/></g></g>
-              </svg>
+              <svg aria-hidden="true" class="key-art icon" viewBox="0 0 24 24"><use href="#icon-film"></use></svg>
               <span id="quickMovie" data-th="บันทึกหนัง" data-en="Save movie">Save movie</span></a>
             <a class="toolkit-item" data-app="chordly" href="/Chordly/">
-              <svg aria-hidden="true" class="key-art" viewBox="0 0 80 80" fill="#2944b3" stroke-linecap="round">
-                <defs><linearGradient id="chords" x1="0" x2=".55" y1="0" y2="1"><stop stop-color="#a7dfff"/><stop offset=".6" stop-color="#568efb"/><stop offset="1" stop-color="#2944b3"/></linearGradient></defs>
-                <g class="music-note" transform="rotate(6 40 40)">
-                <path id="pair" d="M23 24q0-6 6-7L59 6q6-2 6 4v41c0 16-26 22-26 7q0-11 17-13V26l-24 8v27C32 77 6 82 6 67q0-11 17-13Z"/>
-                <use href="#pair" fill="url(#chords)" transform="translate(0 -4)"/>
-                <path d="m28 22 1-4 29-10M11 64q1-6 8-7m26-2q1-5 8-6" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>
-              </svg>
+              <svg aria-hidden="true" class="key-art icon" viewBox="0 0 24 24"><use href="#icon-music"></use></svg>
               <span id="quickMusic" data-th="ดูคอร์ดเพลง" data-en="Play chords">Play chords</span></a>
           </div>
         </nav>

@@ -1,0 +1,134 @@
+/* Work surfaces. Keep uploaded content, QR colours and video untouched. */
+html[data-ui=tools] body {
+  --text:var(--u-ink);--muted:var(--u-caption);--muted-2:var(--u-caption);--border:var(--u-rule);
+  --accent:var(--tt-accent);--primary:var(--u-ink);--accent-soft:var(--tt-accent-soft);--paper:var(--u-bg);
+  --ink:var(--u-ink);--line:var(--u-rule);--soft:var(--u-paper);--shadow:none;--radius:20px
+}
+html[data-ui=tools] body:is(.tt-qr,.tt-shortlink,.tt-downloader,.tt-gallery){min-height:100dvh;padding:clamp(16px,4vw,52px);align-items:center;justify-content:safe center;flex-direction:column}
+html[data-ui=tools] body :is(main.card,.card,.gallery-main){width:min(100%,760px);max-width:none;min-width:0;overflow:visible;background:none;box-shadow:none;border:0;padding:0;border-radius:0;backdrop-filter:none}
+html[data-ui=tools] body :is(.header-bar,.top-bar){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:20px}
+html[data-ui=tools] body h1{color:var(--u-ink);font-weight:850;font-size:clamp(1.6rem,3.3vw,2.8rem);letter-spacing:-.04em;line-height:1.24;overflow-wrap:anywhere;text-shadow:none}
+html[data-ui=tools] body :is(.sub,.muted,.network-note,.hint,.placeholder,.file-type,.sheet-sub,.home-sub,.share-hint,.device-sub,.chat-meta,.status,.user-email,.logout-btn){color:var(--u-caption)}
+html[data-ui=tools] body :is(.google-login-btn,.google-login-btn-chat,.user-profile-bar,.user-profile-chat,.lang-global,.lang-mini,.secondary,.btn-secondary,.back-btn,.file-label,.back,.copy,.action,.leave-btn,.attach-btn,.logo-picker,#more-shortlinks){
+ border:1px solid var(--u-rule);border-radius:99px;background:var(--u-paper);color:var(--u-ink);box-shadow:none;min-height:44px;font-weight:700;text-shadow:none}
+html[data-ui=tools] body :is(.primary,.btn-primary,.choose,.send-btn,#startBtn,#openBtn,#createBtn,#drop-area button),html[data-ui=tools] body.tt-downloader #downloadBtn{
+ min-height:46px;border:1px solid var(--u-ink);border-radius:32px;color:var(--u-bg);background:var(--u-ink);font-weight:750;box-shadow:none;text-shadow:none}
+html[data-ui=tools] body :is(.primary,.secondary,.btn-main,.file-label,.choose,.copy,.back,.google-login-btn){padding:10px 18px;justify-content:center}
+html[data-ui=tools] body :is(label,.field label,h2,h3){color:var(--u-ink);font-weight:750}
+html[data-ui=tools] body :is(textarea,select,input:not([type=file],[type=color],[type=radio],[type=checkbox],[type=range]),.field input,.color-wrap,.search,.url-box,.password-box){
+ min-width:0;max-width:100%;border:1px solid var(--u-rule);color:var(--u-ink);background:var(--u-paper);box-shadow:none;border-radius:14px;min-height:46px}
+html[data-ui=tools] body :is(input,textarea)::placeholder{color:var(--u-caption);opacity:1}
+html[data-ui=tools] body :is(input,textarea,select):focus-visible{border-color:var(--u-ink);box-shadow:none}
+html[data-ui=tools] body :is(.status,.notice,.result-box,#result,.preview,.tests,.logo-upload,.upload-options,.step,.device,.table-wrap,.drive-preview,.password-box){border-radius:18px;background:var(--u-paper);border:1px solid var(--u-rule);box-shadow:none;color:var(--u-ink)}
+html[data-ui=tools] body :is(.status,.notice):empty{border:0;padding:0;background:none}
+html[data-ui=tools] body :is(.err-msg,.status.error,.danger,.remove-logo){color:var(--u-error)}
+html[data-ui=tools] body :is(.status.success,.status.ok){color:var(--u-success)}
+html[data-ui=tools] body :is(.result-box,#result,.preview) a{color:var(--u-hint);text-underline-offset:4px;overflow-wrap:anywhere}
+html[data-ui=tools] body :is(.header-bar,.top-bar) h1,html[data-ui=tools] body .gallery-main h1{display:flex;align-items:center;gap:16px}
+html[data-ui=tools] body :is(.header-bar,.top-bar) h1::before,html[data-ui=tools] body .gallery-main h1::before,html[data-ui=tools] body.tt-chat .home-deco{
+ content:"";display:block;box-sizing:border-box;width:1.38em;height:1.38em;flex:none;border:1px solid #171717;
+ border-radius:30%;background:white var(--tool-mark) center/62% no-repeat;box-shadow:var(--u-layer)}
+html[data-ui=tools] body.tt-qr {--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M3%203h7v7H3zM14%203h7v7h-7zM3%2014h7v7H3zM14%2014h3v3h4v4M14%2021h2M21%2014h.1%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-qr:has(.preview-wrap){--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M3%208V4h5M16%204h5v4M3%2016v4h5M16%2020h5v-4M2%2012h20M8%208h4M13%2016h3%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-shortlink{--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M10%2014l4-4M8%2011l-3%203a4.25%204.25%200%200%200%206%206l3-3M16%2013l3-3a4.25%204.25%200%200%200-6-6l-3%203%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-downloader{--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M12%203v13m-5-5%205%205%205-5M4%2016v5h16v-5%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-gallery{--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M3%204h18v16H3zM3%2017l6-6%204%204%203-3%205%205M15%208h1%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-chat{--tool-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20d%3D%22M7%204h10q4%200%204%204v6q0%204-4%204h-5l-5%203v-3q-4%200-4-4V8q0-4%204-4zM8%2011h.2M12%2011h.2M16%2011h.2%22%2F%3E%3C%2Fsvg%3E")}
+html[data-ui=tools] body.tt-qr .card{width:min(100%,1100px)}
+html[data-ui=tools] body.tt-qr :is(.grid,.layout){gap:clamp(16px,3vw,40px);align-items:start}
+html[data-ui=tools] body.tt-qr :is(.panel,.left,.right){background:var(--u-bg);color:var(--u-ink);box-shadow:none;min-width:0;border:1px solid var(--u-rule);padding:var(--u-space);border-radius:24px}
+html[data-ui=tools] body.tt-qr .left{border:0;padding:0}
+html[data-ui=tools] body.tt-qr .right{background:var(--u-paper);border:0}
+html[data-ui=tools] body.tt-qr .preview-box{background:#fff;border:1px solid #ddd;border-radius:24px;overflow:hidden;box-shadow:none;color:#181818}
+html[data-ui=tools] body.tt-qr .preview-box .placeholder{color:#555}
+html[data-ui=tools] body.tt-qr .preview-wrap{border-radius:18px;background:#111;border:0}
+html[data-ui=tools] body.tt-qr :is(.controls,.actions,.footer-tools,.result-actions){display:flex;flex-wrap:wrap;gap:8px}
+html[data-ui=tools] body.tt-qr :is(.controls,.actions)>:is(button,.file-label){flex:1 1 auto}
+html[data-ui=tools] body.tt-qr .logo-upload{border-style:dashed;padding:16px}
+html[data-ui=tools] body.tt-qr .logo-picker{background:var(--u-bg);padding:9px 14px}
+html[data-ui=tools] body.tt-qr .result-box{overflow-wrap:anywhere}
+html[data-ui=tools] body.tt-qr :is(.row>* ,.layout>*,.grid>*,.logo-upload-row>*){min-width:0}
+@media(min-width:961px) and (min-height:680px){
+ html[data-ui=tools] body.tt-qr .right{position:sticky;top:32px}
+ html[data-ui=tools] body.tt-qr .grid{grid-template-columns:minmax(0,1.16fr) minmax(340px,1fr)}
+}
+html[data-ui=tools] body:is(.tt-shortlink,.tt-downloader) :is(.header-bar,.sub){padding-bottom:12px}
+html[data-ui=tools] body.tt-shortlink :is(#longUrl,#createBtn){min-height:54px;font-size:1rem}
+html[data-ui=tools] body.tt-shortlink #result{margin-top:20px;padding:20px}
+html[data-ui=tools] body.tt-shortlink #my-shortlinks{padding-top:24px;margin-top:28px;border-top:1px solid var(--u-rule);overflow-wrap:anywhere}
+html[data-ui=tools] body.tt-shortlink #my-shortlink-list>*{background:var(--u-paper);padding:14px;border-radius:14px}
+html[data-ui=tools] body.tt-downloader .grid{background:var(--u-paper);padding:var(--u-space);border-radius:22px;gap:16px}
+html[data-ui=tools] body.tt-downloader .grid :is(input,select){background:var(--u-bg)}
+html[data-ui=tools] body.tt-gallery #drop-area,html[data-ui=tools] body.tt-public .dropzone{padding:clamp(24px,5vw,64px) 18px;background:var(--u-paper);border:1.5px dashed var(--u-caption);border-radius:24px;width:100%;max-width:none;box-sizing:border-box}
+html[data-ui=tools] body.tt-gallery #drop-area.highlight,html[data-ui=tools] body.tt-public .dropzone.dragover{background:var(--tt-accent-soft);border-color:var(--tt-accent)}
+html[data-ui=tools] body.tt-gallery #gallery img{border-radius:16px;box-shadow:none;border:1px solid var(--u-rule)}
+html[data-ui=tools] body.tt-chat .app{background:var(--u-bg)}
+html[data-ui=tools] body.tt-chat :is(.chat-header,.chat-input-bar,.site-utility,.lang-global,.chat-input,.messages-wrap,.google-login-chat,.screen){background:var(--u-bg);border-color:var(--u-rule);color:var(--u-ink);box-shadow:none}
+html[data-ui=tools] body.tt-chat .home-deco{width:72px;height:72px;margin:0 0 24px;transform:none;animation:none}
+html[data-ui=tools] body.tt-chat :is(.home-deco .icon,.dots-deco),html[data-ui=tools] body.tt-chat .home-deco::before,html[data-ui=tools] body.tt-chat .home-deco::after{display:none}
+html[data-ui=tools] body.tt-chat .home-title{max-width:17ch;margin-inline:auto;font-size:clamp(1.9rem,5vw,3rem);line-height:1.16}
+html[data-ui=tools] body.tt-chat .home-sub{margin:14px auto 28px;line-height:1.65}
+html[data-ui=tools] body.tt-chat .btn-main{min-height:50px;max-width:340px}
+html[data-ui=tools] body.tt-chat :is(.sheet,.waiting-card,.attach-menu){background:var(--u-bg);color:var(--u-ink);border:1px solid var(--u-rule);box-shadow:0 12px 48px #0002}
+html[data-ui=tools] body.tt-chat :is(.sheet-title,.code-big,.chat-name,.attach-item){color:var(--u-ink);text-shadow:none}
+html[data-ui=tools] body.tt-chat .code-field{font-variant-numeric:tabular-nums}
+html[data-ui=tools] body.tt-chat :is(.chat-avatar,.status-pill,.bubble){background:var(--u-paper);color:var(--u-ink);box-shadow:none}
+html[data-ui=tools] body.tt-chat .msg-group.me .bubble{background:var(--u-ink);color:var(--u-bg)}
+html[data-ui=tools] body.tt-chat .google-login-chat{background:transparent}
+html[data-ui=tools] body.tt-chat .overlay{z-index:150;background:#0006;backdrop-filter:blur(6px)}
+html[data-ui=tools] body:is(.tt-private,.tt-public) :is(header,.nav,.modal-head,dialog){background:var(--u-bg);border-color:var(--u-rule);color:var(--u-ink);box-shadow:none}
+html[data-ui=tools] body:is(.tt-private,.tt-public) .brand-mark{background:transparent url(/assets/taithai-mark.svg) center/contain no-repeat;box-shadow:none;border:0;color:transparent;font-size:0;width:36px;height:36px}
+html[data-ui=tools] body:is(.tt-private,.tt-public) .brand-mark svg{display:none}
+html[data-ui=tools] body:is(.tt-private,.tt-public) :is(.public-pill,.step-num,.file-icon,.upload-icon,.device-head>span){border-radius:14px;border:1px solid var(--u-rule);color:var(--u-ink);background:var(--u-bg);box-shadow:1px 2px var(--u-rule)}
+html[data-ui=tools] body.tt-public .public-pill{background:var(--tt-accent-soft);color:var(--tt-accent);box-shadow:none;border:0;border-radius:30px}
+html[data-ui=tools] body.tt-public .table-wrap{background:var(--u-bg);overflow:auto}
+html[data-ui=tools] body.tt-public :is(th,.file-row,.progress){background:var(--u-paper);color:var(--u-caption)}
+html[data-ui=tools] body.tt-public :is(td,.modal-title,.file-name){color:var(--u-ink);border-color:var(--u-rule)}
+html[data-ui=tools] body.tt-private :is(.hero,.section,.connection){background:none;border-color:var(--u-rule)}
+html[data-ui=tools] body.tt-private :is(.hero h1,.section-head h2){font-weight:800;letter-spacing:normal}
+html[data-ui=tools] body.tt-private :is(.eyebrow,.kicker,.hero em){color:var(--u-hint);font-style:normal}
+html[data-ui=tools] body.tt-private :is(.drive-preview,.device,.step){padding:clamp(16px,2.5vw,28px)}
+html[data-ui=tools] body.tt-private :is(.url-box,.file-row){background:var(--u-bg)}
+@media(hover:hover){
+ html[data-ui=tools] body :is(.secondary,.action,.back,.google-login-btn,.file-label,.copy,.btn-secondary):hover{background:var(--u-hover);border-color:var(--u-caption);color:var(--u-ink)}
+ html[data-ui=tools] body :is(.primary,.btn-primary,.choose,#startBtn,#createBtn):enabled:hover{background:var(--u-ink);color:var(--u-bg);opacity:.83}
+}
+@media(max-width:780px){
+ html[data-ui=tools] body.tt-qr :is(.layout,.grid){grid-template-columns:minmax(0,1fr)}
+ html[data-ui=tools] body :is(.header-bar,.top-bar){gap:14px;align-items:flex-start}
+ html[data-ui=tools] body :is(.user-profile-bar,.google-login-btn,.google-login-btn-chat){max-width:100%}
+ html[data-ui=tools] body :is(.user-info-text,.user-name,.user-email){min-width:0;overflow-wrap:anywhere}
+ html[data-ui=tools] body.tt-qr .right{position:static}
+ html[data-ui=tools] body.tt-chat .btn-main{max-width:calc(100vw - 48px)}
+ html[data-ui=tools] body.tt-downloader .grid{grid-template-columns:minmax(0,1fr)}
+}
+
+html[data-ui=tools] body:is(.tt-qr,.tt-shortlink) .card{background:var(--u-bg)}
+html[data-ui=tools] body.tt-qr .card>.grid{gap:clamp(20px,4vw,52px);align-items:start}
+html[data-ui=tools] body.tt-qr .card .right{padding:var(--u-space);border:1px solid var(--u-rule);border-radius:24px;background:var(--u-paper)}
+html[data-ui=tools] body.tt-shortlink main.card{max-width:680px;box-sizing:border-box;background:var(--u-paper);border:1px solid var(--u-rule);padding:var(--u-space);border-radius:24px}
+html[data-ui=tools] body.tt-shortlink main.card :is(input,.google-login-btn){background:var(--u-bg)}
+html[data-ui=tools] body.tt-shortlink main.card>h1{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+html[data-ui=tools] body.tt-shortlink main.card>h1::before{content:"";width:1.38em;height:1.38em;border-radius:30%;background:white var(--tool-mark) center/62% no-repeat;border:1px solid #171717;box-shadow:var(--u-layer);flex:none}
+html[data-ui=tools] body.tt-downloader code{color:var(--u-ink);background:var(--u-paper);overflow-wrap:anywhere}
+html[data-ui=tools] body.tt-downloader .portal-exit{margin:0 0 28px}
+html[data-ui=tools] body.tt-chat .home-deco{margin-inline:auto;position:relative;inset:auto}
+html[data-ui=tools] body.tt-chat .home-title{text-align:center}
+html[data-ui=tools] body.tt-chat .home-sub{color:var(--u-caption)}
+@media (max-width:540px){html[data-ui=tools] body.tt-qr .card .right{padding:12px}}
+
+html[data-ui=tools] body.taithai-design.tt-qr .card{background:var(--u-bg)!important;box-shadow:none}
+
+html[data-ui=tools] body.tt-gallery #drop-area .gallery-picker{font:700 1rem var(--ui-font);padding:12px 24px;min-height:46px;border:none;border-radius:30px;color:var(--u-bg);background:var(--u-ink);cursor:pointer}
+html[data-ui=tools] body.tt-gallery #drop-area:focus-visible{outline:3px solid var(--u-hint);outline-offset:3px}
+html[data-ui=tools] body.tt-gallery .gallery-main a{color:var(--u-hint)}
+html[data-ui=tools] body.tt-gallery #gallery{gap:12px}
+html[data-ui=tools] body:is(.tt-public,.tt-private) :is(header,.nav-inner){flex-wrap:wrap;gap:10px}
+html[data-ui=tools] body:is(.tt-public,.tt-private) .brand {margin-inline-end:auto}
+html[data-ui=tools] body:is(.tt-public,.tt-private) :is(.file-row,.table-wrap,.upload-item,.modal-head,.modal-body,.modal-actions){border-color:var(--u-rule);color:var(--u-ink);box-shadow:none}
+html[data-ui=tools] body.tt-chat :is(.attach-menu,.waiting-card,.modal,.room-code,.chat-actions button){border-color:var(--u-rule);background:var(--u-paper);color:var(--u-ink);box-shadow:none}
+@media(max-width:620px){
+ html[data-ui=tools] body:is(.tt-public,.tt-private) :is(.public-pill,.nav-inner .back){order:2}
+ html[data-ui=tools] body.tt-public header,html[data-ui=tools] body.tt-private .nav{height:auto}
+ html[data-ui=tools] body.tt-private .nav-inner{height:auto;padding-block:10px}
+}

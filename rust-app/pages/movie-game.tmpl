@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="cinema" lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,6 +18,8 @@
   <link id="preferencesStyles" rel="stylesheet" href="/rust/assets/movie-preferences.css">
   <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
   <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
+<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-cinema.css">
+<script src="/assets/site-preferences.js"></script><script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
 </head>
 <body class="taithai-design taithai-movie">
   <div class="ambient one"></div><div class="ambient two"></div>
@@ -28,7 +30,7 @@
   </header>
   <main>
     <section class="intro" id="introView">
-      <div class="kicker">🎮 MOVIE BATTLE</div>
+      <div class="kicker">MOVIE BATTLE</div>
       <h1>หนังเรื่องไหนคือ<br><em>เรื่องโปรดที่สุด</em>ของคุณ?</h1>
       <p>เลือกหนังระหว่างฝั่งซ้ายและขวาไปเรื่อย ๆ จนเหลือผู้ชนะเพียงเรื่องเดียว</p>
       <div class="intro-count" id="introCount"></div>

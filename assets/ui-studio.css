@@ -1,0 +1,60 @@
+/* The editor shares the Taithai interface. A published design and its preview use the author's own theme. */
+html[data-ui=studio] body:is(.studio,.public-page){
+ --paper:var(--u-bg);--surface:var(--u-paper);--raised:var(--u-hover);--ink:var(--u-ink);
+ --secondary:var(--u-caption);--muted:var(--u-caption);--line:var(--u-rule);--accent:var(--tt-accent);
+ --focus:var(--tt-accent);background:var(--u-bg);color:var(--u-ink)}
+html[data-ui=studio] body.studio .studio-bar{background:var(--u-bg);border-bottom:1px solid var(--u-rule);box-shadow:none;backdrop-filter:none}
+html[data-ui=studio] body.studio .studio-bar-inner{padding-block:12px;gap:12px}
+html[data-ui=studio] body.studio .brand-mark{background:#fff;color:#161616;border:1px solid #111;border-radius:12px;box-shadow:var(--u-layer)}
+html[data-ui=studio] body.studio .workspace-heading{margin-block:clamp(20px,3.4vw,40px)}
+html[data-ui=studio] body.studio .workspace-heading h1{color:var(--u-ink);font-size:clamp(1.9rem,3.6vw,3.1rem);font-weight:850;letter-spacing:-.04em}
+html[data-ui=studio] body.studio :is(.glass-panel,.qr-dialog,.crop-dialog){background:var(--u-bg);border:1px solid var(--u-rule);border-radius:22px;box-shadow:none;backdrop-filter:none;color:var(--u-ink)}
+html[data-ui=studio] body.studio :is(.editor-top,.editor-footer,.preview-header){background:var(--u-bg);border-color:var(--u-rule);box-shadow:none;backdrop-filter:none}
+html[data-ui=studio] body.studio :is(.editor-tabs,.device-switch){background:var(--u-paper);border-radius:26px;border:1px solid var(--u-rule);padding:4px;gap:4px}
+html[data-ui=studio] body.studio :is(.editor-tabs,.device-switch) button{border-radius:24px;border:0;background:none;color:var(--u-caption);box-shadow:none;font-weight:700}
+html[data-ui=studio] body.studio :is(.editor-tabs,.device-switch) button:is([aria-selected=true],[aria-pressed=true]),html[data-ui=studio] body.studio .button-bright{
+ background:var(--u-ink);color:var(--u-bg);border-color:transparent;box-shadow:none}
+html[data-ui=studio] body.studio :is(.button-quiet,.home-link,.icon-button,.link-entry-tools button,.design-config-actions button,.service-results button){
+ color:var(--u-ink);background:var(--u-paper);border-radius:28px;border:1px solid var(--u-rule);box-shadow:none}
+html[data-ui=studio] body.studio :is(.button,.icon-button,.home-link){font-weight:700;min-height:42px}
+html[data-ui=studio] body.studio :is(.button-quiet,.icon-button,.home-link,.link-entry-tools button):hover{color:var(--u-ink);background:var(--u-hover);border-color:var(--u-caption)}
+html[data-ui=studio] body.studio .editor-panel :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select,.input-prefix){
+ border-radius:13px;background:var(--u-paper);color:var(--u-ink);border-color:var(--u-rule);box-shadow:none}
+html[data-ui=studio] body.studio .editor-panel .input-prefix input{background:none;border:0}
+html[data-ui=studio] body.studio :is(.image-row,.link-entry,.design-config,.preview-stage,.range-field){background:var(--u-paper);border-color:var(--u-rule);border-radius:16px;box-shadow:none}
+html[data-ui=studio] body.studio :is(.panel-heading h2,.preview-header h2,.editor-panel h3){font-weight:800;color:var(--u-ink)}
+html[data-ui=studio] body.studio :is(.editor-status,.field-note,.preview-address,.link-entry-status){color:var(--u-caption)}
+html[data-ui=studio] body.studio .device-shell{box-shadow:0 0 0 1px var(--u-rule),0 12px 28px #0001}
+html[data-ui=studio] body.studio :is(.theme-option[aria-pressed=true],.theme-option[aria-checked=true]){outline:2px solid var(--u-ink);outline-offset:3px}
+html[data-ui=studio] body.studio :is(.unpublish,[data-state=error]){color:var(--u-error)}
+html[data-ui=studio] body.studio .qr-image{background:white;border-radius:16px;overflow:hidden}
+html[data-ui=studio] .public-state{font:500 1rem/1.6 var(--ui-font);padding:32px;border-radius:24px;box-shadow:none;border:1px solid var(--u-rule);background:var(--u-paper);color:var(--u-ink)}
+html[data-ui=studio] .public-state::before{content:"";display:block;width:48px;height:48px;margin:0 auto 16px;background:url(/assets/taithai-mark.svg) center/contain no-repeat}
+html[data-ui=studio] .public-state .button{color:var(--u-bg);background:var(--u-ink);border:0}
+html[data-ui=studio] .profile-view{font-family:TaiThaiOnly,TaiText,system-ui,sans-serif}
+html[data-ui=studio] .profile-link{transition:translate .2s var(--u-curve),background-color .18s}
+html[data-ui=studio] .profile-link:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-ui=studio]:not([data-motion=reduce]) .profile-link:hover{translate:0 -2px}}
+@media(max-width:640px){
+ html[data-ui=studio] body.studio :is(.studio-bar-inner,.workspace){width:calc(100% - 28px)}
+ html[data-ui=studio] body.studio .studio-bar-inner{flex-wrap:wrap;row-gap:12px}
+ html[data-ui=studio] body.studio .editor-tabs button{min-width:0;font-size:.9rem}
+ html[data-ui=studio] body.studio .editor-footer{gap:8px;flex-wrap:wrap}
+ html[data-ui=studio] body.studio .editor-actions{flex-wrap:wrap}
+}
+
+html[data-ui=studio] body.studio>.studio-optics{display:none}
+
+/* Keep the editor logo and controls from colliding at compact widths. */
+html[data-ui=studio] body.studio .studio-bar .studio-brand{flex:0 0 auto}
+html[data-ui=studio] body.studio .studio-bar .brand-mark{flex:none}
+@media(max-width:540px){
+ html[data-ui=studio] body.studio .studio-bar .studio-brand>span:not(.brand-mark){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ html[data-ui=studio] body.studio .studio-bar .studio-brand{width:40px;min-width:40px;min-height:44px}
+ html[data-ui=studio] body.studio .studio-bar .studio-bar-inner{gap:6px;justify-content:space-between;flex-wrap:wrap}
+ html[data-ui=studio] body.studio .studio-bar .studio-bar-actions{gap:5px;display:flex;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+}
+@media(max-width:359px){
+ html[data-ui=studio] body.studio .studio-bar .studio-bar-actions button:has(.session-short){width:44px;padding:0;justify-content:center}
+ html[data-ui=studio] body.studio .studio-bar .session-short{display:none}
+}

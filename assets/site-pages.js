@@ -27,6 +27,25 @@ function choosePreference(button, key, value) {
   apply();
 }
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => choosePreference(button, 'language', button.dataset.language)));
+const appearance = document.getElementById('serviceTheme');
+if (appearance) {
+  function reflectTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    appearance.setAttribute('aria-checked', String(dark));
+    appearance.setAttribute('aria-label', say('โหมดมืด', 'Dark mode'));
+    appearance.title = dark ? say('ใช้โหมดสว่าง', 'Switch to light mode') : say('ใช้โหมดมืด', 'Switch to dark mode');
+  }
+  appearance.addEventListener('click', () => choosePreference(appearance, 'theme', 'toggle'));
+  window.addEventListener('taithai:preferences', reflectTheme);
+  reflectTheme();
+}
+const intro = document.querySelector('.site-page .page-intro');
+const pageIcon = document.querySelector('.site-navigation [aria-current="page"] svg');
+if (intro && pageIcon) {
+  const icon = pageIcon.cloneNode(true);
+  icon.setAttribute('class', 'section-symbol');
+  intro.prepend(icon);
+}
 const year = document.getElementById('footerYear'); if (year) year.textContent = new Date().getFullYear();
 function connection() { const note = document.getElementById('offlineNotice'); if (note) note.hidden = navigator.onLine !== false; }
 window.addEventListener('online', connection); window.addEventListener('offline', connection); connection(); translate();

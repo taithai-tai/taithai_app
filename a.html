@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="tools" lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,15 +20,17 @@
     body.tt-gallery #drop-area { box-sizing:border-box; width:min(100%,40rem); padding:clamp(1rem,5vw,2.5rem); }
     body.tt-gallery #gallery { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
     .gallery-main h1 { text-align:center; font-size:clamp(1.6rem,6vw,2.4rem); }
-  </style></head>
-<body class="taithai-design taithai-tool tt-gallery">
+  </style><script src="/assets/site-preferences.js"></script><link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-tools.css">
+<link rel="stylesheet" href="/assets/site-motion.css"><script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
+</head>
+<body lang="th" class="taithai-design taithai-tool tt-gallery">
 
     <main class="gallery-main"><h1>แกลเลอรีรูปบนเครื่อง</h1>
     
     <div id="drop-area" role="button" tabindex="0" aria-controls="fileElem" aria-describedby="drop-help">
         <p id="drop-help">ลากรูปภาพมาวางที่นี่ หรือกด Enter เพื่อเลือกไฟล์</p>
         <input type="file" id="fileElem" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)">
-        <button type="button" onclick="document.getElementById('fileElem').click()" style="padding: 10px 20px; cursor: pointer; background: #c75b3b; color: white; border: none; border-radius: 12px;">เลือกรูปภาพ</button>
+        <button type="button" onclick="document.getElementById('fileElem').click()" class="gallery-picker">เลือกรูปภาพ</button>
     </div>
 
     <p>รูปจะแสดงเฉพาะในเครื่องจนกว่าจะปิดหรือรีเฟรชหน้านี้ <a href="/Public%20Drive/">แชร์ไฟล์ผ่าน Public Drive</a></p>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-ui="cinema" lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,8 @@
   <link id="preferencesStyles" rel="stylesheet" href="/rust/assets/movie-preferences.css">
   <link rel="stylesheet" href="/rust/assets/apple-design-system.v2.css">
   <link rel="stylesheet" href="/rust/assets/site-theme.css"><link rel="stylesheet" href="/rust/assets/site-motion.css">
+<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-cinema.css">
+<script src="/assets/site-preferences.js"></script><script type="module" src="/assets/site-motion.js"></script><script type="module" src="/assets/ui-controls.js"></script>
 </head>
 <body class="taithai-design taithai-movie">
   <header class="page-header">
@@ -31,7 +33,7 @@
             <img id="dashboardAvatar" alt="">
             <span id="dashboardUserName"></span>
           </div>
-          <button class="page-button primary login-copy" id="dashboardLoginBtn" type="button" hidden>G <span>เข้าสู่ระบบ</span></button>
+          <button class="page-button primary login-copy" id="dashboardLoginBtn" type="button" hidden><span>เข้าสู่ระบบ</span></button>
           <a class="page-button back-to-memory" href="/Movie-Memory/">← คอลเลกชัน</a>
         </div>
       </nav>
@@ -64,7 +66,7 @@
     </section>
 
     <section class="dashboard-empty" id="dashboardEmpty" hidden>
-      <span>🎬</span>
+      <span class="movie-placeholder" aria-hidden="true"></span>
       <h2>ยังไม่มีข้อมูลสำหรับทำสถิติ</h2>
       <p>เพิ่มหนังเรื่องแรก แล้ว Dashboard จะสรุปให้โดยอัตโนมัติ</p>
       <a class="page-button primary add-movie-link" href="/Movie-Memory/add/">＋ เพิ่มหนังเรื่องแรก</a>
