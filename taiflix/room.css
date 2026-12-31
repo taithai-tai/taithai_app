@@ -207,11 +207,22 @@ html[data-theme=light][data-ui=cinema] .screening:has(#theater[hidden]) .queue-h
 .screening .intro #playCopy:hover{color:white;text-decoration:underline;text-underline-offset:4px}
 #playOriginal .ico{fill:currentColor}
 .screening .now #remote{max-width:100%}
-#remote #openDrive{order:4}
+#streamOptions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 14px;padding:12px 16px;border:1px solid #66d8ff38;border-radius:13px;background:linear-gradient(105deg,#102840,#111e37);color:#f3faff;line-height:1.45}
+#streamOptions>div{flex:1 1 285px;min-width:0}
+#streamOptions strong{font-size:1rem}
+#streamNote{color:#c1d2e7;font-size:.88rem;margin-top:3px}
+#streamOptions #openDrive{min-height:46px;flex:0 0 auto;max-width:100%;font-weight:750;font-size:.98rem;line-height:1.25;padding:10px 16px;background:#72e3ff;color:#07172e;border:0;text-align:center}
+#streamOptions #openDrive:hover{background:#adf3ff}
+#streamOptions #openDrive:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#streamOptions .ico{width:18px;height:18px;stroke-width:2.2}
+@media(max-width:560px){
+ #streamOptions{padding:12px;gap:9px}
+ #streamOptions #openDrive{flex-basis:100%}
+}
 @media(max-width:760px){
  .screening #remote{width:100%;gap:8px;display:grid;grid-template-columns:1fr 1fr}
  .screening #remote #playOriginal{grid-column:1/-1}
- .screening #remote :is(button,#openDrive){padding:9px 5px;text-align:center;white-space:normal;justify-content:center}
- .screening #remote #openDrive:not(:has(~#keep:not([hidden]))){grid-column:1/-1;background:none;border-color:transparent}
+ .screening #remote button{padding:9px 5px;text-align:center;white-space:normal;justify-content:center}
+ .screening #remote #retry:has(~#switchStream[hidden] ~#remoteTracks[hidden] ~#keep[hidden]){grid-column:1/-1}
  .screening .intro #playCopy{margin-top:5px}
 }

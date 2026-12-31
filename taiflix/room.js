@@ -44,6 +44,23 @@ function webName(item) {
   const url=playerURL(item?.player);
   return !url ? '' : url.startsWith('https://play.mv18k.com/') ? 'play.mv18k.com' : 'ดูหนังสด.com';
 }
+function playLabel(item) {
+  return item?.drive && !paired(item) ? t('เปิดเครื่องเล่น','Open player') : t('เล่นเลย','Play');
+}
+function streamOptions(drive, external) {
+  $('streamOptions').hidden=!drive;
+  if (!drive) return;
+  // The parent cannot read a cross-origin player's errors. Keep a real link
+  // available immediately, without a timer, window.open or an automatic redirect.
+  $('streamHint').textContent=external
+    ? t('ถ้า Safari เล่นไม่ได้ ให้เปิดเว็บต้นทาง','If Safari won’t play, open the source site')
+    : t('ถ้าเล่นไม่ได้ ให้เปิดใน Drive','If playback fails, open in Drive');
+  $('streamNote').textContent=external
+    ? t('แตะ ▶ ในจอเพื่อดูที่นี่ หรือเปิดแท็บใหม่ที่อาจมีโฆษณา','Tap ▶ to watch here. The source opens in a new tab and may show ads.')
+    : t('แตะ ▶ ในจอ หรือเปิดแท็บใหม่ด้วยบัญชีที่มีสิทธิ์ดู','Tap ▶ here or open a new tab with a Google account that has access.');
+  $('openDrive').querySelector('span').textContent=external
+    ? t('เปิดเว็บต้นทาง','Open source site') : t('เปิดใน Drive','Open in Drive');
+}
 const tracks=installTracks({video,button:$('tracks'),language,notice});
 const stillOwner = uid => !dead && owner?.uid === uid && auth.currentUser?.uid === uid && isAppOwner(auth.currentUser);
 function info(item) {
@@ -217,7 +234,7 @@ function render() {
   $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
   const copy=paired(highlight);
   $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('เพิ่มลิงก์หนังหรือเลือกวิดีโอในเครื่อง','Add a movie link or play a device file.');
-  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : t('เล่นเลย','Play')) : t('เพิ่มลิงก์','Add link');
+  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : playLabel(highlight)) : t('เพิ่มลิงก์','Add link');
   const canPin=highlight?.drive && !listed(highlight);
   $('pin').hidden=!canPin;
   $('pin').disabled=!libraryLoaded;
@@ -231,7 +248,8 @@ function render() {
   video.hidden=$('controls').hidden=drive;
   const provider=webName(current), external=!!provider && !useBackup;
   $('viewer').hidden=$('remote').hidden=!drive;
-  $('openDrive').hidden=$('help').hidden=$('remoteTracks').hidden=!drive || external;
+  streamOptions(drive,external);
+  $('help').hidden=$('remoteTracks').hidden=!drive || external;
   $('playOriginal').hidden=!drive || !!current.linkOnly;
   $('playerHelp').hidden=!external;
   $('switchStream').hidden=!provider || !!current.linkOnly;
@@ -262,11 +280,13 @@ function choose(item, play, backup=false) {
   if (item.drive) {
     const viewer=document.createElement('iframe');
     viewer.title=title(item);
+    viewer.allowFullscreen=true;
     viewer.referrerPolicy='no-referrer';
     if (url && !fallback) {
       viewer.setAttribute('sandbox','allow-scripts');
       viewer.allow="fullscreen; picture-in-picture; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'";
       viewer.src=url;
+      $('openDrive').href=url;
     } else {
       viewer.allow='fullscreen; encrypted-media; picture-in-picture';
       viewer.src=driveLink(item,true);
@@ -513,7 +533,7 @@ function show(mode,film) {
   $('fields').hidden=!add; $('problem').textContent='';
   $('unlink').hidden=mode!=='details' || !film?.drive || !listed(film);
   $('unlink').onclick=()=>show('remove',film);
-  $('confirm').textContent=add||pin?t('บันทึกเข้าคลัง','Save to library'):audio?t('เลือกไฟล์วิดีโอ','Choose video'):remove?t('นำลิงก์ออก','Remove link'):t('เล่นเลย','Play');
+  $('confirm').textContent=add||pin?t('บันทึกเข้าคลัง','Save to library'):audio?t('เลือกไฟล์วิดีโอ','Choose video'):remove?t('นำลิงก์ออก','Remove link'):playLabel(film);
   $('artwork').hidden=$('unlink').hidden;
   $('artwork').onclick=()=>show('poster',film);
   $('source').hidden=$('unlink').hidden || !!film?.linkOnly;

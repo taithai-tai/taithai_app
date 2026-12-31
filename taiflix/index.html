@@ -9,11 +9,11 @@
   <script src="/assets/site-preferences.js"></script>
   <link rel="stylesheet" href="/assets/ui-base.css">
   <link rel="stylesheet" href="/assets/ui-cinema.css">
-  <link rel="stylesheet" href="/taiflix/room.css">
+  <link rel="stylesheet" href="/taiflix/room.css?player=2">
   <link rel="stylesheet" href="/taiflix/tracks.css">
   <script type="module" src="/assets/site-motion.js"></script>
   <script type="module" src="/assets/ui-controls.js"></script>
-  <script type="module" src="/taiflix/room.js"></script>
+  <script type="module" src="/taiflix/room.js?player=2"></script>
 </head>
 <body class="screening">
 <header class="top">
@@ -53,6 +53,13 @@
   </section>
   <section id="theater" hidden>
     <div class="backline"><button id="return" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back to library">กลับไปที่คลัง</span></button><span id="position"></span></div>
+    <div id="streamOptions" hidden>
+      <div>
+        <strong id="streamHint"></strong>
+        <p id="streamNote"></p>
+      </div>
+      <a id="openDrive" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-describedby="streamNote"><span></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
     <div class="frame"><video id="film" controls playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback"></video><div id="viewer" hidden></div></div>
     <div class="now">
       <h1 id="title"></h1>
@@ -68,14 +75,13 @@
         <button type="button" class="add primary" id="playOriginal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span data-en="Play a file on this device">เล่นจากไฟล์ในเครื่อง</span></button>
         <button id="retry" type="button" data-en="Retry stream">ลองสตรีมอีกครั้ง</button>
         <button id="switchStream" type="button" hidden></button>
-        <a id="openDrive" target="_blank" rel="noopener noreferrer"><span data-en="Open in Drive">เปิดใน Drive</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         <button id="remoteTracks" type="button" data-en="Audio & subtitles">เสียงและคำบรรยาย</button>
         <button id="keep" type="button" data-en="Save to library">เพิ่มเข้าคลัง</button>
       </div>
       <button id="next" type="button" data-en="Next ›">เรื่องถัดไป ›</button>
     </div>
     <p id="help" hidden data-en="If Drive is processing, choose the original video on your device or in a synced folder. It plays here without uploading.">ถ้า Drive ยังประมวลผลอยู่ ให้เลือกไฟล์ต้นฉบับจากเครื่องหรือโฟลเดอร์ที่ซิงก์ไว้ หนังจะเล่นในหน้านี้โดยไม่อัปโหลดซ้ำ</p>
-    <p id="playerHelp" hidden data-en="Press play inside the video. Playback, audio and subtitle options come from the external site.">กด ▶ ในจอเพื่อเริ่มดู ตัวเลือกเสียงและซับขึ้นอยู่กับเครื่องเล่นของเว็บต้นทาง</p>
+    <p id="playerHelp" hidden data-en="Audio and subtitle options depend on the source player.">เลือกเสียงและซับได้ตามตัวเลือกในเครื่องเล่นของเว็บต้นทาง</p>
   </section>
   <p id="notice" role="status"></p>
   <p id="cloud" role="status" hidden></p>
