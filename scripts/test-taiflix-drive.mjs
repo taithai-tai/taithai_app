@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {posterURL,posterCode,driveId,incomingFilm,driveLink,newFilm,driveShelf} from '../taiflix/drive.js';
+import {matchCopy,sameRuntime,posterURL,posterCode,driveId,incomingFilm,driveLink,newFilm,driveShelf} from '../taiflix/drive.js';
 const sample='video-test_0123456';
 const address='https://drive.google.com/file/d/'+sample+'/view';
 const film=newFilm(address,'Demo (2026)');
@@ -64,4 +64,16 @@ test('Poster choices are limited to the two image paths and round-trip without e
   assert.equal(fresh.rows()[0].id,film.id);
   await fresh.change({...film,poster:''});
   assert.deepEqual(fresh.rows(),[film]);
+});
+test('A session copy needs an unambiguous match, same byte length and compatible runtime',()=>{
+  const source={...film,size:4721,seconds:154};
+  const file={name:'DEMO (2026).mp4',size:4721};
+  assert.equal(matchCopy(file,[source]),source);
+  assert.equal(matchCopy(file,[{...source,drive:false}]),null);
+  assert.equal(matchCopy(file,[source,{...source,id:'other00000000'}]),null);
+  assert.equal(matchCopy({...file,size:4722},[source]),null);
+  assert.equal(matchCopy({...file,name:'trailer.mp4'},[source]),null);
+  assert.equal(matchCopy({...file,size:0},[film]),null);
+  assert.equal(sameRuntime(source,154.87),true);
+  for(const seconds of [NaN,0,Infinity,102,350]) assert.equal(sameRuntime(source,seconds),false);
 });

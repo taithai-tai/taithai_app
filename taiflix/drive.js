@@ -83,3 +83,15 @@ export async function driveShelf(client,uid,stillOwner) {
     }
   };
 }
+
+// Pair only the user's own selection, and only for the life of the open queue.
+// No filename, handle or video data is sent to the library or saved on disk.
+export function matchCopy(file, rows) {
+  if (!file?.size || typeof file.name !== 'string') return null;
+  const stem = text => text.normalize('NFC').replace(/\.(mp4|m4v|webm|mov)$/i,'').trim().toLowerCase();
+  const hits=rows.filter(x=>x.drive && x.size===file.size && stem(x.name)===stem(file.name));
+  return hits.length===1 ? hits[0] : null;
+}
+export function sameRuntime(film,seconds) {
+  return Number.isFinite(seconds) && seconds>0 && (!film.seconds || Math.abs(seconds-film.seconds)<2);
+}

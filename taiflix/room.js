@@ -3,7 +3,7 @@ import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
 import { installTracks } from './tracks.js';
-import { incomingFilm, driveShelf, driveLink, newFilm, posterCode, posterURL } from './drive.js';
+import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL } from './drive.js';
 
 let incoming = incomingFilm(location.hash);
 if (location.hash.startsWith('#drive=')) history.replaceState(null,'',location.pathname);
@@ -121,8 +121,12 @@ function lock(reason = 'locked') {
   $('gate').hidden = false;
 }
 
+function paired(item) {
+  return item?.drive && queue.find(row=>row.copyOf===item.id);
+}
 function playItem(item) {
   if (!owner || dead || !item) return;
+  item=paired(item) || item;
   if (!queue.some(x=>x.key===item.key)) queue.push(item);
   choose(queue.find(x=>x.key===item.key),true);
   window.scrollTo({top:0});
@@ -171,7 +175,7 @@ function createRow(item,index) {
     if (year) label.textContent=title(item).slice(0,year.index);
     hint.textContent=[year?.[1],item.seconds ? clock(item.seconds) : 'Google Drive'].filter(Boolean).join(' · ');
   }
-  if (current?.key === item.key) button.setAttribute('aria-current','true');
+  if (current?.key === item.key || (item.drive && current?.copyOf===item.id)) button.setAttribute('aria-current','true');
   button.append(art,label,hint);
   button.onclick = () => playItem(item);
   row.append(button);
@@ -205,13 +209,16 @@ function render() {
   const year=highlight && /\s+\(((?:19|20)\d\d)\)$/.exec(title(highlight));
   $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('โรงหนังของคุณ','Your cinema');
   $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
-  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(highlight) : t('ดูหนังจาก Google Drive หรือเลือกวิดีโอในเครื่อง','Watch from Google Drive or play a device file.');
-  $('watch').querySelector('span').textContent=highlight ? (!highlight.drive && savedTime(highlight.key) ? t('ดูต่อ','Resume') : t('เล่นเลย','Play')) : t('เพิ่มจาก Drive','Add from Drive');
+  const copy=paired(highlight);
+  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('ดูหนังจาก Google Drive หรือเลือกวิดีโอในเครื่อง','Watch from Google Drive or play a device file.');
+  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : t('เล่นเลย','Play')) : t('เพิ่มจาก Drive','Add from Drive');
   const canPin=highlight?.drive && !listed(highlight);
   $('pin').hidden=!canPin;
   $('pin').disabled=!libraryLoaded;
   $('keep').disabled=!libraryLoaded;
   $('local').hidden=Boolean(highlight);
+  $('playCopy').hidden=!highlight?.drive || !!copy;
+  $('toStream').hidden=!current?.copyOf;
   $('more').hidden=!highlight || !!canPin;
   $('hint').hidden=!canPin;
   $('hint').textContent=canPin ? t('บันทึกเพื่อให้เรื่องนี้แสดงบนอุปกรณ์อื่นด้วย','Save once to see this title across devices.') : '';
@@ -220,7 +227,7 @@ function render() {
   $('keep').hidden=!drive || listed(current);
   if (current) {
     $('title').textContent=title(current);
-    $('position').textContent=(drive ? 'Google Drive   ·   ' : '') + t('เรื่องที่ ','FILM ') + (i+1) + ' / ' + queue.length;
+    $('position').textContent=(drive ? 'Google Drive   ·   ' : current.file ? t('ไฟล์ในเครื่อง   ·   ','On device   ·   ') : '') + t('เรื่องที่ ','FILM ') + (i+1) + ' / ' + queue.length;
   }
 }
 function choose(item, play) {
@@ -248,6 +255,17 @@ function choose(item, play) {
   }
   video.onloadedmetadata = () => {
     if (epoch !== playback) return;
+    if (item.match) {
+      const match=item.match;
+      delete item.match;
+      if (sameRuntime(match,video.duration) && listed(match)) {
+        item.copyOf=match.id;
+        item.seconds=video.duration;
+        item.poster=match.poster;
+        queue=queue.filter(x=>!x.drive || x.id!==match.id);
+        render();
+      }
+    }
     tracks.refresh();
     const when = savedTime(item.key);
     if (when && when < video.duration) video.currentTime = when;
@@ -257,6 +275,7 @@ function choose(item, play) {
     if (epoch !== playback) return;
     notice('format');
     if (!item.file) void check();
+    else if(item.copyOf) {delete item.copyOf;delete item.poster;render();}
   };
   if (item.file) objectUrl = URL.createObjectURL(item.file);
   video.src = objectUrl || api + '?file=' + encodeURIComponent(item.id);
@@ -276,14 +295,25 @@ async function add(files,external=false) {
   }));
   if (dead || session.uid !== owner?.uid || epoch !== queueGeneration) return;
   const before = queue.length;
-  for (const item of items) if (!queue.some(x => x.key === item.key)) queue.push(item);
+  for (const item of items) {
+    const match=matchCopy(item.file,library);
+    const row=queue.find(x=>x.key===item.key);
+    if (match) {
+      for (const old of queue) if (old.copyOf===match.id && old.key!==item.key) {
+        delete old.copyOf;delete old.poster;
+      }
+      item.match=match;
+    }
+    if (!row) queue.push(item);
+    else if (row!==current || video.error) Object.assign(row,item);
+  }
   $('find').value = '';
   combine();
   if (external) {
     choose(queue.find(row=>row.key===items[0].key),false);
     $('tracks').click();
   }
-  else if (!current) {choose(queue.find(row=>row.key===items[0].key), true); window.scrollTo({top:0});}
+  else if (!current || current.drive || video.error) {choose(queue.find(row=>row.key===items[0].key), true); window.scrollTo({top:0});}
   else { notice(before === queue.length ? 'duplicate' : ''); render(); }
   if (valid.length !== files.length) notice('invalid');
 }
@@ -344,6 +374,20 @@ $('featurePoster').onclick=()=>playItem(highlight);
 $('more').onclick=()=>show('details',highlight);
 $('pin').onclick=()=>show('save',highlight);
 $('keep').onclick=()=>show('save',current);
+$('retry').onclick=()=>{
+  if (!current?.drive || dead) return;
+  const item=current;
+  release();choose(item,true);
+};
+$('toStream').onclick=()=>{
+  if (!current?.copyOf || dead) return;
+  const row=library.find(x=>x.drive && x.id===current.copyOf);
+  if (!row) return;
+  const old=current;
+  release();
+  queue=queue.map(x=>x===old?row:x);
+  playItem(row);
+};
 $('remoteTracks').onclick=()=>show('tracks',current);
 document.querySelectorAll('.linkDrive').forEach(button=>button.onclick=()=>show('add'));
 const dlg=$('dialog');
@@ -363,10 +407,10 @@ async function persist(item,remove=false,artChange=false) {
     await synced.change(item,remove);
     if (dead) return;
     if (remove) {
-      if (current?.id===item.id) release();
-      queue=queue.filter(x=>x.id!==item.id);
+      if (current?.id===item.id || current?.copyOf===item.id) release();
+      queue=queue.filter(x=>x.id!==item.id && x.copyOf!==item.id);
     }
-    if (artChange) for (const row of queue) if (row.drive && row.id===item.id) row.poster=item.poster;
+    if (artChange) for (const row of queue) if ((row.drive && row.id===item.id) || row.copyOf===item.id) row.poster=item.poster;
     if (incoming?.id===item.id) incoming=null;
     $('find').value='';
     combine();render();dlg.close();

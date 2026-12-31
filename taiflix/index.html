@@ -47,6 +47,7 @@
         <button class="add" id="local" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open file">เลือกไฟล์หนัง</span></button>
         <button id="more" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><span data-en="Details">รายละเอียด</span></button>
       </div>
+      <button id="playCopy" type="button" hidden class="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Play a file on this device">เล่นจากไฟล์ในเครื่อง</span></button>
       <p id="hint" hidden></p>
     </div>
   </section>
@@ -56,6 +57,7 @@
     <div class="now">
       <h1 id="title"></h1>
       <div class="actions" id="controls">
+        <button id="toStream" type="button" hidden data-en="Switch to Drive">สลับไปสตรีม</button>
         <button id="tracks" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16q2 0 2 2v10q0 2-2 2h-9l-5 4v-4H4q-2 0-2-2V6q0-2 2-2ZM6 10h12M6 14h6"/></svg><span data-en="Audio & subtitles">เสียงและคำบรรยาย</span></button>
         <button id="back" type="button" data-en="−10 s">−10 วิ</button>
         <button id="ahead" type="button" data-en="+10 s">+10 วิ</button>
@@ -63,13 +65,15 @@
         <button id="restart" type="button" data-en="Restart">เริ่มใหม่</button>
       </div>
       <div class="actions" id="remote" hidden>
+        <button type="button" class="add primary" id="playOriginal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span data-en="Play a file on this device">เล่นจากไฟล์ในเครื่อง</span></button>
+        <button id="retry" type="button" data-en="Retry stream">ลองสตรีมอีกครั้ง</button>
         <a id="openDrive" target="_blank" rel="noopener noreferrer"><span data-en="Open in Drive">เปิดใน Drive</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         <button id="remoteTracks" type="button" data-en="Audio & subtitles">เสียงและคำบรรยาย</button>
         <button id="keep" type="button" data-en="Save to library">เพิ่มเข้าคลัง</button>
       </div>
       <button id="next" type="button" data-en="Next ›">เรื่องถัดไป ›</button>
     </div>
-    <p id="help" hidden data-en="If playback is blocked, open in Drive with the Google account that owns the file.">หากเล่นไม่ได้ ให้กดเปิดใน Drive แล้วใช้บัญชี Google ที่เป็นเจ้าของไฟล์</p>
+    <p id="help" hidden data-en="If Drive is processing, choose the original video on your device or in a synced folder. It plays here without uploading.">ถ้า Drive ยังประมวลผลอยู่ ให้เลือกไฟล์ต้นฉบับจากเครื่องหรือโฟลเดอร์ที่ซิงก์ไว้ หนังจะเล่นในหน้านี้โดยไม่อัปโหลดซ้ำ</p>
   </section>
   <p id="notice" role="status"></p>
   <p id="cloud" role="status" hidden></p>

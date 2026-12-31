@@ -199,3 +199,15 @@ html[data-theme=light][data-ui=cinema] .screening:has(#theater[hidden]) .queue-h
 .screening .posterRow button.details{bottom:0}
 .screening .posterRow .card{align-content:start}
 @media(max-width:450px){.screening .posterRow .card strong{font-size:.88rem}}
+.screening .intro #playCopy{padding:4px 2px;min-height:42px;margin-top:12px;border:0;background:none;font-weight:700;font-size:.96rem;color:#c3eefc;text-shadow:0 1px 4px #06091e}
+.screening .intro #playCopy:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+#playOriginal .ico{fill:currentColor}
+.screening .now #remote{max-width:100%}
+#remote #openDrive{order:4}
+@media(max-width:760px){
+ .screening #remote{width:100%;gap:8px;display:grid;grid-template-columns:1fr 1fr}
+ .screening #remote #playOriginal{grid-column:1/-1}
+ .screening #remote :is(button,#openDrive){padding:9px 5px;text-align:center;white-space:normal;justify-content:center}
+ .screening #remote #openDrive:not(:has(~#keep:not([hidden]))){grid-column:1/-1;background:none;border-color:transparent}
+ .screening .intro #playCopy{margin-top:5px}
+}
