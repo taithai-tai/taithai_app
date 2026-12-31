@@ -3,7 +3,7 @@ import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
 import { installTracks } from './tracks.js';
-import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL } from './drive.js';
+import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL, playerCode, playerURL, newWebFilm } from './drive.js';
 
 let incoming = incomingFilm(location.hash);
 if (location.hash.startsWith('#drive=')) history.replaceState(null,'',location.pathname);
@@ -17,9 +17,11 @@ const title = item => item.drive ? item.name : item.name.replace(/\.(mp4|webm|mo
 const messages = {
   posterSaved:['บันทึกโปสเตอร์แล้ว','Poster saved.'],
   saved:['เพิ่มเข้าคลังแล้ว เปิดได้จากอุปกรณ์ที่ใช้บัญชีเดียวกัน','Saved to your library for devices signed in to this account.'],
-  removed:['นำลิงก์ออกจากคลังแล้ว ไฟล์ยังอยู่ใน Drive','Link removed. The original is still in Drive.'],
+  removed:['นำลิงก์ออกจากคลังแล้ว','Link removed from your library.'],
+  sourceSaved:['บันทึกแหล่งเล่นแล้ว กดที่ปกเพื่อดูหนัง','Playback source saved. Select the poster to play.'],
+  badPlayer:['ใช้ลิงก์เครื่องเล่นจาก ดูหนังสด.com หรือ play.mv18k.com','Use a player link from ดูหนังสด.com or play.mv18k.com.'],
   private:['ยังเชื่อมคลังส่วนตัวไม่ได้ ลองโหลดหน้าอีกครั้ง','Private library unavailable. Reload to try again.'],
-  badLink:['กรอกชื่อและใช้ลิงก์วิดีโอจาก drive.google.com','Enter a title and a drive.google.com video link.'],
+  badLink:['กรอกชื่อและลิงก์วิดีโอจากเว็บที่รองรับ','Enter a title and a supported video link.'],
   reload:['คลังมีการเปลี่ยนแปลง กรุณาโหลดหน้าอีกครั้ง','Your library changed. Please reload.'],
   full:['พื้นที่เก็บลิงก์เต็ม ลองย่อชื่อหรือนำลิงก์ที่ไม่ใช้ออก','Link storage full. Shorten the title or remove a link.'],
   failed:['ยังยืนยันการบันทึกไม่ได้ กรุณาโหลดหน้าใหม่เพื่อตรวจสอบ','Unable to verify this change. Reload to check.'],
@@ -37,12 +39,17 @@ let queue = [], library = [], current = null, objectUrl = '', message = '';
 let lastSave = 0, pending = false, queueGeneration = 0;
 const notice = key => { message = key; $('notice').textContent = key ? t(...messages[key]) : ''; };
 let synced=null, highlight=null, storageRows=[], updating=false;
+let useBackup=false;
+function webName(item) {
+  const url=playerURL(item?.player);
+  return !url ? '' : url.startsWith('https://play.mv18k.com/') ? 'play.mv18k.com' : 'ดูหนังสด.com';
+}
 const tracks=installTracks({video,button:$('tracks'),language,notice});
 const stillOwner = uid => !dead && owner?.uid === uid && auth.currentUser?.uid === uid && isAppOwner(auth.currentUser);
 function info(item) {
-  const parts = [item.drive ? 'Google Drive' : item.file ? t('ในเครื่อง','Device') : t('คลังออนไลน์','Online')];
+  const parts = [item.drive ? webName(item) || 'Google Drive' : item.file ? t('ในเครื่อง','Device') : t('คลังออนไลน์','Online')];
   if (item.seconds) parts.push(clock(item.seconds));
-  if (item.size) parts.push(item.size>=1e9 ? (item.size/1e9).toFixed(2)+' GB' : Math.max(0.1,Math.round(item.size/1e5)/10)+' MB');
+  if (item.size && !webName(item)) parts.push(item.size>=1e9 ? (item.size/1e9).toFixed(2)+' GB' : Math.max(0.1,Math.round(item.size/1e5)/10)+' MB');
   const when = !item.drive && savedTime(item.key);
   if (when) parts.push(t('ดูต่อ ','Resume ')+clock(when));
   return parts.join('   ·   ');
@@ -79,6 +86,7 @@ function release() {
   ++playback;
   save();
   current = null;
+  useBackup=false;
   video.pause();
   video.onloadedmetadata = video.onerror = null;
   video.removeAttribute('src');
@@ -110,10 +118,8 @@ function lock(reason = 'locked') {
   library = []; storageRows=[]; synced=null; incoming=highlight=null;
   $('tabs').hidden = true;
   $('dialog').close();
-  $('url').value=$('filmName').value=$('explain').textContent=$('modalTitle').textContent='';
-  $('confirm').onclick=$('unlink').onclick=$('artwork').onclick=null;
-  $('posterUrl').value='';
-  $('previewBox').replaceChildren();
+  clearFields();
+  $('explain').textContent=$('modalTitle').textContent='';
   closeQueue();
   message = reason;
   $('checking').removeAttribute('data-en');
@@ -122,7 +128,7 @@ function lock(reason = 'locked') {
 }
 
 function paired(item) {
-  return item?.drive && queue.find(row=>row.copyOf===item.id);
+  return item?.drive && !webName(item) && queue.find(row=>row.copyOf===item.id);
 }
 function playItem(item) {
   if (!owner || dead || !item) return;
@@ -159,7 +165,7 @@ function createRow(item,index) {
   const art = document.createElement('div');
   art.className='cover';
   const source = document.createElement('small');
-  source.textContent = item.drive ? 'DRIVE' : item.file ? t('ในเครื่อง','LOCAL') : 'CLOUD';
+  source.textContent = item.drive ? (webName(item) ? 'WEB' : 'DRIVE') : item.file ? t('ในเครื่อง','LOCAL') : 'CLOUD';
   const icon = $('watch').querySelector('svg').cloneNode(true);
   art.append(source,icon);
   if (posterURL(item.poster)) {
@@ -173,7 +179,7 @@ function createRow(item,index) {
   if (posterURL(item.poster)) {
     const year=/\s+\(((?:19|20)\d\d)\)$/.exec(title(item));
     if (year) label.textContent=title(item).slice(0,year.index);
-    hint.textContent=[year?.[1],item.seconds ? clock(item.seconds) : 'Google Drive'].filter(Boolean).join(' · ');
+    hint.textContent=[year?.[1],item.seconds ? clock(item.seconds) : webName(item)||'Google Drive'].filter(Boolean).join(' · ');
   }
   if (current?.key === item.key || (item.drive && current?.copyOf===item.id)) button.setAttribute('aria-current','true');
   button.append(art,label,hint);
@@ -210,29 +216,38 @@ function render() {
   $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('โรงหนังของคุณ','Your cinema');
   $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
   const copy=paired(highlight);
-  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('ดูหนังจาก Google Drive หรือเลือกวิดีโอในเครื่อง','Watch from Google Drive or play a device file.');
-  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : t('เล่นเลย','Play')) : t('เพิ่มจาก Drive','Add from Drive');
+  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('เพิ่มลิงก์หนังหรือเลือกวิดีโอในเครื่อง','Add a movie link or play a device file.');
+  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : t('เล่นเลย','Play')) : t('เพิ่มลิงก์','Add link');
   const canPin=highlight?.drive && !listed(highlight);
   $('pin').hidden=!canPin;
   $('pin').disabled=!libraryLoaded;
   $('keep').disabled=!libraryLoaded;
   $('local').hidden=Boolean(highlight);
-  $('playCopy').hidden=!highlight?.drive || !!copy;
+  $('playCopy').hidden=!highlight?.drive || !!highlight.linkOnly || !!copy;
   $('toStream').hidden=!current?.copyOf;
   $('more').hidden=!highlight || !!canPin;
   $('hint').hidden=!canPin;
   $('hint').textContent=canPin ? t('บันทึกเพื่อให้เรื่องนี้แสดงบนอุปกรณ์อื่นด้วย','Save once to see this title across devices.') : '';
   video.hidden=$('controls').hidden=drive;
-  $('viewer').hidden=$('remote').hidden=$('help').hidden=!drive;
+  const provider=webName(current), external=!!provider && !useBackup;
+  $('viewer').hidden=$('remote').hidden=!drive;
+  $('openDrive').hidden=$('help').hidden=$('remoteTracks').hidden=!drive || external;
+  $('playOriginal').hidden=!drive || !!current.linkOnly;
+  $('playerHelp').hidden=!external;
+  $('switchStream').hidden=!provider || !!current.linkOnly;
+  $('switchStream').textContent=useBackup ? t('สลับไป ','Switch to ')+provider : t('สลับไป Drive','Switch to Drive');
   $('keep').hidden=!drive || listed(current);
   if (current) {
     $('title').textContent=title(current);
-    $('position').textContent=(drive ? 'Google Drive   ·   ' : current.file ? t('ไฟล์ในเครื่อง   ·   ','On device   ·   ') : '') + t('เรื่องที่ ','FILM ') + (i+1) + ' / ' + queue.length;
+    $('position').textContent=(drive ? (external ? provider : 'Google Drive')+'   ·   ' : current.file ? t('ไฟล์ในเครื่อง   ·   ','On device   ·   ') : '') + t('เรื่องที่ ','FILM ') + (i+1) + ' / ' + queue.length;
   }
 }
-function choose(item, play) {
+function choose(item, play, backup=false) {
   if (dead || !owner || !item) return;
-  if (current?.key === item.key && !video.error) {
+  const url=playerURL(item.player);
+  if (item.linkOnly && !url) return notice('badPlayer');
+  const fallback=!!(backup && url && !item.linkOnly);
+  if (current?.key === item.key && useBackup===fallback && !video.error) {
     if (item.drive) return;
     if (play) video.play().catch(() => {});
     return;
@@ -240,6 +255,7 @@ function choose(item, play) {
   release();
   const epoch = playback;
   current = item;
+  useBackup=fallback;
   lastSave = 0;
   notice('');
   render();
@@ -247,9 +263,15 @@ function choose(item, play) {
     const viewer=document.createElement('iframe');
     viewer.title=title(item);
     viewer.referrerPolicy='no-referrer';
-    viewer.allow='fullscreen; encrypted-media; picture-in-picture';
-    viewer.src=driveLink(item,true);
-    $('openDrive').href=driveLink(item);
+    if (url && !fallback) {
+      viewer.setAttribute('sandbox','allow-scripts');
+      viewer.allow="fullscreen; picture-in-picture; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'";
+      viewer.src=url;
+    } else {
+      viewer.allow='fullscreen; encrypted-media; picture-in-picture';
+      viewer.src=driveLink(item,true);
+      $('openDrive').href=driveLink(item);
+    }
     $('viewer').replaceChildren(viewer);
     return;
   }
@@ -376,8 +398,11 @@ $('pin').onclick=()=>show('save',highlight);
 $('keep').onclick=()=>show('save',current);
 $('retry').onclick=()=>{
   if (!current?.drive || dead) return;
-  const item=current;
-  release();choose(item,true);
+  const item=current, backup=useBackup;
+  release();choose(item,true,backup);
+};
+$('switchStream').onclick=()=>{
+  if (current?.drive && !current.linkOnly && webName(current)) choose(current,true,!useBackup);
 };
 $('toStream').onclick=()=>{
   if (!current?.copyOf || dead) return;
@@ -392,13 +417,14 @@ $('remoteTracks').onclick=()=>show('tracks',current);
 document.querySelectorAll('.linkDrive').forEach(button=>button.onclick=()=>show('add'));
 const dlg=$('dialog');
 $('cancel').onclick=()=>dlg.close();
-dlg.addEventListener('close',()=>{
-  $('url').value=$('filmName').value='';
-  $('confirm').onclick=$('unlink').onclick=$('artwork').onclick=null;
-  $('posterUrl').value='';
+function clearFields() {
+  $('url').value=$('filmName').value=$('runtime').value=$('playerUrl').value=$('posterUrl').value='';
+  $('lengthField').hidden=true;
+  $('confirm').onclick=$('unlink').onclick=$('artwork').onclick=$('source').onclick=null;
   $('previewBox').replaceChildren();
-});
-async function persist(item,remove=false,artChange=false) {
+}
+dlg.addEventListener('close',clearFields);
+async function persist(item,remove=false,artChange=false,sourceChange=false) {
   if (!synced || !owner || dead) { $('problem').textContent=t(...messages.private);return; }
   if (updating) return;
   updating=true;
@@ -410,16 +436,21 @@ async function persist(item,remove=false,artChange=false) {
       if (current?.id===item.id || current?.copyOf===item.id) release();
       queue=queue.filter(x=>x.id!==item.id && x.copyOf!==item.id);
     }
+    if (sourceChange) {
+      if (current?.id===item.id || current?.copyOf===item.id) release();
+      for (const row of queue) if (row.drive && row.id===item.id) row.player=item.player;
+    }
     if (artChange) for (const row of queue) if ((row.drive && row.id===item.id) || row.copyOf===item.id) row.poster=item.poster;
     if (incoming?.id===item.id) incoming=null;
     $('find').value='';
     combine();render();dlg.close();
-    notice(remove ? 'removed':artChange?'posterSaved':'saved');
+    notice(remove ? 'removed':artChange?'posterSaved':sourceChange?'sourceSaved':'saved');
     if (!remove && !current) window.scrollTo({top:0});
   } catch(err) {
     if (!dead) {
       combine();render();
-      $('problem').textContent=t(...messages[err.message==='FULL'?'full':err.message==='RELOAD'?'reload':'failed']);
+      if (err.message==='RELOAD') { dlg.close();notice('reload');return; }
+      $('problem').textContent=t(...messages[err.message==='FULL'?'full':'failed']);
     }
   } finally { updating=false;$('confirm').disabled=$('cancel').disabled=false; }
 }
@@ -451,24 +482,48 @@ function previewPoster() {
   img.src=posterURL(code);
 }
 $('posterUrl').oninput=previewPoster;
+$('url').oninput=()=>{ $('lengthField').hidden=!playerCode($('url').value.trim()); };
+$('restoreDrive').onclick=()=>{
+  $('playerUrl').value='';
+  $('problem').textContent='';
+  $('confirm').focus();
+};
+function runtimeSeconds(raw) {
+  if (!raw) return 0;
+  const match=/^(\d{1,2}):([0-5]\d):([0-5]\d)$/.exec(raw);
+  if (!match) return -1;
+  return (+match[1])*3600 + (+match[2])*60 + (+match[3]);
+}
 function show(mode,film) {
   if (!owner || dead || updating) return;
-  const edit=mode==='poster';
+  const edit=mode==='poster', source=mode==='source';
   $('posterFields').hidden=!edit;
+  $('playerFields').hidden=!source;
   $('confirm').disabled=false;
   const add=mode==='add', pin=mode==='save', audio=mode==='tracks', remove=mode==='remove';
-  $('modalTitle').textContent=add?t('เพิ่มจาก Google Drive','Add from Google Drive'):audio?t('เสียงและคำบรรยาย','Audio & subtitles'):remove?t('นำลิงก์ออกจากคลังหรือไม่','Remove this link?'):title(film);
-  $('explain').textContent=add || pin ?
+  $('modalTitle').textContent=add?t('เพิ่มหนังจากลิงก์','Add a movie link'):audio?t('เสียงและคำบรรยาย','Audio & subtitles'):remove?t('นำลิงก์ออกจากคลังหรือไม่','Remove this link?'):title(film);
+  const externalNote=t('เว็บภายนอกจะเห็น IP เมื่อเปิดดู และอาจแสดงโฆษณา','When you play, the external site sees your IP and may display ads.');
+  $('explain').textContent=add ?
+    t('รองรับ Google Drive, ดูหนังสด.com และ play.mv18k.com บันทึกเฉพาะลิงก์และข้อมูลหนังไว้ในบัญชีของคุณ ','Save a Google Drive, ดูหนังสด.com or play.mv18k.com link and movie details to your account. ')+externalNote
+    : pin ?
     t('บันทึกชื่อและลิงก์ไว้กับบัญชี taithai เพื่อใช้ข้ามอุปกรณ์ ไฟล์ยังอยู่ใน Drive และสิทธิ์เดิมไม่เปลี่ยน','Save the title and link to your taithai account. The file and its permissions stay in Drive.')
     : audio ? t('ใน Drive เลือกได้เฉพาะแทร็กที่เครื่องเล่นของ Google แสดง หากต้องการเพิ่มเสียงหรือซับเอง ให้เลือกวิดีโอเดิมจากเครื่องหรือโฟลเดอร์ Drive ที่เชื่อมไว้ แล้วเพิ่มไฟล์เสียงหรือซับใน taiflix','Drive offers its own track controls. To add audio or captions, select the original video from your device or synced Drive folder, then choose the extra files in taiflix.')
-    : remove ? title(film)+ t(' จะหายจากคลังทุกอุปกรณ์ ไฟล์ใน Drive ยังคงอยู่',' will leave your library on all devices. The Drive file will remain.')
-    : info(film) + (film.drive ? t('  ใช้บัญชี Google ที่มีสิทธิ์เปิดไฟล์','  Requires a Google account with access.') : '');
+    : remove ? title(film)+ t(' จะหายจากคลังทุกอุปกรณ์ ชื่อและลิงก์จะถูกนำออกเท่านั้น',' will leave your library on all devices. Only the saved entry is removed.')
+    : info(film) + (webName(film) ? '  '+externalNote : film.drive ? t('  ใช้บัญชี Google ที่มีสิทธิ์เปิดไฟล์','  Requires a Google account with access.') : '');
   $('fields').hidden=!add; $('problem').textContent='';
   $('unlink').hidden=mode!=='details' || !film?.drive || !listed(film);
   $('unlink').onclick=()=>show('remove',film);
   $('confirm').textContent=add||pin?t('บันทึกเข้าคลัง','Save to library'):audio?t('เลือกไฟล์วิดีโอ','Choose video'):remove?t('นำลิงก์ออก','Remove link'):t('เล่นเลย','Play');
   $('artwork').hidden=$('unlink').hidden;
   $('artwork').onclick=()=>show('poster',film);
+  $('source').hidden=$('unlink').hidden || !!film?.linkOnly;
+  $('source').onclick=()=>show('source',film);
+  if (source) {
+    $('explain').textContent=t('วางลิงก์จาก ดูหนังสด.com หรือ play.mv18k.com ไฟล์เดิมยังอยู่ใน Drive เว้นว่างแล้วบันทึกเพื่อกลับไปใช้ Drive ','Paste a ดูหนังสด.com or play.mv18k.com link. Your Drive file stays intact. Save an empty field to restore Drive. ')+externalNote;
+    $('confirm').textContent=t('บันทึกแหล่งเล่น','Save source');
+    $('playerUrl').value=playerURL(film.player);
+    $('restoreDrive').hidden=!$('playerUrl').value;
+  }
   if (edit) {
     $('explain').textContent=t('ใช้ลิงก์รูปแนวตั้งจาก Warner Bros. UK หรือ TMDB บันทึกช่องว่างเพื่อกลับไปใช้ภาพพื้นหลัง','Use a portrait image link from Warner Bros. UK or TMDB. Save an empty field to restore the default cover.');
     $('confirm').textContent=t('บันทึกโปสเตอร์','Save poster');
@@ -476,6 +531,12 @@ function show(mode,film) {
     previewPoster();
   }
   $('confirm').onclick=()=>{
+    if (source) {
+      const raw=$('playerUrl').value.trim(),player=playerCode(raw);
+      if (raw && !player) { $('problem').textContent=t(...messages.badPlayer);return; }
+      void persist({...film,player},false,false,true);
+      return;
+    }
     if (edit) {
       const raw=$('posterUrl').value.trim(),poster=posterCode(raw);
       if (raw && !poster) return;
@@ -483,7 +544,13 @@ function show(mode,film) {
       return;
     }
     if (add) {
-      const item = newFilm($('url').value.trim(),$('filmName').value);
+      const url=$('url').value.trim(),name=$('filmName').value;
+      const seconds=playerCode(url) ? runtimeSeconds($('runtime').value.trim()) : 0;
+      if (seconds<0 || seconds>86400) {
+        $('problem').textContent=t('กรอกความยาวแบบ 1:30:00 สูงสุด 24 ชั่วโมง หรือเว้นว่าง','Use H:MM:SS up to 24 hours or leave blank.');
+        return;
+      }
+      const item = newFilm(url,name) || newWebFilm(url,name,seconds);
       if (!item) { $('problem').textContent=t(...messages.badLink);return; }
       if (listed(keyed(item))) {dlg.close();playItem(library.find(x=>x.id===item.id));return;}
       void persist(item);
@@ -492,7 +559,7 @@ function show(mode,film) {
     else {dlg.close();playItem(film);}
   };
   if (!dlg.open) dlg.showModal();
-  (edit?$('posterUrl'):add?$('url'):$('confirm')).focus();
+  (source?$('playerUrl'):edit?$('posterUrl'):add?$('url'):$('confirm')).focus();
 }
 
 video.addEventListener('timeupdate', () => {

@@ -164,7 +164,7 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
     } catch { return { response: error('APP_AUTH_UNAVAILABLE', 503), headers: {}, app }; }
     if (owner && app.id === 'taiflix') return { response: null, headers: { ...PRIVATE_HEADERS,
       'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' " + backendOrigin + "; img-src 'self' data: blob: https://d5d5yejrba9lo.cloudfront.net/keyart-jpeg/movies/media/browser/ https://image.tmdb.org/t/p/w500/; media-src 'self' blob:; frame-src https://drive.google.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' " + backendOrigin + "; img-src 'self' data: blob: https://d5d5yejrba9lo.cloudfront.net/keyart-jpeg/movies/media/browser/ https://image.tmdb.org/t/p/w500/; media-src 'self' blob:; frame-src https://drive.google.com https://xn--72czbs0gd7b9c.com/play.php https://play.mv18k.com/play/; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     }, app, visibility };
     if (owner) return { response: null, headers: PRIVATE_HEADERS, app, visibility };
     if (!documentRequest) return { response: error('APP_PRIVATE', 403), headers: {}, app };

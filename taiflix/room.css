@@ -49,7 +49,7 @@ html[lang=en] .eyebrow{letter-spacing:.21em;font-size:.77rem}
 .screening button.primary,.intro .actions button.primary{color:#07132c;background:#f6faff;border-color:transparent;box-shadow:0 7px 32px #02051a24}
 .screening button.primary:hover{background:#89ebff;color:#091932}
 #watch .ico,.cover .ico{fill:currentColor}
-#hint,#help,footer p{font-size:.93rem;margin-top:14px;color:var(--muted)}
+#hint,#help,#playerHelp,footer p{font-size:.93rem;margin-top:14px;color:var(--muted)}
 #playlist,#shelf,.sources{position:relative;margin-bottom:30px;scroll-margin-block-start:30px}
 #notice,#cloud,#nothing,#noCloud{color:var(--muted);margin:10px 0 22px}
 #notice:not(:empty),#cloud{border-left:3px solid var(--teal);padding-left:11px;color:#ddfaff}
@@ -175,7 +175,11 @@ html[data-theme=light][data-ui=cinema] .screening:has(#theater[hidden]) .queue-h
 .posterRow .card strong{font-size:1rem;padding-inline-end:33px}
 .posterRow .card>small{font-size:.8rem}
 .screening .posterRow button.details{top:auto;bottom:16px;right:0;min-height:30px;width:31px;min-width:31px;height:30px}
-#posterFields input{width:100%;display:block;font-weight:500;background:#07132c;margin-top:6px;font-size:16px}
+#posterFields input,#playerUrl{width:100%;display:block;font-weight:500;background:#07132c;margin-top:6px;font-size:16px}
+#playerFields{margin-bottom:18px}
+#playerFields #restoreDrive{margin-top:10px;padding:5px 0;min-height:35px;border:0;background:none;color:#83deff}
+#dialog .actions:has(#source:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dialog .actions:has(#source:not([hidden])) button{justify-content:center;white-space:normal;padding-inline:6px}
 #previewBox img{max-height:27vh;margin:18px 0}
 #previewBox:empty{margin:16px 0}
 @media(max-width:960px) and (min-width:761px){

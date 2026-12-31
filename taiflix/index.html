@@ -57,7 +57,7 @@
     <div class="now">
       <h1 id="title"></h1>
       <div class="actions" id="controls">
-        <button id="toStream" type="button" hidden data-en="Switch to Drive">สลับไปสตรีม</button>
+        <button id="toStream" type="button" hidden data-en="Switch to stream">สลับไปสตรีม</button>
         <button id="tracks" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16q2 0 2 2v10q0 2-2 2h-9l-5 4v-4H4q-2 0-2-2V6q0-2 2-2ZM6 10h12M6 14h6"/></svg><span data-en="Audio & subtitles">เสียงและคำบรรยาย</span></button>
         <button id="back" type="button" data-en="−10 s">−10 วิ</button>
         <button id="ahead" type="button" data-en="+10 s">+10 วิ</button>
@@ -67,6 +67,7 @@
       <div class="actions" id="remote" hidden>
         <button type="button" class="add primary" id="playOriginal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span data-en="Play a file on this device">เล่นจากไฟล์ในเครื่อง</span></button>
         <button id="retry" type="button" data-en="Retry stream">ลองสตรีมอีกครั้ง</button>
+        <button id="switchStream" type="button" hidden></button>
         <a id="openDrive" target="_blank" rel="noopener noreferrer"><span data-en="Open in Drive">เปิดใน Drive</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
         <button id="remoteTracks" type="button" data-en="Audio & subtitles">เสียงและคำบรรยาย</button>
         <button id="keep" type="button" data-en="Save to library">เพิ่มเข้าคลัง</button>
@@ -74,14 +75,15 @@
       <button id="next" type="button" data-en="Next ›">เรื่องถัดไป ›</button>
     </div>
     <p id="help" hidden data-en="If Drive is processing, choose the original video on your device or in a synced folder. It plays here without uploading.">ถ้า Drive ยังประมวลผลอยู่ ให้เลือกไฟล์ต้นฉบับจากเครื่องหรือโฟลเดอร์ที่ซิงก์ไว้ หนังจะเล่นในหน้านี้โดยไม่อัปโหลดซ้ำ</p>
+    <p id="playerHelp" hidden data-en="Press play inside the video. Playback, audio and subtitle options come from the external site.">กด ▶ ในจอเพื่อเริ่มดู ตัวเลือกเสียงและซับขึ้นอยู่กับเครื่องเล่นของเว็บต้นทาง</p>
   </section>
   <p id="notice" role="status"></p>
   <p id="cloud" role="status" hidden></p>
   <section id="shelf" hidden>
-    <div class="queue-head"><h2 data-en="My library">คลังของฉัน</h2><button class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add from Drive">เพิ่มจาก Drive</span></button></div>
+    <div class="queue-head"><h2 data-en="My library">คลังของฉัน</h2><button class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add link">เพิ่มลิงก์</span></button></div>
     <input type="search" id="find" maxlength="100" placeholder="ค้นหาหนัง" aria-label="ค้นหาหนัง" hidden>
     <ul id="library"></ul>
-    <p id="noCloud" data-en="Save a private Drive link here to watch on your other devices.">บันทึกลิงก์หนังจาก Drive ไว้ที่นี่ เพื่อเปิดดูจากอุปกรณ์อื่น</p>
+    <p id="noCloud" data-en="Save a link here to watch on your other devices.">เพิ่มลิงก์หนังเพื่อดูจากอุปกรณ์อื่น</p>
   </section>
   <section id="playlist" hidden>
     <div class="queue-head"><h2><span data-en="Up next">คิวของฉัน</span> <span id="count"></span></h2>
@@ -92,7 +94,7 @@
   <section class="sources">
     <h2 data-en="Play from">เลือกแหล่งหนัง</h2>
     <div>
-      <button class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H5a4 4 0 0 1 0-8A7 7 0 0 1 19 9a4.6 4.6 0 0 1 0 9h-1M12 12v9m-4-5 4-4 4 4"/></svg><span>Google Drive<small data-en="Add a private link">เพิ่มลิงก์ส่วนตัว</small></span></button>
+      <button class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H5a4 4 0 0 1 0-8A7 7 0 0 1 19 9a4.6 4.6 0 0 1 0 9h-1M12 12v9m-4-5 4-4 4 4"/></svg><span><span data-en="Video link">ลิงก์วิดีโอ</span><small data-en="Google Drive or web player">Google Drive หรือเว็บเล่นหนัง</small></span></button>
       <button class="add" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span><span data-en="On this device">ไฟล์ในเครื่อง</span><small>MP4 · MOV · M4V · WebM</small></span></button>
     </div>
   </section>
@@ -106,15 +108,27 @@
     <button id="cancel" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <h2 id="modalTitle"></h2><p id="explain"></p>
     <div id="fields" hidden>
-      <label><span data-en="Google Drive video link">ลิงก์วิดีโอ Google Drive</span><input type="url" id="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…"></label>
+      <label><span data-en="Video link">ลิงก์วิดีโอ</span><input type="url" id="url" dir="ltr" inputmode="url" maxlength="1024" autocomplete="off" spellcheck="false" placeholder="https://…"></label>
       <label><span data-en="Title">ชื่อหนัง</span><input type="text" autocomplete="off" id="filmName" maxlength="100"></label>
+      <label id="lengthField" hidden><span data-en="Runtime (optional)">ความยาว (ถ้าทราบ)</span><input type="text" id="runtime" dir="ltr" maxlength="8" placeholder="0:00:00" autocomplete="off"></label>
     </div>
     <div id="posterFields" hidden>
       <label><span data-en="Poster image URL">ลิงก์ภาพโปสเตอร์</span><input id="posterUrl" type="url" maxlength="300" inputmode="url" placeholder="https://…" autocomplete="off"></label>
       <div id="previewBox"></div>
     </div>
+    <div id="playerFields" hidden>
+      <label><span data-en="Player link">ลิงก์เครื่องเล่น</span>
+        <input id="playerUrl" type="url" maxlength="1024" inputmode="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…" aria-describedby="problem">
+      </label>
+      <button id="restoreDrive" type="button" data-en="Use Google Drive instead">กลับไปใช้ Google Drive</button>
+    </div>
     <p id="problem" role="alert"></p>
-    <div class="actions"><button type="button" id="confirm" class="primary"></button><button type="button" id="artwork" hidden data-en="Change poster">เปลี่ยนโปสเตอร์</button><button type="button" id="unlink" hidden data-en="Remove from library">นำออกจากคลัง</button></div>
+    <div class="actions">
+      <button type="button" id="confirm" class="primary"></button>
+      <button type="button" id="source" hidden data-en="Playback source">แหล่งเล่น</button>
+      <button type="button" id="artwork" hidden data-en="Change poster">เปลี่ยนโปสเตอร์</button>
+      <button type="button" id="unlink" hidden data-en="Remove from library">นำออกจากคลัง</button>
+    </div>
   </dialog>
 </main>
 </body></html>

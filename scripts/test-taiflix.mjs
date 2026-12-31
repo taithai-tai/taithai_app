@@ -91,6 +91,8 @@ test('owner can open the room without public caching, embedding or online storag
   assert.equal(result.response,null);
   assert.match(result.headers['Cache-Control'],/no-store/);
   assert.match(result.headers['Content-Security-Policy'],/frame-ancestors 'none'/);
+  assert.equal(result.headers['Content-Security-Policy'].split('; ').find(s=>s.startsWith('frame-src ')),
+    'frame-src https://drive.google.com https://xn--72czbs0gd7b9c.com/play.php https://play.mv18k.com/play/');
   assert.equal((await call(request(url,token(),{},'HEAD'),false)).status,204);
   assert.deepEqual(await (await call(request(url),false)).json(),{active:false,items:[]});
   assert.equal((await call(request(file),false)).status,404);
