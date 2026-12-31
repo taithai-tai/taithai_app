@@ -1,0 +1,91 @@
+/* Native modal keeps focus, Escape and the rest of the player isolated. */
+dialog.tf-tracks {
+  color-scheme: dark;
+  color: #f4f8ff;
+  background: linear-gradient(142deg, #152443, #0e182f 58%, #0c1428);
+  border: 1px solid #344561;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #0009;
+  width: min(42rem, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0 clamp(18px, 4vw, 32px) 24px;
+  overscroll-behavior: contain;
+  text-align: start;
+  line-height: 1.5;
+}
+.tf-tracks::backdrop { background: rgb(2 6 18 / 78%); backdrop-filter: blur(6px) }
+.tf-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 20px 16px;
+  border-bottom: 1px solid #33405a;
+}
+.tf-heading h2 { margin: 0; color: inherit; font-size: clamp(1.2rem, 4vw, 1.55rem); font-weight: 720 }
+.tf-tracks button {
+  min-height: 44px;
+  color: #eff7ff;
+  background: #192945;
+  border: 1px solid #3a4d6b;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.tf-tracks .tf-close {
+  font: 400 1.7rem/1 system-ui, sans-serif;
+  border-radius: 50%;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.tf-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 20px }
+.tf-group { display: flex; flex-direction: column; min-width: 0; border: 0; margin: 0; padding: 0 }
+.tf-legend { font-size: 1.05rem; font-weight: 700; color: #cde3ff; margin-block-end: 10px; padding: 0 }
+.tf-options { display: grid; gap: 4px; margin-block-end: auto }
+.tf-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  background: #ffffff06;
+  border: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+.tf-option bdi { min-width: 0 }
+.tf-option .tf-radio {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: #6ee8ff;
+  appearance: auto;
+}
+.tf-tracks button:not(:disabled):hover, .tf-option:hover { background: #283d5d }
+.tf-option:has(:checked) { background: #103d56; border-color: #428cac; color: #ecfcff }
+.tf-tracks :focus-visible { outline: 3px solid #8beaff; outline-offset: 2px }
+.tf-hint { color: #acc0dd; font-size: .78rem; margin-block: 14px 8px; letter-spacing: .035em }
+.tf-add::before { content: '+'; color: #84eaff; margin-inline-end: 9px; font-size: 1.1rem }
+.tf-tracks .tf-mute { margin-block-end: 15px; padding-inline: 15px }
+.tf-note { color: #b5c6e2; font-size: .9rem; margin: 0; line-height: 1.65 }
+.tf-status { color: #b7f3ff; font-size: .94rem; margin-block: 10px 0 }
+.tf-feedback { flex-basis: 100%; font-size: .9rem }
+.tf-status:empty, .tf-feedback:empty { display: none }
+@media (max-width: 34rem) {
+  .tf-columns { grid-template-columns: minmax(0, 1fr); gap: 22px }
+  .tf-heading { padding-block: 14px }
+  .tf-tracks .tf-mute { width: 100% }
+}
+@media (forced-colors: active) {
+  .tf-option:has(:checked) { border-color: Highlight }
+}

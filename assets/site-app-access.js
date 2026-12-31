@@ -42,7 +42,12 @@ export async function initAppAccess({ win = window, doc = document, loadAuth = (
       const ready = await auth.refreshOwnerAppSession(currentUser);
       if (disposed || epoch !== currentEpoch) return;
       if (!ready) throw Error('ACCOUNT_CHANGED');
-      win.location.replace(destination.path);
+      // Only carry a taiflix import to the verified owner's player. Never put it in
+      // the request URL, the login redirect or the public 'try again' link.
+      const hash = win.location.hash || '';
+      const carry = destination.app.id === 'taiflix' && destination.path === '/taiflix/'
+        && /^#drive=[A-Za-z0-9_-]{10,120}(?:&(?:title|seconds|bytes)=[^#&]{1,720}){0,3}$/.test(hash);
+      win.location.replace(destination.path + (carry ? hash : ''));
     } catch {
       if (disposed || epoch !== currentEpoch) return;
       busy = false; error = true; render();
