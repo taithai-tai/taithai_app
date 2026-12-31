@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeTicketImage, MAX_TICKET_IMAGE_BYTES } from './ticket-analyzer.js';
 import linktreePage from './api/linktree.js';
+import { serveTaiflix } from './server-lib/taiflix.js';
 import shortlinksHandler from './api/shortlinks.js';
 import mailmaskHandler from './api/mailmask.js';
 import aceHandler from './ace/api/ace.js';
@@ -242,6 +243,10 @@ const server = http.createServer(async (req, res) => {
         if (typeof message !== 'string') return writeHead(code, { ...(message || {}), ...appAccess.headers });
         return writeHead(code, message, { ...(headers || {}), ...appAccess.headers });
       };
+    }
+    if (/^\/api\/taiflix\/?$/.test(requestUrl.pathname)) {
+      await serveTaiflix(webRequest, res);
+      return;
     }
     const handle = requestUrl.pathname.match(/^\/linktree\/([a-z0-9](?:[a-z0-9_-]{0,28}[a-z0-9])?|t\.[a-z0-9][a-z0-9_-]{0,25}[a-z0-9])\/?$/)?.[1];
     if (handle || /^\/api\/linktree\/?$/.test(requestUrl.pathname)) {

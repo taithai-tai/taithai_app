@@ -50,14 +50,20 @@ const mailMaskLauncher = Object.freeze({
   locked: true,
   aliases: Object.freeze(['email alias', 'masked email', 'ส่งต่อเมล'])
 });
+// A fixed, owner-only app. It never joins the editable visibility map.
+const taiflixLauncher = Object.freeze({
+  id: 'taiflix', name: Object.freeze({ th: 'taiflix', en: 'taiflix' }),
+  href: '/taiflix/', fixedVisibility: 'private', locked: true,
+  aliases: Object.freeze(['ห้องดูหนัง', 'โรงหนัง', 'ดูหนัง', 'วิดีโอ', 'movies', 'video'])
+});
 // Temporary release hold. Keep IDs and saved visibility documents intact.
 const paused = new Set(['ace', 'bu-degree-plan', 'freshdeck']);
 export const isAppPaused = id => paused.has(id);
-const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher, mailMaskLauncher]);
+const fixedApps = Object.freeze([meemonLauncher, linktreeLauncher, freshDeckLauncher, mailMaskLauncher, taiflixLauncher]);
 const ids = APP_CATALOG.map(app => app.id);
 const apiApps = Object.freeze({
   shortlinks: 'shortlinks', 'movie-poster': 'movie-memory', 'analyze-movie-ticket': 'movie-memory',
-  chordly: 'chordly', ace: 'ace', live: 'meemon'
+  chordly: 'chordly', ace: 'ace', live: 'meemon', taiflix: 'taiflix'
 });
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const only = (value, keys) => isObject(value) && Object.keys(value).every(key => keys.includes(key));

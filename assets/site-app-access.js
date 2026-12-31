@@ -28,13 +28,13 @@ export async function initAppAccess({ win = window, doc = document, loadAuth = (
     node('appAccessRetry').hidden = !destination || !error || busy;
     node('appAccessContinue').hidden = !destination || busy;
     if (destination) node('appAccessContinue').href = destination.path;
-    const isMeemon = destination?.app.id === 'meemon';
-    node('appAccessHint').textContent = !destination ? '' : isMeemon
-      ? say('แอปนี้เปิดให้เฉพาะบัญชีของผู้ดูแลที่ยืนยันอีเมลแล้ว', 'This app requires the administrator’s verified email.')
+    const ownerOnly = ['meemon', 'taiflix'].includes(destination?.app.id);
+    node('appAccessHint').textContent = !destination ? '' : ownerOnly
+      ? say('เฉพาะบัญชีเจ้าของเว็บไซต์ที่ยืนยันอีเมลแล้วเท่านั้น', 'Only the verified site owner can open this app.')
       : destination.app.locked
         ? say('Private Drive จำกัดเฉพาะบัญชีเจ้าของที่ยืนยันแล้ว และไม่สามารถเปิดเป็นแอปสาธารณะจากหน้าจัดการแอปได้', 'Private Drive is restricted to the verified owner and cannot be made public in Manage apps.')
         : say('โหมดนี้ให้เฉพาะบัญชีเจ้าของที่ยืนยันแล้วเข้าใช้งาน หากต้องการให้คนอื่นทดลอง ให้เจ้าของเปลี่ยนเป็นซ่อนจากรายการในหน้าจัดการแอป', 'Only the verified owner can open this mode. To let others test it through a link, the owner can choose Unlisted in Manage apps.');
-    node('appAccessStatus').textContent = message || (!destination ? say('ลิงก์เข้าแอปไม่ถูกต้อง กรุณากลับไปเลือกแอปอีกครั้ง', 'This app link is invalid. Return to the app collection.') : busy ? say('กำลังตรวจสอบสิทธิ์เข้าแอป…', 'Checking app access…') : error ? say('ตรวจสอบสิทธิ์ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'Access could not be verified. Check your connection and try again.') : isMeemon ? (user ? say('บัญชีนี้ไม่มีสิทธิ์เข้าใช้งาน', 'This account cannot open the app.') : say('เข้าสู่ระบบด้วยบัญชีผู้ดูแล', 'Sign in with the administrator account.')) : user ? say('บัญชีนี้ไม่มีสิทธิ์เปิดแอปทดสอบ คุณสามารถเปลี่ยนบัญชีหรือกลับไปใช้แอปที่เผยแพร่อยู่', 'This account cannot open the test app. Switch accounts or browse the published apps.') : say('แอปนี้ยังไม่เปิดให้คนทั่วไปใช้งาน เข้าสู่ระบบด้วยบัญชีเจ้าของเพื่อทดสอบ', 'This app is not publicly available. Sign in with the owner account to test it.'));
+    node('appAccessStatus').textContent = message || (!destination ? say('ลิงก์เข้าแอปไม่ถูกต้อง กรุณากลับไปเลือกแอปอีกครั้ง', 'This app link is invalid. Return to the app collection.') : busy ? say('กำลังตรวจสอบสิทธิ์เข้าแอป…', 'Checking app access…') : error ? say('ตรวจสอบสิทธิ์ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'Access could not be verified. Check your connection and try again.') : ownerOnly ? (user ? say('บัญชีนี้ไม่มีสิทธิ์เข้าใช้งาน', 'This account cannot open the app.') : say('เข้าสู่ระบบด้วยบัญชีผู้ดูแล', 'Sign in with the administrator account.')) : user ? say('บัญชีนี้ไม่มีสิทธิ์เปิดแอปทดสอบ คุณสามารถเปลี่ยนบัญชีหรือกลับไปใช้แอปที่เผยแพร่อยู่', 'This account cannot open the test app. Switch accounts or browse the published apps.') : say('แอปนี้ยังไม่เปิดให้คนทั่วไปใช้งาน เข้าสู่ระบบด้วยบัญชีเจ้าของเพื่อทดสอบ', 'This app is not publicly available. Sign in with the owner account to test it.'));
   }
   async function authorize(currentUser, currentEpoch) {
     busy = true; error = false; render();

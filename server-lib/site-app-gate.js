@@ -97,6 +97,14 @@ export async function verifyOwnerToken(token, { fetchImpl = fetch, now = Date.no
   return verified;
 }
 
+// The current sign-in service is the sole identity authority for Taiflix.
+export async function taiflixSession(request, { fetchImpl = fetch } = {}) {
+  const token = readCookie(request);
+  if (tokenClaims(token)?.iss !== backendOrigin + '/auth/v1') return null;
+  const owner = await verifyOwnerToken(token, { fetchImpl, cache: new Map() });
+  return owner ? { uid: owner.uid, token } : null;
+}
+
 export async function loadAppVisibility({fetchImpl=fetch}={}) {
   const settings = normalizeAppSettings(await readRecoveryVisibility(fetchImpl));
   if (!settings.valid) throw Error('SETTINGS_INVALID');
@@ -148,7 +156,16 @@ export function createAppGate({ loadSettings = loadAppVisibility, verifyOwner = 
     if (visibility === 'public' || visibility === 'unlisted') return { response: null, headers, app, visibility };
     if (visibility !== 'private') return { response: error('APP_SETTINGS_UNAVAILABLE', 503), headers: {}, app };
     let owner;
-    try { owner = await verifyOwner(readCookie(request)); } catch { return { response: error('APP_AUTH_UNAVAILABLE', 503), headers: {}, app }; }
+    try {
+      const token = readCookie(request);
+      if (app.id !== 'taiflix' || tokenClaims(token)?.iss === backendOrigin + '/auth/v1') {
+        owner = await verifyOwner(token);
+      }
+    } catch { return { response: error('APP_AUTH_UNAVAILABLE', 503), headers: {}, app }; }
+    if (owner && app.id === 'taiflix') return { response: null, headers: { ...PRIVATE_HEADERS,
+      'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' " + backendOrigin + "; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    }, app, visibility };
     if (owner) return { response: null, headers: PRIVATE_HEADERS, app, visibility };
     if (!documentRequest) return { response: error('APP_PRIVATE', 403), headers: {}, app };
     const next = url.pathname + url.search;

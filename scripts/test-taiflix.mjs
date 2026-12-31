@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { backendOrigin } from '../assets/taithai-backend.js';
+import { createAppGate, verifyOwnerToken, OWNER_COOKIE } from '../server-lib/site-app-gate.js';
+import { taiflixResponse, mediaRange } from '../server-lib/taiflix.js';
+import { isAppOwner } from '../assets/site-owner-session.js';
+import { safeAppReturnPath } from '../assets/site-app-access.js';
+import { resolveApp, getDiscoverableApps, normalizeAppSettings } from '../assets/site-app-catalog.js';
+import { filterSearchApps } from '../assets/site-search.js';
+import { resumeKey, clock, subtitleText } from '../taiflix/media.js';
+
+const origin = 'https://taithai.app';
+// Follow the existing website's owner fixture without adding its address to the player.
+const email = readFileSync(new URL('./test-site-app-gate.mjs',import.meta.url),'utf8').match(/const ownerEmail = '([^']+)'/)[1];
+const user = { id:'owner-test',email,email_confirmed_at:'2025-01-01T00:00:00Z' };
+const now = Math.floor(Date.now()/1000);
+const token = (change = {}) => 'fixture.' + Buffer.from(JSON.stringify({
+  iss:backendOrigin+'/auth/v1',aud:'authenticated', sub:user.id, email, iat:now-1, exp:now+1800, ...change
+})).toString('base64url') + '.test';
+const movie = {id:'129bd981-fa27-44ce-bc62-e7f844e3488c', name:'test video.mp4',size:12};
+const url = '/api/taiflix/';
+const file = url + '?file=' + movie.id;
+function request(path, key = token(), headers = {}, method = 'GET') {
+  return new Request(origin + path,{method,headers:{cookie:key ? OWNER_COOKIE + '=' + key : '',...headers}});
+}
+function mock(account=user) {
+  const seen = [];
+  const fetchImpl = async (address, opts) => {
+    const path = new URL(address).pathname;
+    seen.push(path);
+    if (path === '/auth/v1/user') return Response.json(account);
+    if (path === '/rest/v1/rpc/taithai_taiflix_items') return Response.json([{...movie, debug:'secret'}, {...movie,name:'readme.txt'}, {...movie,name:'../bad.mp4'}]);
+    if (path === '/storage/v1/object/authenticated/taithai-taiflix/test%20video.mp4') {
+      if (opts.redirect !== 'error' || !opts.headers.Authorization || opts.headers.Range !== 'bytes=2-5') throw Error('unexpected request');
+      return new Response('abcd',{status:206, headers:{'content-range':'bytes 2-5/12','set-cookie':'private','x-upstream':'private'}});
+    }
+    throw Error('unknown endpoint');
+  };
+  const gate = createAppGate({verifyOwner: value=>verifyOwnerToken(value,{fetchImpl,cache:new Map()}),
+    loadSettings:async()=>{throw Error('settings should not be needed');}});
+  return {seen,gate,call:(req,cloud=true)=>taiflixResponse(req,{fetchImpl,cloud})};
+}
+
+test('taiflix is locked, discoverable and searchable only as owner',()=>{
+  const app = resolveApp('/taiflix/');
+  const settings = normalizeAppSettings(null);
+  assert.equal(app.locked,true);
+  assert.equal(app.fixedVisibility,'private');
+  assert.equal(app.name.th,'taiflix');
+  assert.equal(settings.apps.taiflix,undefined);
+  assert.equal(safeAppReturnPath('/taiflix/',origin).app.id,'taiflix');
+  for (const isOwner of [false,true]) {
+    assert.equal(getDiscoverableApps(settings,{isOwner}).includes(app),isOwner);
+    for (const text of ['taiflix','ดูหนัง']) assert.equal(filterSearchApps(settings,text,{isOwner}).includes(app),isOwner);
+  }
+  assert.equal(isAppOwner({email,emailVerified:true}),true);
+  assert.equal(isAppOwner({email:'admin@example.test',emailVerified:true,admin:true}),false);
+});
+test('guests get a sign-in page and cannot read assets or stream endpoints',async()=>{
+  const {gate,call,seen}=mock();
+  for (const path of ['/taiflix','/taiflix/','/taiflix/index.html']) {
+    const {response} = await gate(request(path,''));
+    assert.equal(response.status,303);
+    assert.equal(new URL(response.headers.get('location'),origin).searchParams.get('next'),path);
+  }
+  for (const path of ['/taiflix/room.js','/taiflix/dusk.svg','/taiflix/room.css',url,file]) {
+    assert.equal((await gate(request(path,''))).response.status,403);
+  }
+  for (const path of [url,file]) assert.equal((await call(request(path,''))).status,403);
+  assert.deepEqual(seen,[]);
+});
+test('different, unverified, disabled, anonymous and mismatched accounts cannot get any film', async()=>{
+  for(const state of [{email:'admin@example.test',role:'admin'},{email_confirmed_at:null},{is_anonymous:true},{banned_until:'2099-01-01'},{id:'other'}]){
+    const {gate,call,seen}=mock({...user,...state});
+    assert.equal((await gate(request('/taiflix/'))).response.status,303);
+    for(const path of [url,file]) assert.equal((await call(request(path))).status,403);
+    assert.ok(seen.every(x=>x==='/auth/v1/user'));
+  }
+});
+test('expired, duplicate and wrong issuer sessions fail before storage', async()=>{
+  const {call,seen}=mock();
+  for(const change of [{exp:now-60},{email:'member@example.test'},{iss:'other'}]) assert.equal((await call(request(file,token(change)))).status,403);
+  assert.equal((await call(request(file,'',{cookie:OWNER_COOKIE+'=a; '+OWNER_COOKIE+'=b'}))).status,403);
+  assert.deepEqual(seen,[]);
+});
+test('owner can open the room without public caching, embedding or online storage',async()=>{
+  const {gate,call,seen}=mock();
+  const result=await gate(request('/taiflix/'));
+  assert.equal(result.response,null);
+  assert.match(result.headers['Cache-Control'],/no-store/);
+  assert.match(result.headers['Content-Security-Policy'],/frame-ancestors 'none'/);
+  assert.equal((await call(request(url,token(),{},'HEAD'),false)).status,204);
+  assert.deepEqual(await (await call(request(url),false)).json(),{active:false,items:[]});
+  assert.equal((await call(request(file),false)).status,404);
+  assert.ok(seen.every(s=>s==='/auth/v1/user'));
+});
+test('storage returns only permitted video metadata and the requested bytes',async()=>{
+  const {call}=mock();
+  assert.deepEqual(await (await call(request(url))).json(),{active:true,items:[movie]});
+  const r=await call(request(file,token(),{range:'bytes=2-5'}));
+  assert.equal(r.status,206);
+  assert.equal(r.headers.get('content-range'),'bytes 2-5/12');
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  assert.equal(r.headers.get('set-cookie'),null);
+  assert.equal(r.headers.get('x-upstream'),null);
+  assert.equal(await r.text(),'abcd');
+  const h=await call(request(file,token(),{},'HEAD'));
+  assert.equal(h.headers.get('content-length'),'12');
+  assert.equal(await h.text(),'');
+});
+test('invalid requests and auth outages return no movie',async()=>{
+  const {call}=mock();
+  assert.equal((await call(request(url+'?file=name.mp4'))).status,400);
+  assert.equal((await call(request(file,token(),{},'POST'))).status,405);
+  assert.equal((await call(request(file,token(),{'sec-fetch-site':'cross-site'}))).status,403);
+  assert.equal((await call(request(file,token(),{range:'bytes=15-'}))).status,416);
+  const response=await taiflixResponse(request(file),{fetchImpl:async()=>{throw Error('offline');}});
+  assert.equal(response.status,503);
+  assert.equal(await response.text(),'');
+});
+test('single ranges support seeking, suffix and end-of-file',()=>{
+  assert.deepEqual(mediaRange('bytes=3-',20),{start:3,end:19});
+  assert.deepEqual(mediaRange('bytes=-2',20),{start:18,end:19});
+  assert.deepEqual(mediaRange('bytes=4-30',20),{start:4,end:19});
+  assert.equal(mediaRange('bytes=1-3,5-7',20),null);
+  assert.equal(mediaRange('bytes=0-',9000000).end,3145727);
+});
+test('subtitles accept SRT and VTT and discard markup',()=>{
+  assert.equal(subtitleText('1\r\n00:00:01,000 --> 00:00:03,500\r\n<b>ทดสอบ</b>'), 'WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nทดสอบ\n');
+  assert.match(subtitleText('WEBVTT\n\n00:01.234 --> 00:03.456\nTest'),/Test/);
+  assert.throws(()=>subtitleText('no cues'));
+});
+test('resume positions are keyed per account and file without storing titles',async()=>{
+  const a=await resumeKey('a',movie);
+  assert.notEqual(a,await resumeKey('b',movie));
+  assert.notEqual(a,await resumeKey('a',{...movie,size:76}));
+  assert.ok(!a.includes(movie.name));
+  assert.equal(clock(3712),'1:01:52');
+});
+
+test('reselecting a copied file keeps position across modification dates', async()=>{
+  const key=(text, lastModified)=>resumeKey('viewer',{name:'one.webm',size:4,file:new File([text],'one.webm',{lastModified})});
+  assert.equal(await key('test',1),await key('test',15));
+  assert.notEqual(await key('test',1),await key('diff',1));
+});
