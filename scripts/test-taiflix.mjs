@@ -1,4 +1,5 @@
 import test from 'node:test';
+import proxy from '../proxy.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { backendOrigin } from '../assets/taithai-backend.js';
@@ -143,4 +144,33 @@ test('reselecting a copied file keeps position across modification dates', async
   const key=(text, lastModified)=>resumeKey('viewer',{name:'one.webm',size:4,file:new File([text],'one.webm',{lastModified})});
   assert.equal(await key('test',1),await key('test',15));
   assert.notEqual(await key('test',1),await key('diff',1));
+});
+
+test('production proxy serves the player API only to the confirmed owner', async t=>{
+  const fetchImpl = async endpoint=>{
+    assert.equal(new URL(endpoint).pathname,'/auth/v1/user');
+    return Response.json(user);
+  };
+  const realFetch=globalThis.fetch;
+  globalThis.fetch=fetchImpl;
+  t.after(()=>{globalThis.fetch=realFetch;});
+  for(const path of [url, file, '/api/taiflix', '/taiflix/room.js']){
+    assert.equal((await proxy(request(path,''))).status,403);
+    assert.equal((await proxy(request(path,token({email:'someone@example.invalid'})))).status,403);
+  }
+  assert.equal((await proxy(request('/taiflix/',''))).status,303);
+  const access=await proxy(request(url,token(),{},'HEAD'));
+  assert.equal(access.status,204);
+  assert.match(access.headers.get('cache-control'),/no-store/);
+  const res=await proxy(request(url));
+  assert.deepEqual(await res.json(),{active:false,items:[]});
+  assert.equal((await proxy(request(file))).status,404);
+  assert.equal((await proxy(request(url,token(),{'sec-fetch-site':'cross-site'}))).status,403);
+  assert.equal((await proxy(request(url,token(),{},'POST'))).status,405);
+  globalThis.fetch=async()=>new Response(null,{status:401});
+  assert.equal((await proxy(request(url))).status,403);
+  const home=await proxy(request('/', ''));
+  assert.equal(home.headers.get('x-middleware-next'),'1');
+  const session=await proxy(request('/api/app-access/', ''));
+  assert.equal(session.headers.get('x-middleware-next'),'1');
 });
