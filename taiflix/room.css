@@ -162,3 +162,40 @@ html[data-theme=light][data-ui=cinema] .screening:has(main[hidden]){background:#
 html[data-theme=light][data-ui=cinema] .screening:has(#theater[hidden]) .queue-head button:hover{color:#045694;background:transparent!important}
 @media(max-width:400px){.screening .intro .actions button{padding-inline:8px}}
 
+
+/* Display the entire print, with actions outside the artwork. */
+.screening #featurePoster{position:absolute;right:10%;top:52%;transform:translateY(-50%);padding:0;width:clamp(168px,18vw,256px);border:1px solid #d7f4ff7a;border-radius:14px;overflow:hidden;box-shadow:0 22px 50px #010919bf,0 0 0 5px #ebf6ff13;background:#0d1f3a}
+#featurePoster img,.posterRow img,#previewBox img{width:100%;display:block;aspect-ratio:2/3;object-fit:contain}
+#featurePoster:hover{outline:2px solid #72eaff;outline-offset:3px}
+#empty:has(#featurePoster:not([hidden])) .sky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 28%,#0a10281a 48%,#070d2399 80%,#070d2366)}
+.screening :is(#library,#list):has(.posterRow){grid-template-columns:repeat(auto-fill,minmax(min(165px,44vw),1fr));gap:22px 20px}
+:is(#library,#list):has(.posterRow) .cover{aspect-ratio:2/3;background-size:cover;filter:none;background-position:72% 50%}
+.posterRow .cover.illustrated{background:#0b192e;padding:0}
+.posterRow .illustrated :is(small,.ico){display:none}
+.posterRow .card strong{font-size:1rem;padding-inline-end:33px}
+.posterRow .card>small{font-size:.8rem}
+.screening .posterRow button.details{top:auto;bottom:16px;right:0;min-height:30px;width:31px;min-width:31px;height:30px}
+#posterFields input{width:100%;display:block;font-weight:500;background:#07132c;margin-top:6px;font-size:16px}
+#previewBox img{max-height:27vh;margin:18px 0}
+#previewBox:empty{margin:16px 0}
+@media(max-width:960px) and (min-width:761px){
+ .screening #featurePoster{right:4%}
+ #empty:has(#featurePoster:not([hidden])) .intro{max-width:66%}
+}
+@media(max-width:760px) {
+ #empty:has(#featurePoster:not([hidden])){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:94px 0 34px;min-height:485px}
+ #empty:has(#featurePoster:not([hidden])) :is(.eyebrow,.actions){justify-content:center}
+ #empty:has(#featurePoster:not([hidden])) .eyebrow{display:none}
+ #empty:has(#featurePoster:not([hidden])) .intro{width:100%}
+ #empty:has(#featurePoster:not([hidden])) #feature{max-width:100%;margin:0 auto 12px;font-size:clamp(1.8rem,7.2vw,2.75rem)}
+ #empty:has(#featurePoster:not([hidden])) .sky:after{background:linear-gradient(#050d2230,#050d2277 32%,transparent 90%)}
+ .screening #featurePoster{transform:none;position:relative;inset:auto;width:clamp(135px,40vw,174px);border-radius:9px}
+ .screening :is(#library,#list):has(.posterRow){grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:16px 12px}
+ #library .posterRow,#list .posterRow{max-width:210px}
+ .posterRow .card strong{font-size:.92rem}
+}
+.screening .posterRow .card strong{padding-inline-end:0;white-space:normal;line-height:1.3}
+.screening .posterRow .card>small{padding-right:32px;line-height:30px}
+.screening .posterRow button.details{bottom:0}
+.screening .posterRow .card{align-content:start}
+@media(max-width:450px){.screening .posterRow .card strong{font-size:.88rem}}

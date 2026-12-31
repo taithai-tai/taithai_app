@@ -36,6 +36,7 @@
   <input id="files" type="file" accept="video/mp4,video/webm,video/quicktime,.m4v,.mov,.mp4,.webm" multiple hidden>
   <section id="empty">
     <div class="sky" aria-hidden="true"></div>
+    <button type="button" id="featurePoster" hidden></button>
     <div class="intro">
       <span class="eyebrow"><i></i><span id="category"></span></span>
       <h1 id="feature"></h1>
@@ -104,8 +105,12 @@
       <label><span data-en="Google Drive video link">ลิงก์วิดีโอ Google Drive</span><input type="url" id="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…"></label>
       <label><span data-en="Title">ชื่อหนัง</span><input type="text" autocomplete="off" id="filmName" maxlength="100"></label>
     </div>
+    <div id="posterFields" hidden>
+      <label><span data-en="Poster image URL">ลิงก์ภาพโปสเตอร์</span><input id="posterUrl" type="url" maxlength="300" inputmode="url" placeholder="https://…" autocomplete="off"></label>
+      <div id="previewBox"></div>
+    </div>
     <p id="problem" role="alert"></p>
-    <div class="actions"><button type="button" id="confirm" class="primary"></button><button type="button" id="unlink" hidden data-en="Remove from library">นำออกจากคลัง</button></div>
+    <div class="actions"><button type="button" id="confirm" class="primary"></button><button type="button" id="artwork" hidden data-en="Change poster">เปลี่ยนโปสเตอร์</button><button type="button" id="unlink" hidden data-en="Remove from library">นำออกจากคลัง</button></div>
   </dialog>
 </main>
 </body></html>

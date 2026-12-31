@@ -3,7 +3,7 @@ import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
 import { installTracks } from './tracks.js';
-import { incomingFilm, driveShelf, driveLink, newFilm } from './drive.js';
+import { incomingFilm, driveShelf, driveLink, newFilm, posterCode, posterURL } from './drive.js';
 
 let incoming = incomingFilm(location.hash);
 if (location.hash.startsWith('#drive=')) history.replaceState(null,'',location.pathname);
@@ -15,6 +15,7 @@ const language = () => document.documentElement.lang === 'th';
 const t = (th,en) => language() ? th : en;
 const title = item => item.drive ? item.name : item.name.replace(/\.(mp4|webm|mov|m4v)$/i,'') || item.name;
 const messages = {
+  posterSaved:['บันทึกโปสเตอร์แล้ว','Poster saved.'],
   saved:['เพิ่มเข้าคลังแล้ว เปิดได้จากอุปกรณ์ที่ใช้บัญชีเดียวกัน','Saved to your library for devices signed in to this account.'],
   removed:['นำลิงก์ออกจากคลังแล้ว ไฟล์ยังอยู่ใน Drive','Link removed. The original is still in Drive.'],
   private:['ยังเชื่อมคลังส่วนตัวไม่ได้ ลองโหลดหน้าอีกครั้ง','Private library unavailable. Reload to try again.'],
@@ -110,7 +111,9 @@ function lock(reason = 'locked') {
   $('tabs').hidden = true;
   $('dialog').close();
   $('url').value=$('filmName').value=$('explain').textContent=$('modalTitle').textContent='';
-  $('confirm').onclick=$('unlink').onclick=null;
+  $('confirm').onclick=$('unlink').onclick=$('artwork').onclick=null;
+  $('posterUrl').value='';
+  $('previewBox').replaceChildren();
   closeQueue();
   message = reason;
   $('checking').removeAttribute('data-en');
@@ -124,6 +127,26 @@ function playItem(item) {
   choose(queue.find(x=>x.key===item.key),true);
   window.scrollTo({top:0});
 }
+function placePoster(host,film,feature=false) {
+  const url=posterURL(film?.poster);
+  const old=host.querySelector('img');
+  if (url && old?.src===url) return;
+  old?.remove();
+  if (feature) host.hidden=true;
+  if (!url) return;
+  const img=new Image();
+  img.decoding='async';
+  img.referrerPolicy='no-referrer';
+  img.alt='';
+  img.onload=()=>{
+    if (!img.isConnected || dead) return;
+    if (feature) host.hidden=false;
+    else host.classList.add('illustrated');
+  };
+  img.onerror=()=>img.remove();
+  img.src=url;
+  host.prepend(img);
+}
 function createRow(item,index) {
   const row = document.createElement('li');
   const button = document.createElement('button');
@@ -135,10 +158,19 @@ function createRow(item,index) {
   source.textContent = item.drive ? 'DRIVE' : item.file ? t('ในเครื่อง','LOCAL') : 'CLOUD';
   const icon = $('watch').querySelector('svg').cloneNode(true);
   art.append(source,icon);
+  if (posterURL(item.poster)) {
+    row.classList.add('posterRow');
+    placePoster(art,item);
+  }
   const label = document.createElement('strong');
   label.textContent = title(item);
   const hint=document.createElement('small');
   hint.textContent = info(item);
+  if (posterURL(item.poster)) {
+    const year=/\s+\(((?:19|20)\d\d)\)$/.exec(title(item));
+    if (year) label.textContent=title(item).slice(0,year.index);
+    hint.textContent=[year?.[1],item.seconds ? clock(item.seconds) : 'Google Drive'].filter(Boolean).join(' · ');
+  }
   if (current?.key === item.key) button.setAttribute('aria-current','true');
   button.append(art,label,hint);
   button.onclick = () => playItem(item);
@@ -168,6 +200,8 @@ function render() {
     $(id).replaceChildren(...rows.filter(x=>x.name.toLowerCase().includes(search)).map(createRow));
   }
   $('nothing').hidden = !search || Boolean($('list').childElementCount || $('library').childElementCount);
+  placePoster($('featurePoster'),highlight,true);
+  $('featurePoster').setAttribute('aria-label',highlight ? t('เล่น ','Play ')+title(highlight) : '');
   const year=highlight && /\s+\(((?:19|20)\d\d)\)$/.exec(title(highlight));
   $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('โรงหนังของคุณ','Your cinema');
   $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
@@ -306,6 +340,7 @@ $('search').onclick=()=>{
   $('shelf').scrollIntoView({block:'start'}); $('find').focus({preventScroll:true});
 };
 $('watch').onclick=()=>highlight ? playItem(highlight) : show('add');
+$('featurePoster').onclick=()=>playItem(highlight);
 $('more').onclick=()=>show('details',highlight);
 $('pin').onclick=()=>show('save',highlight);
 $('keep').onclick=()=>show('save',current);
@@ -315,9 +350,11 @@ const dlg=$('dialog');
 $('cancel').onclick=()=>dlg.close();
 dlg.addEventListener('close',()=>{
   $('url').value=$('filmName').value='';
-  $('confirm').onclick=$('unlink').onclick=null;
+  $('confirm').onclick=$('unlink').onclick=$('artwork').onclick=null;
+  $('posterUrl').value='';
+  $('previewBox').replaceChildren();
 });
-async function persist(item,remove=false) {
+async function persist(item,remove=false,artChange=false) {
   if (!synced || !owner || dead) { $('problem').textContent=t(...messages.private);return; }
   if (updating) return;
   updating=true;
@@ -329,10 +366,11 @@ async function persist(item,remove=false) {
       if (current?.id===item.id) release();
       queue=queue.filter(x=>x.id!==item.id);
     }
+    if (artChange) for (const row of queue) if (row.drive && row.id===item.id) row.poster=item.poster;
     if (incoming?.id===item.id) incoming=null;
     $('find').value='';
     combine();render();dlg.close();
-    notice(remove ? 'removed':'saved');
+    notice(remove ? 'removed':artChange?'posterSaved':'saved');
     if (!remove && !current) window.scrollTo({top:0});
   } catch(err) {
     if (!dead) {
@@ -342,8 +380,38 @@ async function persist(item,remove=false) {
   } finally { updating=false;$('confirm').disabled=$('cancel').disabled=false; }
 }
 dlg.addEventListener('cancel',e=>{if(updating)e.preventDefault();});
+function previewPoster() {
+  const field=$('posterUrl'), raw=field.value.trim(), code=posterCode(raw);
+  const box=$('previewBox');
+  box.replaceChildren();
+  $('confirm').disabled=!!raw;
+  $('problem').textContent=raw && !code ? t('ใช้ลิงก์รูปภาพจาก Warner Bros. UK หรือ TMDB','Use an image link from Warner Bros. UK or TMDB.') : '';
+  if (!code) return;
+  const img=new Image();
+  img.referrerPolicy='no-referrer';
+  img.alt=t('ตัวอย่างโปสเตอร์','Poster preview');
+  img.onload=()=>{
+    if (!box.contains(img)) return;
+    if (img.naturalWidth >= img.naturalHeight) {
+      $('problem').textContent=t('เลือกรูปโปสเตอร์แนวตั้ง','Choose a portrait poster.');
+      return;
+    }
+    $('confirm').disabled=false;
+  };
+  img.onerror=()=>{
+    if (!box.contains(img)) return;
+    img.remove();
+    $('problem').textContent=t('โหลดภาพไม่ได้ ลองลิงก์อื่น','Could not load this image. Try another link.');
+  };
+  box.append(img);
+  img.src=posterURL(code);
+}
+$('posterUrl').oninput=previewPoster;
 function show(mode,film) {
   if (!owner || dead || updating) return;
+  const edit=mode==='poster';
+  $('posterFields').hidden=!edit;
+  $('confirm').disabled=false;
   const add=mode==='add', pin=mode==='save', audio=mode==='tracks', remove=mode==='remove';
   $('modalTitle').textContent=add?t('เพิ่มจาก Google Drive','Add from Google Drive'):audio?t('เสียงและคำบรรยาย','Audio & subtitles'):remove?t('นำลิงก์ออกจากคลังหรือไม่','Remove this link?'):title(film);
   $('explain').textContent=add || pin ?
@@ -355,7 +423,21 @@ function show(mode,film) {
   $('unlink').hidden=mode!=='details' || !film?.drive || !listed(film);
   $('unlink').onclick=()=>show('remove',film);
   $('confirm').textContent=add||pin?t('บันทึกเข้าคลัง','Save to library'):audio?t('เลือกไฟล์วิดีโอ','Choose video'):remove?t('นำลิงก์ออก','Remove link'):t('เล่นเลย','Play');
+  $('artwork').hidden=$('unlink').hidden;
+  $('artwork').onclick=()=>show('poster',film);
+  if (edit) {
+    $('explain').textContent=t('ใช้ลิงก์รูปแนวตั้งจาก Warner Bros. UK หรือ TMDB บันทึกช่องว่างเพื่อกลับไปใช้ภาพพื้นหลัง','Use a portrait image link from Warner Bros. UK or TMDB. Save an empty field to restore the default cover.');
+    $('confirm').textContent=t('บันทึกโปสเตอร์','Save poster');
+    $('posterUrl').value=posterURL(film.poster);
+    previewPoster();
+  }
   $('confirm').onclick=()=>{
+    if (edit) {
+      const raw=$('posterUrl').value.trim(),poster=posterCode(raw);
+      if (raw && !poster) return;
+      void persist({...film,poster},false,true);
+      return;
+    }
     if (add) {
       const item = newFilm($('url').value.trim(),$('filmName').value);
       if (!item) { $('problem').textContent=t(...messages.badLink);return; }
@@ -366,7 +448,7 @@ function show(mode,film) {
     else {dlg.close();playItem(film);}
   };
   if (!dlg.open) dlg.showModal();
-  (add?$('url'):$('confirm')).focus();
+  (edit?$('posterUrl'):add?$('url'):$('confirm')).focus();
 }
 
 video.addEventListener('timeupdate', () => {

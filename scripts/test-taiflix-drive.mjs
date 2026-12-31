@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {driveId,incomingFilm,driveLink,newFilm,driveShelf} from '../taiflix/drive.js';
+import {posterURL,posterCode,driveId,incomingFilm,driveLink,newFilm,driveShelf} from '../taiflix/drive.js';
 const sample='video-test_0123456';
 const address='https://drive.google.com/file/d/'+sample+'/view';
 const film=newFilm(address,'Demo (2026)');
@@ -49,4 +49,19 @@ test('Do not accept a save if it cannot be verified',async()=>{
   const shelf=await driveShelf(client,'tester',()=>true);
   await assert.rejects(shelf.change(film),/RELOAD/);
   assert.equal(shelf.rows().length,0);
+});
+test('Poster choices are limited to the two image paths and round-trip without exposing a Drive URL',async()=>{
+  const url='https://d5d5yejrba9lo.cloudfront.net/keyart-jpeg/movies/media/browser/film_sample.jpeg';
+  assert.equal(posterURL(posterCode(url)),url);
+  assert.equal(posterURL(posterCode('https://image.tmdb.org/t/p/original/ABC1234testing.jpg')),'https://image.tmdb.org/t/p/w500/ABC1234testing.jpg');
+  for (const u of [url+'?next=evil',url+'#x',url.replace('net/','net.example/'),url.replace('https:','javascript:'),url.replace('/film','/../film'),url.replace('jpeg','html'),address]) assert.equal(posterCode(u),'');
+  const client=fake(),lib=await driveShelf(client,'tester',()=>true);
+  await lib.change(film);
+  await lib.change({...film,poster:posterCode(url)});
+  const fresh=await driveShelf(client,'tester',()=>true);
+  assert.equal(fresh.rows().length,1);
+  assert.equal(posterURL(fresh.rows()[0].poster),url);
+  assert.equal(fresh.rows()[0].id,film.id);
+  await fresh.change({...film,poster:''});
+  assert.deepEqual(fresh.rows(),[film]);
 });

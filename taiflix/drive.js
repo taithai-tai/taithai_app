@@ -11,12 +11,26 @@ export function driveId(value) {
     return valid(id) ? id : null;
   } catch { return null; }
 }
-function item(id, title, seconds, bytes) {
+const wb='https://d5d5yejrba9lo.cloudfront.net/keyart-jpeg/movies/media/browser/';
+const tmdb='https://image.tmdb.org/t/p/w500/';
+export function posterURL(code) {
+  if (typeof code!=='string') return '';
+  if (/^w:[\w-]{4,128}\.jpe?g$/i.test(code)) return wb+code.slice(2);
+  if (/^t:[a-zA-Z0-9]{10,42}\.jpg$/.test(code)) return tmdb+code.slice(2);
+  return '';
+}
+export function posterCode(url) {
+  if (typeof url!=='string') return '';
+  const value=url.trim().replace(/^https:\/\/image\.tmdb\.org\/t\/p\/(?:original|w\d{2,4})\//,tmdb);
+  const code=value.startsWith(wb)?'w:'+value.slice(wb.length):value.startsWith(tmdb)?'t:'+value.slice(tmdb.length):'';
+  return posterURL(code) && posterURL(code)===value ? code : '';
+}
+function item(id, title, seconds, bytes, poster='') {
   if (!valid(id) || typeof title !== 'string') return null;
   const name = title.trim().replace(/\.(mp4|m4v|webm|mov)$/i, '');
   if (!name || name.length > 100 || /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/u.test(name)) return null;
   const bounded = (n,max) => Number.isSafeInteger(+n) && +n>0 && +n<=max ? +n : 0;
-  return {drive:true, id, name, seconds:bounded(seconds,86400), size:bounded(bytes,5e12)};
+  return {drive:true, id, name, seconds:bounded(seconds,86400), size:bounded(bytes,5e12), ...(posterURL(poster)?{poster}:{})};
 }
 export function incomingFilm(hash) {
   if (!hash.startsWith('#drive=') || hash.length > 1100) return null;
@@ -29,11 +43,11 @@ export function driveLink(film, embed = false) {
   return 'https://drive.google.com/file/d/' + film.id + (embed ? '/preview' : '/view');
 }
 export function newFilm(url,name) { return item(driveId(url),name); }
-const compact = rows => rows.map(({id,name,seconds,size})=>[id,name,seconds || 0,size || 0]);
+const compact = rows => rows.map(({id,name,seconds,size,poster})=>[id,name,seconds || 0,size || 0,...(posterURL(poster)?[poster]:[])]);
 function safeList(value) {
   if (value == null) return [];
   if (!Array.isArray(value) || value.length > 8) throw Error('INVALID_LIBRARY');
-  const parsed = value.map(row=>Array.isArray(row) && row.length===4 ? item(...row) : null);
+  const parsed = value.map(row=>Array.isArray(row) && (row.length===4 || row.length===5) ? item(...row) : null);
   if (parsed.some(x=>!x) || new Set(parsed.map(x=>x.id)).size !== parsed.length) throw Error('INVALID_LIBRARY');
   return parsed;
 }
