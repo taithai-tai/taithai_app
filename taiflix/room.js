@@ -85,6 +85,8 @@ function translate() {
   });
   $('lang').setAttribute('aria-label', t('เปลี่ยนเป็นภาษาอังกฤษ','Switch to Thai'));
   $('find').placeholder = t('ค้นหาหนัง','Search films');
+  $('queueFind').placeholder = t('ค้นหาในคิว','Search queue');
+  $('queueFind').setAttribute('aria-label',$('queueFind').placeholder);
   $('find').setAttribute('aria-label',$('find').placeholder);
   if (!$('cloud').hidden) $('cloud').textContent = t(...messages.offline);
   $('cancel').setAttribute('aria-label',t('ปิด','Close'));
@@ -121,7 +123,8 @@ function closeQueue() {
   release();
   queue = [];
   combine();
-  $('files').value = $('find').value = '';
+  $('files').value = $('find').value = $('queueFind').value = $('captions').value = '';
+  $('auto').checked=false;
   notice('');
   render();
 }
@@ -135,6 +138,7 @@ function lock(reason = 'locked') {
   library = []; storageRows=[]; synced=null; incoming=highlight=null;
   $('tabs').hidden = true;
   $('dialog').close();
+  $('confirmClose').close();
   clearFields();
   $('explain').textContent=$('modalTitle').textContent='';
   closeQueue();
@@ -174,7 +178,7 @@ function placePoster(host,film,feature=false) {
   img.src=url;
   host.prepend(img);
 }
-function createRow(item,index) {
+function createRow(item) {
   const row = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
@@ -211,6 +215,59 @@ function createRow(item,index) {
   }
   return row;
 }
+function queueRow(item,index) {
+  const row=document.createElement('li');
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.number=String(index+1).padStart(2,'0');
+  const label=document.createElement('span');
+  const hint=document.createElement('small');
+  label.textContent=title(item);
+  const playing=item===current;
+  const kind=item.drive ? (webName(item) || 'Google Drive') : item.name.split('.').pop().toUpperCase();
+  const when=!item.drive && savedTime(item.key);
+  const state=playing ? t('เรื่องปัจจุบัน','Current') : when ? t('ดูต่อ ','Resume ')+clock(when) : item.drive ? '' : item.file ? t('ในเครื่อง','Device') : t('ออนไลน์','Online');
+  const size=item.size ? (item.size>=1e9 ? (item.size/1e9).toFixed(2)+' GB' : Math.max(0.1,Math.round(item.size/104857.6)/10)+' MB') : '';
+  hint.textContent=[state,kind,size].filter(Boolean).join(' · ');
+  label.append(hint);
+  button.append(label);
+  button.onclick=()=>playItem(item);
+  if (playing) button.setAttribute('aria-current','true');
+  row.append(button);
+  if (!playing) {
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='remove';
+    remove.textContent='×';
+    remove.title=t('เอาออกจากคิว ','Remove from queue ')+title(item);
+    remove.setAttribute('aria-label',remove.title);
+    remove.onclick=()=>{
+      if (dead || !owner || current===item) return;
+      const slot=Array.from($('list').children).indexOf(row);
+      queue=queue.filter(x=>x!==item);
+      combine();
+      render();
+      const rows=$('list').children;
+      const target=rows[Math.min(slot,rows.length-1)]?.firstElementChild;
+      (target || ($('queueFind').hidden ? $('local') : $('queueFind'))).focus();
+    };
+    row.append(remove);
+  }
+  return row;
+}
+
+function timeLeft() {
+  $('remaining').textContent=current && !current.drive && Number.isFinite(video.duration) && video.readyState
+    ? t('เหลือ ','Remaining ')+clock(video.duration-video.currentTime) : '';
+}
+function renderQueue() {
+  $('queueFind').hidden=queue.length<2;
+  if ($('queueFind').hidden) $('queueFind').value='';
+  const needle=$('queueFind').value.trim().toLowerCase();
+  $('list').replaceChildren(...queue.flatMap((item,index)=>
+    item.name.toLowerCase().includes(needle) ? [queueRow(item,index)] : []));
+  $('queueEmpty').hidden=!needle || !!$('list').childElementCount;
+}
 function render() {
   const i = queue.indexOf(current), drive=!!current?.drive;
   if (current) $('home').removeAttribute('aria-current'); else $('home').setAttribute('aria-current','page');
@@ -222,30 +279,38 @@ function render() {
   if (incoming && !library.length && $('find').hidden) $('shelf').hidden=true;
   $('next').hidden = i<0 || i>=queue.length-1;
   $('count').textContent = queue.length ? '('+queue.length+')' : '';
+  if (!current) main.classList.remove('wide');
+  $('wide').textContent=main.classList.contains('wide') ? t('แสดงคิว','Show queue') : t('ขยายจอ','Wide view');
+  $('wide').setAttribute('aria-pressed',String(main.classList.contains('wide')));
+  $('auto').disabled=queue.length<2 || drive;
+  $('auto').closest('label').hidden=drive;
+  timeLeft();
+  renderQueue();
   const search=$('find').value.trim().toLowerCase();
-  for (const [id,rows] of [['list',queue],['library',library]]) {
-    $(id).replaceChildren(...rows.filter(x=>x.name.toLowerCase().includes(search)).map(createRow));
-  }
-  $('nothing').hidden = !search || Boolean($('list').childElementCount || $('library').childElementCount);
+  $('library').replaceChildren(...library.filter(x=>x.name.toLowerCase().includes(search)).map(createRow));
+  $('nothing').hidden = !search || !!$('library').childElementCount;
   placePoster($('featurePoster'),highlight,true);
   $('featurePoster').setAttribute('aria-label',highlight ? t('เล่น ','Play ')+title(highlight) : '');
   const year=highlight && /\s+\(((?:19|20)\d\d)\)$/.exec(title(highlight));
-  $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('โรงหนังของคุณ','Your cinema');
+  $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('คืนนี้ดูอะไรดี','Movie night');
   $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
   const copy=paired(highlight);
-  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('เพิ่มลิงก์หนังหรือเลือกวิดีโอในเครื่อง','Add a movie link or play a device file.');
+  $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('เลือกได้หลายเรื่อง หรือเปิดไฟล์เดิมเพื่อดูต่อ','Queue several films or reopen a file to resume.');
   $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : playLabel(highlight)) : t('เพิ่มลิงก์','Add link');
   const canPin=highlight?.drive && !listed(highlight);
   $('pin').hidden=!canPin;
   $('pin').disabled=!libraryLoaded;
   $('keep').disabled=!libraryLoaded;
-  $('local').hidden=Boolean(highlight);
+  $('formats').hidden=!!highlight;
+  $('watch').hidden=!highlight;
+  $('local').classList.toggle('primary',!highlight);
+  $('local').hidden=!!highlight?.drive && !highlight.linkOnly && !copy;
   $('playCopy').hidden=!highlight?.drive || !!highlight.linkOnly || !!copy;
   $('toStream').hidden=!current?.copyOf;
   $('more').hidden=!highlight || !!canPin;
   $('hint').hidden=!canPin;
   $('hint').textContent=canPin ? t('บันทึกเพื่อให้เรื่องนี้แสดงบนอุปกรณ์อื่นด้วย','Save once to see this title across devices.') : '';
-  video.hidden=$('controls').hidden=drive;
+  video.hidden=$('controls').hidden=$('tracks').hidden=drive;
   const provider=webName(current), external=!!provider && !useBackup;
   $('viewer').hidden=$('remote').hidden=!drive;
   streamOptions(drive,external);
@@ -309,6 +374,7 @@ function choose(item, play, backup=false) {
       }
     }
     tracks.refresh();
+    timeLeft();
     const when = savedTime(item.key);
     if (when && when < video.duration) video.currentTime = when;
     video.playbackRate = Number($('speed').value);
@@ -349,7 +415,7 @@ async function add(files,external=false) {
     if (!row) queue.push(item);
     else if (row!==current || video.error) Object.assign(row,item);
   }
-  $('find').value = '';
+  $('find').value = $('queueFind').value = '';
   combine();
   if (external) {
     choose(queue.find(row=>row.key===items[0].key),false);
@@ -373,10 +439,46 @@ document.addEventListener('dragleave',e => { if (!e.relatedTarget) main.classLis
 document.addEventListener('drop',e => {
   e.preventDefault();
   main.classList.remove('drag');
-  if (owner) void add(Array.from(e.dataTransfer.files));
+  if (!owner || dead || document.querySelector('dialog[open]')) return;
+  const files=Array.from(e.dataTransfer.files);
+  if (current && !current.drive && files.length===1 && /\.(srt|vtt)$/i.test(files[0].name)) {
+    void tracks.attachSubtitles(files[0]);
+  } else void add(files);
 });
 $('find').oninput = render;
-$('clear').onclick = closeQueue;
+$('queueFind').oninput=renderQueue;
+$('clear').onclick=()=>{
+  if (!dead && owner && queue.length) {
+    $('confirmClose').returnValue='';
+    $('confirmClose').showModal();
+  }
+};
+$('confirmClose').onclose=()=>{
+  if (!dead && owner && $('confirmClose').returnValue==='yes') {
+    closeQueue();
+    ($('watch').hidden ? $('local') : $('watch')).focus();
+  }
+};
+$('wide').onclick=()=>{
+  if (!dead && current) {
+    main.classList.toggle('wide');
+    render();
+  }
+};
+let captionSession;
+$('subs').onclick=()=>{
+  if (current && !current.drive) {
+    captionSession=playback;
+    $('captions').click();
+  }
+};
+$('captions').onchange=e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if (!dead && current && !current.drive && captionSession===playback && file) void tracks.attachSubtitles(file);
+};
+video.addEventListener('timeupdate',timeLeft);
+video.addEventListener('durationchange',timeLeft);
 $('next').onclick = () => choose(queue[queue.indexOf(current) + 1],true);
 $('speed').onchange = () => { video.playbackRate = Number($('speed').value); };
 function seek(amount) {
@@ -389,7 +491,7 @@ $('restart').onclick = () => { if (current) { video.currentTime = 0; save(); } }
 
 function goHome() {
   release();
-  $('find').hidden=true; $('find').value='';
+  $('find').hidden=true; $('find').value=$('queueFind').value='';
   notice(''); combine(); render();
   window.scrollTo({top:0});
 }
@@ -586,6 +688,14 @@ video.addEventListener('timeupdate', () => {
   if (Date.now() - lastSave > 5000) { save(); lastSave = Date.now(); }
 });
 for (const event of ['pause','ended','seeked']) video.addEventListener(event,save);
+// Embedded players do not expose an ended event. Opening another site requires a click.
+video.addEventListener('ended',()=>{
+  const index=queue.indexOf(current);
+  const next=queue[index+1];
+  if (dead || !owner || index<0 || current.drive || !video.ended || !$('auto').checked ||
+      !next || next.drive || document.querySelector('dialog[open]')) return;
+  choose(next,true);
+});
 document.addEventListener('keydown',e => {
   if (!current || current.drive || document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,select,textarea,button,a,[contenteditable]')) return;
   if (e.key.toLowerCase() === 'j') seek(-10);
