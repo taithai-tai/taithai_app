@@ -1,4 +1,4 @@
-import { clearProfileOptics, mountStudioOptics } from './optical-glass.js';
+import { clearProfileOptics } from './optical-glass.js';
 import { services, serviceIcon } from './services.js';
 import { t } from './preferences.js';
 import {
@@ -190,6 +190,28 @@ function shareUrl(username) {
   return new URL('/linktree/' + username + '/', origin).href;
 }
 
+const full = get('full');
+const customer = get('customer');
+const visitor = get('visitor');
+let previewProfile;
+full.addEventListener('click', () => {
+  if (!previewProfile || customer.open) return;
+  customer.showModal();
+  renderProfile(visitor, previewProfile);
+  // Trying a link in the preview should not replace the editor or discard edits.
+  for (const anchor of visitor.querySelectorAll('a[href]')) {
+    anchor.target = '_blank';
+    anchor.relList.add('noopener', 'noreferrer');
+  }
+  customer.scrollTop = 0;
+});
+get('backEdit').addEventListener('click', () => customer.close());
+customer.addEventListener('close', () => {
+  if (customer.open) return;
+  clearProfileOptics(visitor);
+  visitor.replaceChildren();
+});
+
 function updatePreview() {
   if (previewFrame) return;
   previewFrame = requestAnimationFrame(() => {
@@ -199,6 +221,9 @@ function updatePreview() {
     const waitingForSaved = checkingSession || (!saved && Boolean(user) && (accountLoading || accountFailed));
     get('profile-address').hidden = waitingForSaved;
     if (waitingForSaved) {
+      previewProfile = null;
+      full.disabled = true;
+      if (customer.open) customer.close();
       clearProfileOptics(preview);
       let state = t('กำลังเปิด Linktree ของคุณ…', 'Opening your Linktree…');
       if (checkingSession) state = t('กำลังตรวจสอบบัญชี…', 'Checking account…');
@@ -220,7 +245,9 @@ function updatePreview() {
     get('address-username').textContent = username || (isExample ? example().username : 'username');
     get('preview-caption').textContent = isExample ? t('ตัวอย่าง · เข้าสู่ระบบด้วยบัญชีเดิมเพื่อเปิด Linktree ของคุณ', 'Sample · Sign in with your original account to open your Linktree')
       : saved?.published ? (dirty ? t('การแก้ไขยังไม่ได้บันทึก', "Unsaved changes") : t('เผยแพร่แล้ว', "Published")) : (saved ? t('ฉบับร่าง', "Draft") : t('ยังไม่ได้เผยแพร่', "Unpublished"));
-    renderProfile(preview, isExample ? { ...profile, ...example() } : profile, { preview: true });
+    previewProfile = isExample ? { ...profile, ...example() } : profile;
+    renderProfile(preview, previewProfile, { preview: true });
+    full.disabled = false;
   });
 }
 
@@ -761,6 +788,10 @@ async function useAccount(nextUser, force = false) {
   const preserveGuest = !user && nextUser && !force;
   const retryingSetup = force && !identityChanged && !saved;
   const guestDraft = preserveGuest || retryingSetup ? profile : null;
+  // Keep the full preview open during autosave, but never carry it to another account.
+  if (customer.open) customer.close();
+  full.disabled = true;
+  previewProfile = null;
   const version = ++sessionVersion;
   user = nextUser;
   sessionKnown = true;
@@ -947,10 +978,6 @@ get('editor-jump').addEventListener('click', () => {
   currentTab.focus({ preventScroll: true });
   form.scrollIntoView({ block: 'start' });
 });
-get('preview-jump').addEventListener('click', () => {
-  get('preview-title').focus({ preventScroll: true });
-  get('live-preview').scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth' });
-});
 
 syncForm();
 void connectAuth();
@@ -992,5 +1019,3 @@ window.addEventListener('linktree:appearance', () => {
   updatePreview();
 });
 showServices();
-
-mountStudioOptics();

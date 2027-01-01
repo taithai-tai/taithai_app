@@ -8,12 +8,13 @@
   <title>Linktree Studio · Taithai</title>
   <link rel="icon" href="/linktree/favicon.svg" type="image/svg+xml">
   <script src="/assets/site-preferences.js"></script>
-  <link rel="stylesheet" href="/linktree/linktree.css">
+  <link rel="stylesheet" href="/assets/ui-base.css">
+  <link rel="stylesheet" href="/assets/ui-studio.css">
+  <link rel="stylesheet" href="/linktree/linktree.css?ui=visitor1">
   <link rel="stylesheet" href="/assets/site-motion.css">
   <script type="module" src="/assets/site-motion.js"></script>
-  <script src="/linktree/studio.js" type="module"></script>
+  <script src="/linktree/studio.js?ui=visitor1" type="module"></script>
   <script src="/linktree/share.js" type="module"></script>
-<link rel="stylesheet" href="/assets/ui-base.css"><link rel="stylesheet" href="/assets/ui-studio.css">
 </head>
 <body class="studio">
   <a class="skip-link" href="#studio-main" data-th="ข้ามไปตัวแก้ไข" data-en="Skip to editor">ข้ามไปตัวแก้ไข</a>
@@ -34,10 +35,13 @@
   <main class="workspace" id="studio-main">
     <div class="workspace-heading">
       <div>
-        <h1>Linktree Studio</h1>
+        <h1 data-th="หน้าของฉัน" data-en="My page">หน้าของฉัน</h1>
         <p data-th="จัดโปรไฟล์และแชร์ทุกลิงก์ในหน้าเดียว" data-en="Edit your profile and share it with one link">จัดโปรไฟล์และแชร์ทุกลิงก์ในหน้าเดียว</p>
       </div>
-      <button class="button button-quiet preview-jump" id="preview-jump" type="button"><span data-icon="eye" aria-hidden="true"></span> <span data-th="ดูตัวอย่าง" data-en="Preview">ดูตัวอย่าง</span></button>
+      <button class="button" type="button" id="full" aria-haspopup="dialog" aria-controls="customer" disabled>
+        <span data-icon="eye" aria-hidden="true"></span>
+        <span data-th="ดูหน้าลูกค้า" data-en="Visitor view">ดูหน้าลูกค้า</span>
+      </button>
     </div>
     <div class="workspace-grid">
       <form class="glass-panel editor" id="profile-form" autocomplete="off">
@@ -159,6 +163,13 @@
       </section>
     </div>
   </main>
+  <dialog id="customer" aria-labelledby="visitorLabel">
+    <div class="return">
+      <b id="visitorLabel" data-th="ตัวอย่างหน้าลูกค้า" data-en="Visitor preview">ตัวอย่างหน้าลูกค้า</b>
+      <button type="button" id="backEdit" class="button button-quiet" data-th="กลับไปแก้ไข" data-en="Back to editor">กลับไปแก้ไข</button>
+    </div>
+    <div id="visitor" class="profile-view"></div>
+  </dialog>
   <dialog class="qr-dialog crop-dialog" id="crop-photo" aria-labelledby="crop-heading">
     <form method="dialog">
       <h2 id="crop-heading" data-th="จัดตำแหน่งรูป" data-en="Position your image">จัดตำแหน่งรูป</h2>
