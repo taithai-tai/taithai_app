@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { bleach, episodeURL, withSeries, matchesTitle, seasonOf } from '../taiflix/series.js';
+import { bleach, soulEater, adjacentEpisode, missingEpisodes, isSeries, episodeURL, withSeries, matchesTitle, seasonOf } from '../taiflix/series.js';
 import proxy from '../proxy.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -182,7 +182,7 @@ test('Ani-One is one searchable series, separate from saved films', () => {
   const movies = [{name:'My film',key:'film'}];
   assert.equal(withSeries(movies, false),movies);
   const rows = withSeries(movies, true);
-  assert.deepEqual(withSeries(rows, true),[bleach,...movies]);
+  assert.deepEqual(withSeries(rows, true),[bleach,soulEater,...movies]);
   assert.equal(movies.length,1);
   for (const q of ['บลีช','เทพมรณะ','bleach','พากย์ไทย','ani-one']) {
     assert.deepEqual(rows.filter(x=>matchesTitle(x,q)),[bleach]);
@@ -223,4 +223,60 @@ test('Bleach seasons use continuous episode numbers and the original bookmark ke
     assert.equal(s.number, n <= 51 ? 1 : n <= 109 ? 2 : n <= 167 ? 3 : 4);
     assert.equal(s.ids[n - s.first],bleach.videos[n - 1]);
   }
+});
+
+test('Soul Eater has one owner-only row alongside Bleach, with its own bookmark key', () => {
+  const list = withSeries([], true);
+  assert.deepEqual(list, [bleach, soulEater]);
+  assert.deepEqual(withSeries(list, true), list);
+  assert.deepEqual(withSeries([], false), []);
+  assert.equal(soulEater.key, 'youtube:PLjeiPPKrZDXInfpxjVJ0zm95SYRYxPih1');
+  assert.notEqual(soulEater.key,bleach.key);
+  for (const term of ['soul eater','souleater','ยมทูตแสบ','สายพันธุ์ซ่า','โซลอีทเตอร์','wnd bt ch']) {
+    assert.deepEqual(list.filter(x => matchesTitle(x,term)),[soulEater]);
+  }
+  assert.equal(isSeries({key:soulEater.key}),false);
+  assert.equal(episodeURL(1,false,{videos:['HWL-p1TCtuo']}),null);
+  assert.equal(missingEpisodes(bleach),'');
+  for (const n of [51,109,167]) {
+    assert.equal(adjacentEpisode(bleach,n,1),n+1);
+    assert.equal(adjacentEpisode(bleach,n+1,-1),n);
+  }
+});
+
+test('Keep WND BT CH episode numbers and only permit 41 distinct embedded sources', () => {
+  const show = soulEater;
+  const gaps = [3,6,12,18,22,24,25,26,38,51];
+  const expected = Array.from({length:51}, (_,i)=>i+1).filter(n=>!gaps.includes(n));
+  assert.equal(show.videos.length,51);
+  assert.deepEqual(show.available,expected);
+  assert.equal(missingEpisodes(show),'3, 6, 12, 18, 22, 24–26, 38, 51');
+  assert.equal(new Set(show.videos.filter(Boolean)).size,41);
+  for (const n of expected) {
+    const url = new URL(episodeURL(n,true,show));
+    assert.equal(url.origin,'https://www.youtube-nocookie.com');
+    assert.match(url.pathname,/^\/embed\/[\w-]{11}$/);
+    assert.equal(url.searchParams.get('playsinline'),'1');
+    assert.equal(url.searchParams.has('list'),false);
+    assert.equal(url.pathname,'/embed/'+show.videos[n-1]);
+    assert.equal(bleach.videos.includes(show.videos[n-1]),false);
+  }
+  for (const [n,id] of [[1,'HWL-p1TCtuo'],[4,'Ws5YflYIITU'],[23,'9DL0wzd_GpA'],[27,'hPekFwc2sWE'],[50,'pL2WylGcoXg']]) {
+    assert.equal(show.videos[n-1],id);
+  }
+  for (const n of [...gaps,0,52,NaN,-1,null,'2']) {
+    assert.equal(episodeURL(n,true,show),null);
+    assert.equal(adjacentEpisode(show,n,1),null);
+  }
+});
+
+test('Previous and next skip every missing episode in both directions and stop at endpoints', () => {
+  const order=soulEater.available;
+  for (const [i,n] of order.entries()) {
+    assert.equal(adjacentEpisode(soulEater,n,1),order[i+1] ?? null);
+    assert.equal(adjacentEpisode(soulEater,n,-1),order[i-1] ?? null);
+  }
+  assert.equal(adjacentEpisode(soulEater,23,1),27);
+  assert.equal(adjacentEpisode(soulEater,50,1),null);
+  assert.equal(adjacentEpisode(soulEater,1,-1),null);
 });

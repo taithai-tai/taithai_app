@@ -3,7 +3,7 @@ import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
 import { journal, follow, episode, parseMark } from './journey.js';
-import { bindSeries, bleach, withSeries, matchesTitle } from './series.js';
+import { bindSeries, isSeries, withSeries, matchesTitle } from './series.js';
 import { installTracks } from './tracks.js';
 import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL, playerCode, playerURL, newWebFilm } from './drive.js';
 
@@ -174,14 +174,14 @@ function showMatches(){
   if(!q || dead || !owner || !logbook)return;
   const pool=catalog();
   const candidates=withSeries([...pool,...logbook.recent(pool).filter(x=>x.reselect)], true);
-  matches=candidates.filter(x=>x===bleach ? matchesTitle(x,q) : title(x).toLowerCase().includes(q)).slice(0,6);
+  matches=candidates.filter(x=>isSeries(x) ? matchesTitle(x,q) : title(x).toLowerCase().includes(q)).slice(0,6);
   $('query').setAttribute('aria-expanded','true');
   $('suggestions').hidden=false;
   if(!matches.length)$('suggestions').textContent=t('ไม่พบเรื่องนี้','No matching titles');
   matches.forEach((x,i)=>{
     const el=document.createElement('button');
     el.id='match-'+i;el.type='button';el.setAttribute('role','option');el.tabIndex=-1;
-    const when=x===bleach ? 0 : positionOf(x);
+    const when=isSeries(x) ? 0 : positionOf(x);
     el.textContent=title(x)+(when?' · '+clock(when):'');
     el.onmousedown=e=>e.preventDefault();
     el.onclick=()=>openMatch(x);
@@ -220,7 +220,7 @@ function displayShelf() {
   const entries=withSeries(library, Boolean(owner && !dead));
   const rows=entries.filter(x=>{
     if(!matchesTitle(x,needle))return false;
-    if(x===bleach)return filter==='all'||filter==='series';
+    if(isSeries(x))return filter==='all'||filter==='series';
     if(filter==='all')return true;
     if(filter==='watched')return progress(x).status==='done';
     return (episode(x.name).kind==='ep')===(filter==='series');
@@ -487,9 +487,9 @@ function paired(item) {
 function playItem(item,automatic=false) {
   if(!automatic)advanced.clear();
   if (!owner || dead || !item) return;
-  if(item===bleach){
+  if(isSeries(item)){
     if(current){release();render();}
-    series.open();
+    series.open(item);
     return;
   }
   if(item.reselect){
@@ -526,7 +526,7 @@ function placePoster(host,film,feature=false) {
   host.prepend(img);
 }
 function createRow(item,recent=false) {
-  if(item===bleach)return series.card(()=>playItem(bleach));
+  if(isSeries(item))return series.card(item,()=>playItem(item));
   const row = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';

@@ -1,4 +1,4 @@
-// Ordered public video IDs from Ani-One Thai Dub. Only the private room loads this module.
+// Public video IDs by episode, starting with Ani-One Thai Dub. Only the private room loads this module.
 // Keep the original card key and absolute episode numbers so existing bookmarks still work.
 function season(number, first, playlist, ids) {
   return Object.freeze({ number, first, last:first+ids.length-1, playlist, ids:Object.freeze(ids) });
@@ -62,21 +62,69 @@ const seasons = Object.freeze([
   ])
 ]);
 
-export const bleach = Object.freeze({
-  key: 'youtube:PLcPoqjZsEFNQ',
-  name: 'บลีช เทพมรณะ [พากย์ไทย]',
-  seasons,
-  videos: Object.freeze(seasons.flatMap(s => s.ids))
-});
-
-export function seasonOf(n) {
-  if (!Number.isInteger(n)) return undefined;
-  return seasons.find(s => n >= s.first && n <= s.last);
+function defineSeries(details, seasons) {
+  const videos = Object.freeze(seasons.flatMap(s => s.ids));
+  const available = Object.freeze(videos.flatMap((id, i) => id ? [i + 1] : []));
+  return Object.freeze({...details, seasons:Object.freeze(seasons), videos, available});
 }
 
-export function episodeURL(number, play = false) {
-  if (!Number.isInteger(number) || number < 1 || number > bleach.videos.length) return null;
-  const id = bleach.videos[number - 1];
+export const bleach = defineSeries({
+  key: 'youtube:PLcPoqjZsEFNQ',
+  name: 'บลีช เทพมรณะ [พากย์ไทย]',
+  title: 'บลีช เทพมรณะ', english: 'BLEACH',
+  cardId: 'bleachCard', channel: 'Ani-One', extra: 'bleach', dubbed: true
+}, seasons);
+
+// WND BT CH. Preserve the numbers on the clips, including the unavailable last slot.
+// These nulls represent gaps in the visible playlist, not guesses at hidden video IDs.
+const soulPlaylist = 'PLjeiPPKrZDXInfpxjVJ0zm95SYRYxPih1';
+export const soulEater = defineSeries({
+  key: 'youtube:' + soulPlaylist,
+  name: 'Soul Eater ยมทูตแสบสายพันธุ์ซ่า',
+  title: 'Soul Eater ยมทูตแสบสายพันธุ์ซ่า', english: 'Soul Eater',
+  cardId: 'soulEaterCard', channel: 'WND BT CH', extra: 'souleater โซลอีทเตอร์ โซลอีตเตอร์'
+}, [season(1, 1, soulPlaylist, [
+  'HWL-p1TCtuo', 'beRRYAtcW9w', null, 'Ws5YflYIITU', 'PpRalPVbVz8',
+  null, 'vudG9EvXnMM', 'wR9mu1lgSLk', 'GZqib36szio', 'peMkt24Gmcw',
+  '29i0a2iPpPs', null, 'O3e5aYx3eQQ', '2CpQ21HYkA4', 'ly5zLTO3098',
+  'TkKfUiA4nOY', 'W9dZt9nFR2Y', null, 'vZe-lJzgoys', 'o5XIMNc2ZBM',
+  'xwKb9K1EvZ4', null, '9DL0wzd_GpA', null, null,
+  null, 'hPekFwc2sWE', 'AsG6ww2Ta_s', '-FxnFZ2Qse8', '-8MTI91yJNA',
+  'kuFn1LT1_WY', 'AlSucJ7_imU', 'GzEN0beTl1M', 'KgAgjs36GWc', 'If-i9CuVmU4',
+  'XoAGQrWl2cY', 'UOEvIkzQB8Q', null, '5KcDEfhAGvQ', '7qkQPRFz2SQ',
+  'dThyqNM-tNo', 'bErn3dq34jY', '4C333JAL6uk', 'p5pDRqsC2r8', 'Bjok557Uewk',
+  'OiZPZNL86dU', 'SD3igfwb2Wg', 'NXzokbnkUs4', 'GGSSGaqoVjc', 'pL2WylGcoXg',
+  null
+])]);
+
+const shows = [bleach, soulEater];
+export const isSeries = item => shows.includes(item);
+
+export function seasonOf(n, show = bleach) {
+  if (!Number.isInteger(n) || !isSeries(show)) return undefined;
+  return show.seasons.find(s => n >= s.first && n <= s.last);
+}
+
+export function adjacentEpisode(show, n, step) {
+  if (!isSeries(show) || (step !== 1 && step !== -1)) return null;
+  const i = show.available.indexOf(n);
+  return i < 0 ? null : show.available[i + step] ?? null;
+}
+
+export function missingEpisodes(show) {
+  const ranges = [];
+  for (let i = 0; i < show.videos.length; i++) {
+    if (show.videos[i]) continue;
+    const first = i + 1;
+    while (i + 1 < show.videos.length && !show.videos[i + 1]) i++;
+    ranges.push(first === i + 1 ? String(first) : first + '–' + (i + 1));
+  }
+  return ranges.join(', ');
+}
+
+export function episodeURL(number, play = false, show = bleach) {
+  if (!isSeries(show) || !Number.isInteger(number) || number < 1 || number > show.videos.length) return null;
+  const id = show.videos[number - 1];
   if (!/^[\w-]{11}$/.test(id)) return null;
   const url = new URL('https://www.youtube-nocookie.com/embed/' + id);
   url.searchParams.set('playsinline', '1');
@@ -87,12 +135,12 @@ export function episodeURL(number, play = false) {
 
 // Treat the series as one library entry. Individual episodes stay out of the file queue.
 export function withSeries(rows, enabled) {
-  if (!enabled || rows.some(item => item.key === bleach.key)) return rows;
-  return [bleach, ...rows];
+  if (!enabled) return rows;
+  return [...shows, ...rows.filter(row => !shows.some(show => show.key === row.key))];
 }
 
 export function matchesTitle(item, query) {
-  const name = item === bleach ? item.name + ' bleach ani-one youtube' : item.name;
+  const name = isSeries(item) ? [item.name, item.extra, item.channel, 'youtube'].join(' ') : item.name;
   return name.toLowerCase().includes(query);
 }
 
@@ -100,41 +148,45 @@ export function bindSeries({ $, t, getOwner }) {
   const modal = $('seriesDialog');
   const list = $('episodeGrid');
   const host = $('episodePlayer');
-  const count = bleach.videos.length;
+  const gaps = $('episodeGaps');
+  let show = null;
   const picker = $('seasonPicker');
   let selected = 0, browsing = null;
   const label = n => t('ตอนที่ ', 'Episode ') + n;
-  const storageKey = uid => 'taiflix:last-episode:' + uid + ':' + bleach.key;
+  const storageKey = uid => 'taiflix:last-episode:' + uid + ':' + show.key;
+  const title = item => t(item.title, item.english);
+  const dub = () => t('พากย์ไทย', 'Thai dub');
 
   function last(uid) {
     try {
       const n = Number(localStorage.getItem(storageKey(uid)));
-      if (episodeURL(n)) return n;
+      if (episodeURL(n, false, show)) return n;
     } catch { /* Choosing an episode does not depend on storage access. */ }
-    return 1;
+    return show.available[0];
   }
 
-  function card(open) {
+  function card(item, open) {
     const row = document.createElement('li');
     row.className = 'posterRow seriesRow';
     const button = document.createElement('button');
     button.className = 'card';
     button.type = 'button';
-    button.id = 'bleachCard';
+    button.id = item.cardId;
     button.setAttribute('aria-haspopup', 'dialog');
     button.onclick = open;
     const art = document.createElement('span');
     art.className = 'cover';
     art.setAttribute('aria-hidden','true');
     const mark = document.createElement('b');
-    mark.textContent = 'BLEACH';
+    mark.textContent = item.english.toUpperCase();
     const source = document.createElement('small');
     source.textContent = 'YouTube';
     art.append(mark,source,$('watch').querySelector('svg').cloneNode(true));
     const name = document.createElement('strong');
-    name.textContent = t('บลีช เทพมรณะ','BLEACH');
+    name.textContent = title(item);
     const meta = document.createElement('small');
-    meta.textContent = t('พากย์ไทย · '+count+' ตอน','Thai dub · '+count+' episodes');
+    const count = item.available.length;
+    meta.textContent = (item.dubbed ? dub() : item.channel) + ' · ' + count + t(' ตอน', ' episodes');
     button.setAttribute('aria-label', name.textContent+' · '+meta.textContent+' · YouTube');
     button.append(art,name,meta);
     row.append(button);
@@ -146,6 +198,11 @@ export function bindSeries({ $, t, getOwner }) {
     list.replaceChildren();
     picker.replaceChildren();
     browsing = null;
+    show = null;
+    $('seriesTitle').textContent = '';
+    $('seriesSource').textContent = '';
+    gaps.hidden = true;
+    gaps.textContent = '';
     $('episodeNumber').textContent = '';
     selected = 0;
   }
@@ -158,20 +215,23 @@ export function bindSeries({ $, t, getOwner }) {
 
   // Browsing a different season changes only the list. Keep the player and bookmark intact.
   function browse(s) {
-    if (!s || !modal.open || !getOwner()) return;
+    if (!show || !s || !modal.open || !getOwner()) return;
     if (s !== browsing) {
       browsing = s;
-      list.replaceChildren(...s.ids.map((_, i) => {
+      list.replaceChildren(...s.ids.map((id, i) => {
         const n = s.first + i;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.value = String(n);
         btn.textContent = btn.value.padStart(2,'0');
-        btn.setAttribute('aria-label',label(n));
+        btn.disabled = !id;
+        const unavailable = t('ไม่มีในเพลย์ลิสต์', 'Missing from playlist');
+        btn.setAttribute('aria-label',id ? label(n) : label(n) + ' · ' + unavailable);
+        if (!id) btn.title = unavailable;
         return btn;
       }));
     }
-    const playing = seasonOf(selected);
+    const playing = seasonOf(selected, show);
     for (const btn of picker.children) {
       btn.setAttribute('aria-pressed', String(Number(btn.value) === s.number));
       btn.toggleAttribute('data-playing', Number(btn.value) === playing?.number);
@@ -187,38 +247,51 @@ export function bindSeries({ $, t, getOwner }) {
 
   function select(n, play = true) {
     const uid = getOwner();
-    const url = episodeURL(n, play);
+    const url = episodeURL(n, play, show);
     if (!uid || !url || !modal.open || n === selected) return;
     selected = n;
     const frame = document.createElement('iframe');
-    frame.title = bleach.name + ' · ' + label(n) + ' · YouTube';
+    frame.title = show.name + ' · ' + label(n) + ' · YouTube';
     frame.allowFullscreen = true;
     frame.allow = "autoplay; encrypted-media; picture-in-picture; camera 'none'; microphone 'none'; geolocation 'none'";
     // Identify the embedding site to YouTube without sending the private path or query.
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = url;
     host.replaceChildren(frame);
-    $('episodeNumber').textContent = label(n) + ' / ' + count;
-    $('episodePrev').disabled = n === 1;
-    $('episodeNext').disabled = n === count;
-    browse(seasonOf(n));
+    $('episodeNumber').textContent = label(n) + (gaps.hidden ? ' / ' + show.videos.length : '');
+    for (const step of [-1, 1]) {
+      const btn = $(step === 1 ? 'episodeNext' : 'episodePrev');
+      const target = adjacentEpisode(show, n, step);
+      const direction = step === 1 ? t('ตอนถัดไป', 'Next episode') : t('ตอนก่อนหน้า', 'Previous episode');
+      btn.disabled = target === null;
+      btn.title = target === null ? direction : direction + ' · ' + label(target);
+      btn.setAttribute('aria-label',btn.title);
+      btn.onclick = () => select(target);
+    }
+    browse(seasonOf(n, show));
     if (play) {
       try { localStorage.setItem(storageKey(uid), String(n)); } catch { /* Session only. */ }
     }
   }
-  $('episodePrev').onclick = () => select(selected - 1);
-  $('episodeNext').onclick = () => select(selected + 1);
   list.onclick = e => {
     const btn = e.target.closest('button');
     if (btn) select(Number(btn.value));
   };
 
-  function open() {
+  function open(item) {
     const uid = getOwner();
-    if (!uid || modal.open) return;
+    if (!uid || modal.open || !isSeries(item)) return;
     clear();
+    show = item;
+    $('seriesTitle').textContent = title(show);
+    const info = show.dubbed ? dub() : show.available.length + t(' ตอน', ' episodes');
+    $('seriesSource').textContent = [show.channel, info, 'YouTube'].join(' · ');
+    const missing = missingEpisodes(show);
+    gaps.hidden = !missing;
+    if (missing) gaps.textContent = t('ไม่มีในเพลย์ลิสต์ ', 'Missing from playlist ') + missing;
+    picker.hidden = show.seasons.length < 2;
     picker.setAttribute('aria-label',t('เลือกซีซัน','Choose season'));
-    picker.replaceChildren(...seasons.map(s => {
+    if (!picker.hidden) picker.replaceChildren(...show.seasons.map(s => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.value = String(s.number);
@@ -232,8 +305,6 @@ export function bindSeries({ $, t, getOwner }) {
       return btn;
     }));
     $('seriesClose').setAttribute('aria-label', t('ปิดเครื่องเล่น','Close player'));
-    $('episodePrev').setAttribute('aria-label', t('ตอนก่อนหน้า','Previous episode'));
-    $('episodeNext').setAttribute('aria-label', t('ตอนถัดไป','Next episode'));
     modal.showModal();
     select(last(uid), false);
   }
