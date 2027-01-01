@@ -140,64 +140,7 @@ function updateArrows(){
 $('rail').onscroll=updateArrows;
 window.addEventListener('resize',updateArrows);
 for (const [key,dir] of [['prev',-1],['next',1]]) {
-  $(key+'Slide').onclick=()=>{
-    const pool=picks(), i=pool.findIndex(x=>x.key===highlight?.key);
-    if(!pool.length)return;
-    highlight=pool[(i+dir+pool.length)%pool.length];render();
-  };
   $(key+'Rail').onclick=()=>$('rail').scrollBy({left:dir*$('rail').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-}
-// Same interaction as Home. Choose once to preview, choose again to play.
-let firstChoice=0;
-function choices(pool,index){
-  $('pickGuide').textContent=pool.length?t('เลือกเรื่องเพื่อดูรายละเอียด กดซ้ำเพื่อเล่น','Select a title to preview it. Select again to play.')
-    :t('เปิดไฟล์ในเครื่อง หรือเพิ่มลิงก์ไว้ในคลังของคุณ','Open a file or add a video link to your library.');
-  $('seeAll').hidden=!pool.length;
-  $('firstLink').hidden=!!pool.length;
-  $('choices').replaceChildren();
-  if(index<firstChoice || index>=firstChoice+3 || firstChoice+3>pool.length)
-    firstChoice=Math.max(0,Math.min(pool.length-3,Math.floor(index/3)*3));
-  const offset=firstChoice;
-  for(const item of pool.slice(offset,offset+3)){
-    const row=document.createElement('button');
-    row.type='button';
-    row.setAttribute('aria-pressed',String(item.key===highlight?.key));
-    row.title=title(item);
-    const icon=document.createElement('span'), label=document.createElement('span');
-    icon.className='tile';
-    const pos=positionOf(item), part=episode(item.name);
-    const kind=part.kind==='ep'?t('ตอน ','Episode ')+part.n:part.kind==='part'?t('ภาค ','Part ')+part.n:t('ภาพยนตร์','Film');
-    const path=part.kind==='ep'
-      ? 'M4 5h16q1 0 1 1v11H3V6q0-1 1-1ZM8 21h8M10 8l5 3-5 3Z'
-      : 'M3 4h18v16H3ZM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10';
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('class','ico');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-    const line=document.createElementNS(svg.namespaceURI,'path');
-    line.setAttribute('d',path);svg.append(line);icon.append(svg);
-    const name=document.createElement('strong'), summary=document.createElement('small');
-    name.textContent=title(item);
-    summary.textContent=pos?t('ดูต่อ ','Resume ')+clock(pos):progress(item).status==='done'?t('ดูจบแล้ว','Watched'):kind;
-    label.append(name,summary);
-    if(part.kind!=='single'){
-      const short=document.createElement('strong'), code=document.createElement('small');
-      short.className=code.className='compact';
-      const full=title(item).replace(/[._]+/g,' ');
-      short.textContent=full.toLowerCase().startsWith(part.series)?full.slice(0,part.series.length):part.series;
-      code.textContent=part.kind==='ep' && part.season>1?'S'+part.season+' · '+kind:kind;
-      label.append(short,code);
-    }
-    const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
-    row.append(icon,label,arrow);
-    row.onclick=()=>{
-      if(current || dead)return;
-      if(item.key===highlight?.key)return playItem(item);
-      highlight=item;render();
-      $('choices').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-    };
-    $('choices').append(row);
-  }
-  $('billboard').dataset.scene=String(highlight?sceneOf(highlight):0);
-  $('billboard').querySelector('.sky').dataset.scene=$('billboard').dataset.scene;
 }
 function sceneOf(item){
   return Array.from(episode(item.name).series).reduce((n,x)=>n+x.codePointAt(0),0)%4;
@@ -207,10 +150,14 @@ $('billboard').addEventListener('touchstart',e=>{
   swipe=e.touches.length===1?e.touches[0]:null;
 },{passive:true});
 $('billboard').addEventListener('touchend',e=>{
-  if(!swipe || current || dead || $('carousel').hidden)return;
+  if(!swipe || current || dead)return;
   const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
   swipe=null;
-  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy))$(dx<0?'nextSlide':'prevSlide').click();
+  if(Math.abs(dx)<=55 || Math.abs(dx)<=2*Math.abs(dy))return;
+  const pool=picks(), i=pool.findIndex(x=>x.key===highlight?.key);
+  if(pool.length<2 || i<0)return;
+  highlight=pool[(i+(dx<0?1:-1)+pool.length)%pool.length];
+  render();
 },{passive:true});
 let matches=[], cursor=-1;
 function hideMatches(){
@@ -257,14 +204,11 @@ $('query').onkeydown=e=>{
 document.addEventListener('pointerdown',e=>{if(!$('quick').contains(e.target)){hideMatches();$('quick').classList.remove('expanded')}});
 document.addEventListener('focusin',e=>{if(!$('quick').contains(e.target)){hideMatches();$('quick').classList.remove('expanded')}});
 function displayShelf() {
-  const pool=picks(), index=pool.findIndex(x=>x.key===highlight?.key);
-  if(!current)choices(pool,index);
-  $('carousel').hidden=pool.length<2;
-  $('slideNo').textContent=(index+1)+' / '+pool.length;
-  for(const key of ['Slide','Rail']) {
-    $('prev'+key).setAttribute('aria-label',t('ก่อนหน้า','Previous'));
-    $('next'+key).setAttribute('aria-label',t('ถัดไป','Next'));
-  }
+  const scene=String(highlight?sceneOf(highlight):0);
+  $('billboard').dataset.scene=scene;
+  $('billboard').querySelector('.sky').dataset.scene=scene;
+  $('prevRail').setAttribute('aria-label',t('ก่อนหน้า','Previous'));
+  $('nextRail').setAttribute('aria-label',t('ถัดไป','Next'));
   $('featureTime').replaceChildren();
   meter($('featureTime'),paired(highlight)||highlight);
   placePoster($('wash'),highlight);
@@ -519,7 +463,7 @@ function lock(reason = 'locked') {
   libraryLoaded = false;
   library = []; storageRows=[]; synced=null; incoming=highlight=null;
   $('tabs').hidden = true;
-  $('quick').hidden=true;$('query').value='';hideMatches();$('choices').replaceChildren();
+  $('quick').hidden=true;$('query').value='';hideMatches();
   $('dialog').close();
   $('confirmClose').close();
   clearFields();
@@ -649,7 +593,7 @@ function queueRow(item,index) {
       render();
       const rows=$('list').children;
       const target=rows[Math.min(slot,rows.length-1)]?.firstElementChild;
-      (target || ($('queueFind').hidden ? $('local') : $('queueFind'))).focus();
+      (target || ($('queueFind').hidden ? $('quickOpen') : $('queueFind'))).focus();
     };
     row.append(remove);
   }
@@ -703,9 +647,6 @@ function render() {
   $('keep').disabled=!libraryLoaded;
   $('formats').hidden=!!highlight;
   $('watch').hidden=!highlight;
-  $('local').classList.toggle('primary',!highlight);
-  $('local').hidden=!!highlight?.drive && !highlight.linkOnly && !copy;
-  $('playCopy').hidden=!highlight?.drive || !!highlight.linkOnly || !!copy;
   $('toStream').hidden=!current?.copyOf;
   $('more').hidden=!highlight || !!canPin;
   $('hint').hidden=!canPin;
@@ -864,7 +805,7 @@ $('clear').onclick=()=>{
 $('confirmClose').onclose=()=>{
   if (!dead && owner && $('confirmClose').returnValue==='yes') {
     closeQueue();
-    ($('watch').hidden ? $('local') : $('watch')).focus();
+    ($('watch').hidden ? $('quickOpen') : $('watch')).focus();
   }
 };
 $('wide').onclick=()=>{
@@ -913,7 +854,7 @@ window.addEventListener('hashchange',()=>{
   }
 });
 $('home').onclick=$('return').onclick=goHome;
-$('seeAll').onclick=$('browse').onclick=()=>{
+$('browse').onclick=()=>{
   filter='all';
   $('find').hidden=true; $('find').value=''; render();
   ($('shelf').hidden ? document.querySelector('.sources') : $('shelf')).scrollIntoView({block:'start'});

@@ -47,45 +47,28 @@
   <section id="empty">
     <div class="headline">
       <h1><span data-en="Movie night">หนังเรื่องโปรด</span> <span class="hi" data-en="on taiflix">บน taiflix</span></h1>
-      <p id="pickGuide"></p>
     </div>
-    <div class="spotlight">
-      <div class="picker">
-        <div class="pickHead"><span data-en="Your picks">เลือกเรื่องที่อยากดู</span>
-          <div id="carousel" hidden>
-            <button type="button" id="prevSlide">‹</button><span id="slideNo" aria-live="polite"></span><button type="button" id="nextSlide">›</button>
+    <div class="preview">
+      <div class="device">
+        <div class="bezel">
+          <div class="marquee" id="billboard">
+            <div class="sky" aria-hidden="true"><div id="wash"></div></div>
+            <button type="button" id="featurePoster" hidden></button>
+            <div class="cap"><b>taiflix</b><span id="category"></span></div>
+            <div class="caption"><h2 id="feature"></h2><div id="featureTime"></div></div>
           </div>
         </div>
-        <div id="choices"></div>
-        <div class="chooseActions">
-          <button id="seeAll" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-en="Browse all">ดูทั้งหมด</span></button>
-          <button id="firstLink" class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add link">เพิ่มลิงก์</span></button>
-          <button class="add" id="local" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดไฟล์หนัง</span></button>
-          <button id="playCopy" type="button" hidden class="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดไฟล์หนัง</span></button>
+        <div class="stand"></div>
+      </div>
+      <div class="intro">
+        <div class="description"><strong id="pickedName"></strong><p id="meta"></p><small id="formats">MP4 · MOV · M4V · WebM</small></div>
+        <div class="actions">
+          <button id="more" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><span data-en="Details">รายละเอียด</span></button>
+          <button type="button" id="pin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Save to library">เพิ่มเข้าคลัง</span></button>
+          <button id="watch" class="primary" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span></span></button>
         </div>
       </div>
-      <div class="preview">
-        <div class="device">
-          <div class="bezel">
-            <div class="marquee" id="billboard">
-              <div class="sky" aria-hidden="true"><div id="wash"></div></div>
-              <button type="button" id="featurePoster" hidden></button>
-              <div class="cap"><b>taiflix</b><span id="category"></span></div>
-              <div class="caption"><h2 id="feature"></h2><div id="featureTime"></div></div>
-            </div>
-          </div>
-          <div class="stand"></div>
-        </div>
-        <div class="intro">
-          <div class="description"><strong id="pickedName"></strong><p id="meta"></p><small id="formats">MP4 · MOV · M4V · WebM</small></div>
-          <div class="actions">
-            <button id="more" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><span data-en="Details">รายละเอียด</span></button>
-            <button type="button" id="pin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Save to library">เพิ่มเข้าคลัง</span></button>
-            <button id="watch" class="primary" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span></span></button>
-          </div>
-        </div>
-        <p id="hint" hidden></p>
-      </div>
+      <p id="hint" hidden></p>
     </div>
   </section>
   <section id="continue" hidden>
