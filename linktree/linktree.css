@@ -672,13 +672,13 @@ body .profile-view[data-theme=monogram]:not([data-custom-background]) .profile-i
   content: "";
   display: block;
   width: calc(100% + 36px);
-  height: 116px;
+  height: calc(var(--horizon-height, 116px) + var(--horizon-extension, 20px));
   flex: none;
-  margin: -20px -18px -47px;
+  margin: -20px -18px calc(-47px - var(--horizon-extension, 20px));
   background: url(/linktree/horizon.svg) center/cover;
-  /* Fade the landscape into the card without tinting the avatar or either theme. */
-  --horizon-fade: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / .92) 52%,
-    rgb(0 0 0 / .68) 65%, rgb(0 0 0 / .32) 79%, rgb(0 0 0 / .07) 91%, transparent 100%);
+  /* Extend the fade behind the avatar without moving the profile content. */
+  --horizon-fade: linear-gradient(to bottom, #000 49%, rgb(0 0 0 / .92) 59%,
+    rgb(0 0 0 / .68) 70%, rgb(0 0 0 / .32) 82%, rgb(0 0 0 / .07) 92%, transparent 100%);
   -webkit-mask-image: var(--horizon-fade);
   mask-image: var(--horizon-fade);
 }
@@ -698,8 +698,11 @@ body .public-state{border-radius:22px;background:var(--surface);color:var(--ink)
 .studio .preview-stage .profile-name{font-size:23px}
 .studio .preview-stage .profile-avatar{width:65px}
 .studio .preview-stage .profile-link{min-height:52px;padding:8px;gap:6px}
-.studio .preview-stage .profile-identity:before{height:90px!important}
-.studio .preview-stage .profile-identity{padding-bottom:15px}
+.studio .preview-stage .profile-identity {
+  --horizon-height: 90px;
+  --horizon-extension: 16px;
+  padding-bottom: 15px;
+}
 @media(max-width:768px){.studio .preview-panel{position:static}.studio .editor-panel,.studio .editor-footer{padding:15px}.studio .workspace-heading{display:flex}.studio .workspace-heading>div{display:block}#full{font-size:14px;padding-inline:10px}.studio .editor-top{padding:9px}.studio .editor-tabs button{font-size:14px}.studio .workspace{padding-top:14px}.studio .workspace-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:370px){.studio .editor-tabs .icon,.studio #full .icon{display:none}.studio .studio-brand strong{font-size:14px}.studio .workspace-heading h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
