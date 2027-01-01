@@ -2,6 +2,7 @@ import { auth, subscribeAuth, refreshOwnerAppSession } from '/firebase-auth.js';
 import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
+import { journal, follow, episode, parseMark } from './journey.js';
 import { installTracks } from './tracks.js';
 import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL, playerCode, playerURL, newWebFilm } from './drive.js';
 
@@ -15,6 +16,7 @@ const language = () => document.documentElement.lang === 'th';
 const t = (th,en) => language() ? th : en;
 const title = item => item.drive ? item.name : item.name.replace(/\.(mp4|webm|mov|m4v)$/i,'') || item.name;
 const messages = {
+  unmatched:['ไฟล์นี้ไม่ตรงกับเรื่องที่เลือก ลองเลือกไฟล์เดิมอีกครั้ง','That file does not match. Select the original video to resume.'],
   posterSaved:['บันทึกโปสเตอร์แล้ว','Poster saved.'],
   saved:['เพิ่มเข้าคลังแล้ว เปิดได้จากอุปกรณ์ที่ใช้บัญชีเดียวกัน','Saved to your library for devices signed in to this account.'],
   removed:['นำลิงก์ออกจากคลังแล้ว','Link removed from your library.'],
@@ -63,11 +65,354 @@ function streamOptions(drive, external) {
 }
 const tracks=installTracks({video,button:$('tracks'),language,notice});
 const stillOwner = uid => !dead && owner?.uid === uid && auth.currentUser?.uid === uid && isAppOwner(auth.currentUser);
+const advanced=new Set();
+let logbook=null, filter='all', cancelAuto=false, state='', wanted='', metadataReady=false;
+function syncState(value) {
+  state=value;
+  $('historyState').hidden=!value || value==='ok';
+  $('historyState').textContent=value==='memory'
+    ? t('เบราว์เซอร์ปิดการเก็บประวัติในเครื่อง','Device history is unavailable in this browser.')
+    : value==='full'?t('พื้นที่บัญชีสำหรับการซิงก์เต็ม ประวัติยังอยู่ในเครื่อง','Account sync is full. Keeping history on this device.')
+    : value==='limited'?t('ซิงก์เฉพาะรายการล่าสุดที่มีพื้นที่พอ ประวัติที่เหลืออยู่ในเครื่อง','Only the newest records fit in account storage. Older entries stay on this device.')
+    : value==='offline'?t('ซิงก์ไม่ได้ชั่วคราว เก็บเวลาในเบราว์เซอร์นี้ก่อน','Sync unavailable. Keeping progress in this browser for now.'):'';
+}
+const progress=item=>item && logbook ? logbook.get(item) : {};
+function positionOf(item) {
+  const record=progress(item);
+  if(record.status) return record.status==='seen'?record.time:0;
+  return item && !item.drive ? savedTime(item.key) : 0;
+}
+function catalog() {
+  return Array.from(new Map([...library,...queue].map(x=>[x.key,x])).values());
+}
+// Older releases saved only a position keyed to an account and its file.
+function recentItems(pool){
+  if(!logbook)return [];
+  const recent=logbook.recent(pool);
+  for(const item of pool){
+    if(!item.drive && !progress(item).status && savedTime(item.key)>0)recent.push(item);
+  }
+  return recent;
+}
+function picks() {
+  const pool=catalog();
+  const recent=recentItems(pool).filter(x=>!x.reselect);
+  const ranked=[...(incoming?[keyed(incoming)]:[]),...recent,...pool];
+  return Array.from(new Map(ranked.map(x=>[x.key,x])).values());
+}
+function meter(host,item) {
+  const {status,total}=progress(item);
+  const seconds=positionOf(item), length=total || item?.seconds;
+  if(!seconds || !length || status==='done')return;
+  const bar=document.createElement('progress');
+  bar.className='meter';bar.max=length;bar.value=seconds;
+  bar.setAttribute('aria-label',clock(seconds)+' / '+clock(length));
+  host.append(bar);
+}
+function forget(item) {
+  if(!logbook||dead||current)return;
+  if(!item.drive && !item.reselect)saveTime(item.key,0,1,true);
+  logbook.put(item,{time:0,total:0,status:'clear'},true);
+  combine();render();
+  ($('rail').querySelector('button')||$('home')).focus();
+}
+function renderRecent() {
+  const recent=current?[]:recentItems(catalog());
+  $('continue').hidden=!recent.length;
+  $('rail').replaceChildren(...recent.map(x=>{
+    const row=createRow(x,true);
+    const remove=document.createElement('button');
+    remove.type='button';remove.textContent='×';remove.className='removeMark';
+    remove.title=t('เอาออกจากดูต่อ ','Remove from Continue watching ')+title(x);
+    remove.setAttribute('aria-label',remove.title);
+    remove.onclick=()=>forget(x);row.append(remove);
+    return row;
+  }));
+  updateArrows();
+}
+function updateArrows(){
+  const rail=$('rail');
+  const limit=rail.scrollWidth-rail.clientWidth;
+  $('prevRail').parentNode.hidden=limit<3;
+  $('prevRail').disabled=rail.scrollLeft<2;
+  $('nextRail').disabled=rail.scrollLeft>=limit-2;
+}
+$('rail').onscroll=updateArrows;
+window.addEventListener('resize',updateArrows);
+for (const [key,dir] of [['prev',-1],['next',1]]) {
+  $(key+'Slide').onclick=()=>{
+    const pool=picks(), i=pool.findIndex(x=>x.key===highlight?.key);
+    if(!pool.length)return;
+    highlight=pool[(i+dir+pool.length)%pool.length];render();
+  };
+  $(key+'Rail').onclick=()=>$('rail').scrollBy({left:dir*$('rail').clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+// Same interaction as Home. Choose once to preview, choose again to play.
+let firstChoice=0;
+function choices(pool,index){
+  $('pickGuide').textContent=pool.length?t('เลือกเรื่องเพื่อดูรายละเอียด กดซ้ำเพื่อเล่น','Select a title to preview it. Select again to play.')
+    :t('เปิดไฟล์ในเครื่อง หรือเพิ่มลิงก์ไว้ในคลังของคุณ','Open a file or add a video link to your library.');
+  $('seeAll').hidden=!pool.length;
+  $('firstLink').hidden=!!pool.length;
+  $('choices').replaceChildren();
+  if(index<firstChoice || index>=firstChoice+3 || firstChoice+3>pool.length)
+    firstChoice=Math.max(0,Math.min(pool.length-3,Math.floor(index/3)*3));
+  const offset=firstChoice;
+  for(const item of pool.slice(offset,offset+3)){
+    const row=document.createElement('button');
+    row.type='button';
+    row.setAttribute('aria-pressed',String(item.key===highlight?.key));
+    row.title=title(item);
+    const icon=document.createElement('span'), label=document.createElement('span');
+    icon.className='tile';
+    const pos=positionOf(item), part=episode(item.name);
+    const kind=part.kind==='ep'?t('ตอน ','Episode ')+part.n:part.kind==='part'?t('ภาค ','Part ')+part.n:t('ภาพยนตร์','Film');
+    const path=part.kind==='ep'
+      ? 'M4 5h16q1 0 1 1v11H3V6q0-1 1-1ZM8 21h8M10 8l5 3-5 3Z'
+      : 'M3 4h18v16H3ZM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10';
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','ico');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const line=document.createElementNS(svg.namespaceURI,'path');
+    line.setAttribute('d',path);svg.append(line);icon.append(svg);
+    const name=document.createElement('strong'), summary=document.createElement('small');
+    name.textContent=title(item);
+    summary.textContent=pos?t('ดูต่อ ','Resume ')+clock(pos):progress(item).status==='done'?t('ดูจบแล้ว','Watched'):kind;
+    label.append(name,summary);
+    if(part.kind!=='single'){
+      const short=document.createElement('strong'), code=document.createElement('small');
+      short.className=code.className='compact';
+      const full=title(item).replace(/[._]+/g,' ');
+      short.textContent=full.toLowerCase().startsWith(part.series)?full.slice(0,part.series.length):part.series;
+      code.textContent=part.kind==='ep' && part.season>1?'S'+part.season+' · '+kind:kind;
+      label.append(short,code);
+    }
+    const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    row.append(icon,label,arrow);
+    row.onclick=()=>{
+      if(current || dead)return;
+      if(item.key===highlight?.key)return playItem(item);
+      highlight=item;render();
+      $('choices').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    };
+    $('choices').append(row);
+  }
+  $('billboard').dataset.scene=String(highlight?sceneOf(highlight):0);
+  $('billboard').querySelector('.sky').dataset.scene=$('billboard').dataset.scene;
+}
+function sceneOf(item){
+  return Array.from(episode(item.name).series).reduce((n,x)=>n+x.codePointAt(0),0)%4;
+}
+let swipe=null;
+$('billboard').addEventListener('touchstart',e=>{
+  swipe=e.touches.length===1?e.touches[0]:null;
+},{passive:true});
+$('billboard').addEventListener('touchend',e=>{
+  if(!swipe || current || dead || $('carousel').hidden)return;
+  const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
+  swipe=null;
+  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy))$(dx<0?'nextSlide':'prevSlide').click();
+},{passive:true});
+let matches=[], cursor=-1;
+function hideMatches(){
+  matches=[];cursor=-1;
+  $('query').removeAttribute('aria-activedescendant');
+  $('query').setAttribute('aria-expanded','false');
+  $('suggestions').hidden=true;$('suggestions').replaceChildren();
+}
+function showMatches(){
+  hideMatches();
+  const q=$('query').value.trim().toLowerCase();
+  if(!q || dead || !owner || !logbook)return;
+  const pool=catalog();
+  matches=[...pool,...logbook.recent(pool).filter(x=>x.reselect)].filter(x=>title(x).toLowerCase().includes(q)).slice(0,6);
+  $('query').setAttribute('aria-expanded','true');
+  $('suggestions').hidden=false;
+  if(!matches.length)$('suggestions').textContent=t('ไม่พบเรื่องนี้','No matching titles');
+  matches.forEach((x,i)=>{
+    const el=document.createElement('button');
+    el.id='match-'+i;el.type='button';el.setAttribute('role','option');el.tabIndex=-1;
+    const when=positionOf(x);
+    el.textContent=title(x)+(when?' · '+clock(when):'');
+    el.onmousedown=e=>e.preventDefault();
+    el.onclick=()=>openMatch(x);
+    $('suggestions').append(el);
+  });
+}
+function openMatch(x){
+  hideMatches();$('quick').classList.remove('expanded');$('query').value='';$('query').blur();
+  playItem(x);
+}
+$('query').oninput=$('query').onfocus=showMatches;
+$('query').onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){hideMatches();$('quick').classList.remove('expanded');$('query').blur();return}
+  if(!matches.length)return;
+  if(e.key==='Enter'){e.preventDefault();openMatch(matches[Math.max(cursor,0)]);return}
+  if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  cursor=cursor===-1?(e.key==='ArrowUp'?matches.length-1:0):(cursor+(e.key==='ArrowUp'?-1:1)+matches.length)%matches.length;
+  $('query').setAttribute('aria-activedescendant','match-'+cursor);
+  [...$('suggestions').children].forEach((el,i)=>el.setAttribute('aria-selected',String(cursor===i)));
+};
+document.addEventListener('pointerdown',e=>{if(!$('quick').contains(e.target)){hideMatches();$('quick').classList.remove('expanded')}});
+document.addEventListener('focusin',e=>{if(!$('quick').contains(e.target)){hideMatches();$('quick').classList.remove('expanded')}});
+function displayShelf() {
+  const pool=picks(), index=pool.findIndex(x=>x.key===highlight?.key);
+  if(!current)choices(pool,index);
+  $('carousel').hidden=pool.length<2;
+  $('slideNo').textContent=(index+1)+' / '+pool.length;
+  for(const key of ['Slide','Rail']) {
+    $('prev'+key).setAttribute('aria-label',t('ก่อนหน้า','Previous'));
+    $('next'+key).setAttribute('aria-label',t('ถัดไป','Next'));
+  }
+  $('featureTime').replaceChildren();
+  meter($('featureTime'),paired(highlight)||highlight);
+  placePoster($('wash'),highlight);
+  renderRecent();
+  const needle=$('find').value.trim().toLowerCase();
+  const rows=library.filter(x=>{
+    if(!x.name.toLowerCase().includes(needle))return false;
+    if(filter==='all')return true;
+    if(filter==='watched')return progress(x).status==='done';
+    return (episode(x.name).kind==='ep')===(filter==='series');
+  });
+  $('filters').hidden=!library.length;
+  for(const el of $('filters').children)el.setAttribute('aria-pressed',String(el.dataset.filter===filter));
+  $('library').replaceChildren(...rows.map(x=>createRow(x)));
+  $('nothing').hidden=(!needle && filter==='all') || rows.length>0;
+  syncState(state);
+}
+$('filters').onclick=e=>{
+  const button=e.target.closest('[data-filter]');
+  if(button){filter=button.dataset.filter;displayShelf()}
+};
+function successor() {
+  if(!current || !logbook)return null;
+  return follow(current,queue,library,progress(current).next,logbook.idOf);
+}
+function nextLabel(candidate) {
+  return candidate?.kind==='ep'?t('ตอนถัดไป','Next episode'):
+    candidate?.kind==='part'?t('ภาคถัดไป','Next part'):t('เรื่องถัดไป','Up next');
+}
+function introRange() {
+  const {start,end}=progress(current);
+  if(end!=null && end>=0)return [start,end];
+  return [0,video.duration>75?60:0];
+}
+function canAdvance(next){
+  return !!next && !next.item.drive && next.kind!=='queue' && !advanced.has(next.item.key);
+}
+function playbackTools() {
+  const next=successor(), drive=current?.drive;
+  $('next').hidden=!next;
+  $('next').textContent=next ? nextLabel(next)+'  ›' : '';
+  $('next').title=next?title(next.item):'';
+  $('auto').checked=!!logbook?.auto;
+  $('auto').disabled=!!drive || !!next?.item.drive || next?.kind==='queue';
+  $('auto').nextElementSibling.textContent=next?.item.drive?t('กดเปิดตอนถัดไปด้วยตัวเอง','Open the next player manually'):
+    next?.kind==='queue'?t('เลือกตอนถัดไปเพื่อเล่นต่ออัตโนมัติ','Choose the next episode for autoplay'):
+    t('เล่นต่ออัตโนมัติ','Autoplay next');
+  $('auto').closest('label').hidden=!!drive;
+  $('setMark').textContent=drive?t('จดเวลา / เลือกตอน','Bookmark / Next'):t('ตั้งอินโทรและตอนถัดไป','Intro & next');
+  const when=positionOf(current);
+  $('markNote').textContent=!current ? '' : drive && when
+    ? t('เลื่อนไปที่ ','Seek to ')+clock(when)
+    : next ? t('ต่อด้วย ','Up next · ')+title(next.item) : drive ? t('จดเวลาก่อนออกจากเครื่องเล่นนี้','Save your time before leaving this player'):'';
+  $('dismissMark').setAttribute('aria-label',t('ปิด','Close'));
+  overlays();
+}
+function overlays() {
+  const active=!!current && !current.drive && metadataReady && Number.isFinite(video.duration);
+  const [start,end]=introRange();
+  const skip=active && end>start && end<video.duration && video.currentTime>=start && video.currentTime<end;
+  $('skip').hidden=!skip;
+  if(skip)$('skip').textContent=t('ข้ามอินโทร','Skip intro')+'  '+clock(end)+'  ›';
+  const remaining=video.duration-video.currentTime;
+  const next=active && !skip && remaining<=Math.min(10,video.duration*.25) && remaining>0 && !cancelAuto && $('auto').checked && successor();
+  $('countdown').hidden=!canAdvance(next);
+  if(!$('countdown').hidden)$('playSoon').textContent=nextLabel(next)+' · '+Math.ceil(remaining)+t(' วิ','s')+'  ›';
+}
+$('auto').onchange=()=>{if(logbook)logbook.auto=$('auto').checked;cancelAuto=false;overlays()};
+$('skip').onclick=()=>{if(!$('skip').hidden)video.currentTime=introRange()[1]};
+$('stay').onclick=()=>{cancelAuto=true;overlays()};
+function advance(automatic=false) {
+  const next=successor();
+  if(!next || !current || dead || !owner || document.querySelector('dialog[open]'))return;
+  if(automatic && (current.drive || !canAdvance(next) || cancelAuto || !$('auto').checked))return;
+  if(automatic){
+    advanced.add(current.key);
+    if(advanced.has(next.item.key))return;
+  }
+  playItem(next.item,automatic);
+}
+$('next').onclick=$('playSoon').onclick=()=>advance();
+let resumeAfterMark=null;
+$('marks').onclose=()=>{
+  const resume=resumeAfterMark;resumeAfterMark=null;
+  if(resume && resume===current && !dead && !document.hidden)video.play().catch(()=>{});
+};
+$('useTime').onclick=()=>{
+  if(!current || current.drive || !metadataReady)return;
+  $('introEnd').value=clock(video.currentTime);
+  $('markError').textContent='';
+};
+$('setMark').onclick=()=>{
+  if(!current||!logbook||dead)return;
+  const r=progress(current);
+  $('markName').textContent=title(current);
+  resumeAfterMark=!current.drive && !video.paused?current:null;
+  if(resumeAfterMark)video.pause();
+  $('useTime').disabled=!metadataReady || video.currentTime<1 || video.currentTime>=video.duration;
+  $('useTime').textContent=t('ใช้เวลาปัจจุบันเป็นจุดจบอินโทร','End intro here')+' · '+clock(video.currentTime);
+  $('manual').hidden=!current.drive;
+  $('introTools').hidden=!!current.drive;
+  $('markAt').value=clock(r.time||0);
+  $('finished').checked=r.status==='done';
+  $('markError').textContent='';
+  const [start,end]=introRange();
+  $('introStart').value=clock(start);$('introEnd').value=clock(end);
+  const choice=$('followChoice');
+  const auto=follow(current,queue,library);
+  choice.replaceChildren(new Option(t('อัตโนมัติ','Automatic')+(auto?' · '+title(auto.item):''),''),
+    new Option(t('หยุดเมื่อจบ','Stop at end'),'stop'));
+  for(const x of catalog()){
+    const id=logbook.idOf(x);
+    if(id && x.key!==current.key && !(current.copyOf&&current.copyOf===x.id))
+      choice.add(new Option(title(x),id));
+  }
+  if(r.next && ![...choice.options].some(x=>x.value===r.next))
+    choice.add(new Option(t('ยังไม่ได้เปิดไฟล์ถัดไป','Next file unavailable'),r.next));
+  choice.value=r.next||'';
+  $('marks').showModal();
+};
+$('dismissMark').onclick=()=>$('marks').close();
+$('markForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!current || !logbook || dead)return;
+  const patch={next:$('followChoice').value};
+  if(current.drive){
+    const time=parseMark($('markAt').value), total=Math.floor(current.seconds||0);
+    const done=$('finished').checked;
+    if(!done && (time<0 || (total && time>=total))){
+      $('markError').textContent=t('ตรวจเวลาที่จด เช่น 08:30 และต้องสั้นกว่าความยาวหนัง','Check the time, e.g. 08:30. It must be before the end.');return;
+    }
+    Object.assign(patch,{time:done?0:time,total,status:done?'done':time?'seen':'open'});
+  }else{
+    const start=parseMark($('introStart').value),end=parseMark($('introEnd').value);
+    if(start<0 || end<0 || ((start||end) && (start>=end || end>=video.duration))){
+      $('markError').textContent=t('ใส่เวลาเริ่มก่อนเวลาจบ และจบก่อนหนังสิ้นสุด เช่น 00:10 ถึง 01:15','Enter a valid range within this video, e.g. 00:10 to 01:15.');return;
+    }
+    Object.assign(patch,{start,end});
+  }
+  logbook.put(current,patch,true);
+  $('marks').close();render();
+};
+
 function info(item) {
   const parts = [item.drive ? webName(item) || 'Google Drive' : item.file ? t('ในเครื่อง','Device') : t('คลังออนไลน์','Online')];
   if (item.seconds) parts.push(clock(item.seconds));
   if (item.size && !webName(item)) parts.push(item.size>=1e9 ? (item.size/1e9).toFixed(2)+' GB' : Math.max(0.1,Math.round(item.size/1e5)/10)+' MB');
-  const when = !item.drive && savedTime(item.key);
+  const when = positionOf(item);
   if (when) parts.push(t('ดูต่อ ','Resume ')+clock(when));
   return parts.join('   ·   ');
 }
@@ -76,13 +421,30 @@ function listed(film) { return film && library.some(row=>row.key===film.key); }
 function combine() {
   library=[...(synced?.rows() || []).map(keyed),...storageRows];
   if (incoming && listed(keyed(incoming))) incoming=null;
-  highlight=(incoming && keyed(incoming)) || library[0] || queue[0] || null;
+  const recent=recentItems(catalog()).find(x=>!x.reselect && positionOf(x));
+  highlight=(incoming && keyed(incoming)) || recent || library[0] || queue[0] || null;
+  if(logbook){
+    const book=logbook;
+    void book.register(picks()).then(()=>{if(book===logbook&&!dead)playbackTools()});
+  }
 }
 function translate() {
   document.querySelectorAll('[data-en]').forEach(el => {
     el.dataset.th ??= el.textContent;
     el.textContent = language() ? el.dataset.th : el.dataset.en;
   });
+  if(!$('suggestions').hidden)hideMatches();
+  $('query').placeholder=t('ค้นหาหนังหรือซีรีส์','Search films or series');
+  $('query').setAttribute('aria-label',$('query').placeholder);
+  $('tabs').setAttribute('aria-label',t('เมนู taiflix','taiflix navigation'));
+  for(const button of $('tabs').children){
+    const label=button.querySelector('span').textContent;
+    button.title=label;button.setAttribute('aria-label',label);
+  }
+  const settings=document.querySelector('.settings-shortcut');
+  settings.title=t('ตั้งค่าเว็บไซต์','Website settings');
+  settings.setAttribute('aria-label',settings.title);
+  document.querySelector('.avatar').setAttribute('aria-label',t('บัญชีเจ้าของ','Owner account'));
   $('lang').setAttribute('aria-label', t('เปลี่ยนเป็นภาษาอังกฤษ','Switch to Thai'));
   $('find').placeholder = t('ค้นหาหนัง','Search films');
   $('queueFind').placeholder = t('ค้นหาในคิว','Search queue');
@@ -94,16 +456,31 @@ function translate() {
   if (dead) $('checking').textContent = t(...messages[message]);
   else { notice(message); render(); }
 }
-$('lang').onclick = () => window.TaithaiPreferences.set({ language: language() ? 'en' : 'th' });
+$('lang').onclick = event => {
+  if(event.target.closest('span[lang]')?.lang===document.documentElement.lang)return;
+  const motion=window.TaithaiMotion;
+  motion?.finishAppearance();
+  const next=language()?'en':'th';
+  const apply=()=>window.TaithaiPreferences.set({language:next});
+  if(motion)motion.changeLanguage(apply);else apply();
+};
 window.addEventListener('taithai:preferences',translate);
 
 function save() {
-  if (current && !current.drive && video.readyState >= 1 && !video.error)
-    saveTime(current.key, video.currentTime, video.duration, video.ended);
+  if (!logbook || !current || current.drive || !metadataReady || video.readyState<1 ||
+    !Number.isFinite(video.duration) || video.duration<=0 || video.error || !stillOwner(owner?.uid))return;
+  const done=video.ended || video.currentTime>=video.duration-Math.min(.25,video.duration*.01);
+  const time=Math.floor(video.currentTime),total=Math.ceil(video.duration);
+  if(!done && !time && (progress(current).status!=='seen' || video.seeking))return;
+  saveTime(current.key,video.currentTime,video.duration,done);
+  logbook.put(current,{time:done?0:time,total,status:done?'done':time?'seen':'clear'});
 }
 function release() {
   ++playback;
   save();
+  if(current)void logbook?.flush();
+  metadataReady=false;cancelAuto=false;
+  $('marks').close();
   current = null;
   useBackup=false;
   video.pause();
@@ -124,19 +501,25 @@ function closeQueue() {
   queue = [];
   combine();
   $('files').value = $('find').value = $('queueFind').value = $('captions').value = '';
-  $('auto').checked=false;
+  $('auto').checked=!!logbook?.auto;
   notice('');
   render();
 }
 function lock(reason = 'locked') {
   if (dead) return;
   dead = true;
+  advanced.clear();
+  logbook?.close();logbook=null;state='';filter='all';wanted='';
+  resumeAfterMark=null;$('useTime').textContent='';
+  $('marks').close();$('markName').textContent='';$('followChoice').replaceChildren();
+  $('markForm').reset();$('markError').textContent='';$('skip').textContent=$('playSoon').textContent='';
   generation++;
   main.hidden = true;
   owner = null;
   libraryLoaded = false;
   library = []; storageRows=[]; synced=null; incoming=highlight=null;
   $('tabs').hidden = true;
+  $('quick').hidden=true;$('query').value='';hideMatches();$('choices').replaceChildren();
   $('dialog').close();
   $('confirmClose').close();
   clearFields();
@@ -151,8 +534,17 @@ function lock(reason = 'locked') {
 function paired(item) {
   return item?.drive && !webName(item) && queue.find(row=>row.copyOf===item.id);
 }
-function playItem(item) {
+function playItem(item,automatic=false) {
+  if(!automatic)advanced.clear();
   if (!owner || dead || !item) return;
+  if(item.reselect){
+    sidecar=false;wanted=logbook.idOf(item);$('files').click();return;
+  }
+  if(item.drive && !logbook.idOf(item)){
+    const stamp=playback;
+    void logbook.register([item]).then(()=>{if(!dead && stamp===playback)playItem(item)});
+    return;
+  }
   item=paired(item) || item;
   if (!queue.some(x=>x.key===item.key)) queue.push(item);
   choose(queue.find(x=>x.key===item.key),true);
@@ -178,15 +570,18 @@ function placePoster(host,film,feature=false) {
   img.src=url;
   host.prepend(img);
 }
-function createRow(item) {
+function createRow(item,recent=false) {
   const row = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
   button.className='card';
   const art = document.createElement('div');
   art.className='cover';
+  if(!posterURL(item.poster)){
+    art.dataset.scene=String(sceneOf(item));
+  }
   const source = document.createElement('small');
-  source.textContent = item.drive ? (webName(item) ? 'WEB' : 'DRIVE') : item.file ? t('ในเครื่อง','LOCAL') : 'CLOUD';
+  source.textContent = item.drive ? (webName(item) ? 'WEB' : 'DRIVE') : (item.file||item.reselect) ? t('ในเครื่อง','LOCAL') : 'CLOUD';
   const icon = $('watch').querySelector('svg').cloneNode(true);
   art.append(source,icon);
   if (posterURL(item.poster)) {
@@ -202,11 +597,16 @@ function createRow(item) {
     if (year) label.textContent=title(item).slice(0,year.index);
     hint.textContent=[year?.[1],item.seconds ? clock(item.seconds) : webName(item)||'Google Drive'].filter(Boolean).join(' · ');
   }
+  const pos=positionOf(item),record=progress(item);
+  if(record.status==='done')hint.textContent=t('✓ ดูจบแล้ว','✓ Watched');
+  else if(pos || recent)hint.textContent=[item.reselect?t('เลือกไฟล์เดิม','Reopen file'):item.drive?t('เปิดเครื่องเล่น','Open player'):t('ดูต่อ','Resume'),
+    pos?clock(pos)+(record.total?' / '+clock(record.total):''):''].filter(Boolean).join(' · ');
+  meter(art,item);
   if (current?.key === item.key || (item.drive && current?.copyOf===item.id)) button.setAttribute('aria-current','true');
   button.append(art,label,hint);
   button.onclick = () => playItem(item);
   row.append(button);
-  if (item.drive) {
+  if (item.drive && !recent) {
     const detail=document.createElement('button');
     detail.className='details'; detail.type='button'; detail.textContent='•••';
     detail.setAttribute('aria-label',t('รายละเอียด ','Details ')+title(item));
@@ -225,7 +625,7 @@ function queueRow(item,index) {
   label.textContent=title(item);
   const playing=item===current;
   const kind=item.drive ? (webName(item) || 'Google Drive') : item.name.split('.').pop().toUpperCase();
-  const when=!item.drive && savedTime(item.key);
+  const when=positionOf(item);
   const state=playing ? t('เรื่องปัจจุบัน','Current') : when ? t('ดูต่อ ','Resume ')+clock(when) : item.drive ? '' : item.file ? t('ในเครื่อง','Device') : t('ออนไลน์','Online');
   const size=item.size ? (item.size>=1e9 ? (item.size/1e9).toFixed(2)+' GB' : Math.max(0.1,Math.round(item.size/104857.6)/10)+' MB') : '';
   hint.textContent=[state,kind,size].filter(Boolean).join(' · ');
@@ -257,6 +657,7 @@ function queueRow(item,index) {
 }
 
 function timeLeft() {
+  overlays();
   $('remaining').textContent=current && !current.drive && Number.isFinite(video.duration) && video.readyState
     ? t('เหลือ ','Remaining ')+clock(video.duration-video.currentTime) : '';
 }
@@ -277,26 +678,25 @@ function render() {
   $('shelf').hidden = !libraryLoaded && !library.length && $('find').hidden;
   $('noCloud').hidden = Boolean(library.length) || !$('find').hidden || Boolean(incoming);
   if (incoming && !library.length && $('find').hidden) $('shelf').hidden=true;
-  $('next').hidden = i<0 || i>=queue.length-1;
+  playbackTools();
   $('count').textContent = queue.length ? '('+queue.length+')' : '';
   if (!current) main.classList.remove('wide');
   $('wide').textContent=main.classList.contains('wide') ? t('แสดงคิว','Show queue') : t('ขยายจอ','Wide view');
   $('wide').setAttribute('aria-pressed',String(main.classList.contains('wide')));
-  $('auto').disabled=queue.length<2 || drive;
-  $('auto').closest('label').hidden=drive;
+
   timeLeft();
   renderQueue();
-  const search=$('find').value.trim().toLowerCase();
-  $('library').replaceChildren(...library.filter(x=>x.name.toLowerCase().includes(search)).map(createRow));
-  $('nothing').hidden = !search || !!$('library').childElementCount;
+  displayShelf();
   placePoster($('featurePoster'),highlight,true);
   $('featurePoster').setAttribute('aria-label',highlight ? t('เล่น ','Play ')+title(highlight) : '');
   const year=highlight && /\s+\(((?:19|20)\d\d)\)$/.exec(title(highlight));
   $('feature').textContent= highlight ? (year ? title(highlight).slice(0,year.index) : title(highlight)) : t('คืนนี้ดูอะไรดี','Movie night');
-  $('category').textContent= highlight ? t('หนังของฉัน','MY MOVIES') : 'TAIFLIX  /  CINEMA';
+  $('pickedName').textContent=highlight?title(highlight):t('เริ่มดูหนัง','Start watching');
+  $('category').textContent= highlight ? (positionOf(highlight)?t('ดูต่อ','CONTINUE WATCHING'):
+    episode(highlight.name).kind==='ep'?t('ซีรีส์ของฉัน','MY SERIES'):t('หนังของฉัน','MY MOVIES')) : 'TAIFLIX  /  CINEMA';
   const copy=paired(highlight);
   $('meta').textContent= highlight ? (year?year[1]+'   ·   ':'')+info(copy || highlight) : t('เลือกได้หลายเรื่อง หรือเปิดไฟล์เดิมเพื่อดูต่อ','Queue several films or reopen a file to resume.');
-  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && savedTime((copy || highlight).key) ? t('ดูต่อ','Resume') : playLabel(highlight)) : t('เพิ่มลิงก์','Add link');
+  $('watch').querySelector('span').textContent=highlight ? ((copy || !highlight.drive) && positionOf(copy||highlight) ? t('ดูต่อ','Resume') : playLabel(highlight)) : t('เพิ่มลิงก์','Add link');
   const canPin=highlight?.drive && !listed(highlight);
   $('pin').hidden=!canPin;
   $('pin').disabled=!libraryLoaded;
@@ -322,7 +722,7 @@ function render() {
   $('keep').hidden=!drive || listed(current);
   if (current) {
     $('title').textContent=title(current);
-    $('position').textContent=(drive ? (external ? provider : 'Google Drive')+'   ·   ' : current.file ? t('ไฟล์ในเครื่อง   ·   ','On device   ·   ') : '') + t('เรื่องที่ ','FILM ') + (i+1) + ' / ' + queue.length;
+    $('position').textContent=(drive ? (external ? provider : 'Google Drive')+'   ·   ' : current.file ? t('ไฟล์ในเครื่อง   ·   ','On device   ·   ') : '') + t('คิวที่ ','QUEUE ') + (i+1) + ' / ' + queue.length;
   }
 }
 function choose(item, play, backup=false) {
@@ -343,6 +743,8 @@ function choose(item, play, backup=false) {
   notice('');
   render();
   if (item.drive) {
+    if(!progress(item).status || progress(item).status==='clear')
+      logbook.put(item,{status:'open',time:0,total:Math.floor(item.seconds||0)});
     const viewer=document.createElement('iframe');
     viewer.title=title(item);
     viewer.allowFullscreen=true;
@@ -375,8 +777,9 @@ function choose(item, play, backup=false) {
     }
     tracks.refresh();
     timeLeft();
-    const when = savedTime(item.key);
+    const when = positionOf(item);
     if (when && when < video.duration) video.currentTime = when;
+    metadataReady=true;overlays();
     video.playbackRate = Number($('speed').value);
   };
   video.onerror = () => {
@@ -391,7 +794,7 @@ function choose(item, play, backup=false) {
 }
 
 let sidecar=false;
-async function add(files,external=false) {
+async function add(files,external=false,required='') {
   const session = owner, epoch = queueGeneration;
   if (dead || !session) return;
   const valid = files.filter(f => f.size > 0 && /\.(mp4|webm|mov|m4v)$/i.test(f.name));
@@ -402,6 +805,9 @@ async function add(files,external=false) {
     return item;
   }));
   if (dead || session.uid !== owner?.uid || epoch !== queueGeneration) return;
+  if(required && !items.some(item=>logbook.idOf(item)===required))return notice('unmatched');
+  if(required)items.sort((a,b)=>Number(logbook.idOf(b)===required)-Number(logbook.idOf(a)===required));
+  advanced.clear();
   const before = queue.length;
   for (const item of items) {
     const match=matchCopy(item.file,library);
@@ -426,12 +832,14 @@ async function add(files,external=false) {
   if (valid.length !== files.length) notice('invalid');
 }
 document.querySelectorAll('.add').forEach(button => button.onclick = () => {
-  if (!dead && owner) { sidecar=false; $('files').click(); }
+  if (!dead && owner) { sidecar=false;wanted=''; $('files').click(); }
 });
+$('files').oncancel=()=>{wanted='';sidecar=false};
 $('files').onchange = e => {
   const files = Array.from(e.target.files);
   e.target.value = '';
-  if (files.length) void add(files,sidecar);
+  if (files.length) void add(files,sidecar,wanted);
+  wanted='';
   sidecar=false;
 };
 document.addEventListener('dragover',e => { e.preventDefault(); if (owner) main.classList.add('drag'); });
@@ -479,7 +887,7 @@ $('captions').onchange=e=>{
 };
 video.addEventListener('timeupdate',timeLeft);
 video.addEventListener('durationchange',timeLeft);
-$('next').onclick = () => choose(queue[queue.indexOf(current) + 1],true);
+
 $('speed').onchange = () => { video.playbackRate = Number($('speed').value); };
 function seek(amount) {
   if (current && Number.isFinite(video.duration)) video.currentTime = Math.max(0, Math.min(video.currentTime + amount, video.duration));
@@ -505,11 +913,16 @@ window.addEventListener('hashchange',()=>{
   }
 });
 $('home').onclick=$('return').onclick=goHome;
-$('browse').onclick=()=>{
+$('seeAll').onclick=$('browse').onclick=()=>{
+  filter='all';
   $('find').hidden=true; $('find').value=''; render();
   ($('shelf').hidden ? document.querySelector('.sources') : $('shelf')).scrollIntoView({block:'start'});
 };
 $('search').onclick=()=>{
+  if(!current){
+    $('quick').classList.add('expanded');window.scrollTo({top:0});$('query').focus();return;
+  }
+  filter='all';
   $('find').hidden=false; render();
   $('shelf').scrollIntoView({block:'start'}); $('find').focus({preventScroll:true});
 };
@@ -677,7 +1090,7 @@ function show(mode,film) {
       if (listed(keyed(item))) {dlg.close();playItem(library.find(x=>x.id===item.id));return;}
       void persist(item);
     } else if (pin||remove) void persist(film,remove);
-    else if (audio) {dlg.close(); sidecar=true; $('files').click();}
+    else if (audio) {dlg.close(); sidecar=true; wanted=''; $('files').click();}
     else {dlg.close();playItem(film);}
   };
   if (!dlg.open) dlg.showModal();
@@ -690,11 +1103,9 @@ video.addEventListener('timeupdate', () => {
 for (const event of ['pause','ended','seeked']) video.addEventListener(event,save);
 // Embedded players do not expose an ended event. Opening another site requires a click.
 video.addEventListener('ended',()=>{
-  const index=queue.indexOf(current);
-  const next=queue[index+1];
-  if (dead || !owner || index<0 || current.drive || !video.ended || !$('auto').checked ||
-      !next || next.drive || document.querySelector('dialog[open]')) return;
-  choose(next,true);
+  if(!video.ended || !current || current.drive)return;
+  void logbook?.flush();
+  advance(true);
 });
 document.addEventListener('keydown',e => {
   if (!current || current.drive || document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,select,textarea,button,a,[contenteditable]')) return;
@@ -718,7 +1129,8 @@ async function check(user = auth.currentUser) {
     if (response.status !== 204) return lock(response.status === 403 ? 'locked' : 'checkFailed');
     if (owner) {owner=user;return;}
     owner=user;
-    $('gate').hidden=true; main.hidden=false; $('tabs').hidden=false;
+    logbook=journal(user.uid,stillOwner,syncState);
+    $('gate').hidden=true; main.hidden=false; $('tabs').hidden=false;$('quick').hidden=false;
     libraryLoaded=false;
     combine();render();
     const fetchLibrary=async()=>{
@@ -741,8 +1153,16 @@ async function check(user = auth.currentUser) {
         if (!dead) notice('private');
       }
     };
-    await Promise.all([fetchLibrary(),fetchDrive()]);
-    if (!dead && epoch===generation) {libraryLoaded=true;combine();render();}
+    const loadHistory=async()=>{
+      try {await logbook.refresh(await getBackendClient())}
+      catch {if(!dead)syncState('offline')}
+    };
+    await Promise.all([fetchLibrary(),fetchDrive(),loadHistory()]);
+    if (!dead && epoch===generation) {
+      await logbook.register([...(synced?.rows()||[]).map(keyed),...picks()]);
+      if(dead || epoch!==generation)return;
+      libraryLoaded=true;combine();render();
+    }
   } catch { lock('checkFailed'); }
   finally { pending = false; }
 }
@@ -750,8 +1170,12 @@ translate();
 subscribeAuth(user => { void check(user); });
 window.setInterval(() => { if (owner) void check(); }, 90000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+  if (document.hidden) {save();void logbook?.flush();}
   else if (owner) void check();
 });
-window.addEventListener('pagehide',() => lock());
+window.addEventListener('online',()=>{if(owner)void logbook?.flush()});
+video.addEventListener('pause',()=>{
+  if(current && !current.drive && !video.seeking)void logbook?.flush();
+});
+window.addEventListener('pagehide',() => {save();lock()});
 window.addEventListener('pageshow',e => { if (e.persisted) window.location.reload(); });

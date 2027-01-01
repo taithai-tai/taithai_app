@@ -9,24 +9,32 @@
   <script src="/assets/site-preferences.js"></script>
   <link rel="stylesheet" href="/assets/ui-base.css">
   <link rel="stylesheet" href="/assets/ui-cinema.css">
-  <link rel="stylesheet" href="/taiflix/room.css?player=3">
+  <link rel="stylesheet" href="/assets/site-motion.css">
+  <link rel="stylesheet" href="/taiflix/room.css?player=4">
   <link rel="stylesheet" href="/taiflix/tracks.css">
   <script type="module" src="/assets/site-motion.js"></script>
   <script type="module" src="/assets/ui-controls.js"></script>
-  <script type="module" src="/taiflix/room.js?player=3"></script>
+  <script type="module" src="/taiflix/room.js?player=4"></script>
 </head>
 <body class="screening">
 <header class="top">
-  <a class="brand" href="/" title="Taithai.app" aria-label="taiflix · Taithai.app"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ffb974"/><path d="M7 10h17M15 10l-4 17m10-11 8 5-10 5Z" stroke="#251616" stroke-width="2.6" stroke-linejoin="round" fill="none"/></svg><span>tai<b>flix</b></span></a>
+  <a class="brand" href="/" aria-label="Taithai.app"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="3" y="5" width="44" height="42" rx="13" fill="#777"/><rect x="1" y="1" width="44" height="42" rx="13" fill="#fff" stroke="#171717"/><path d="M16 11v16q0 6 7 6h1M10 18h14" fill="none" stroke="#131313" stroke-width="5.5" stroke-linecap="round"/><circle cx="33" cy="32" r="3.5" fill="#131313"/></svg><span>Taithai<b>.app</b></span></a>
+  <div class="quick" id="quick" hidden>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17 22 22M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg>
+    <input id="query" type="search" maxlength="100" autocomplete="off" aria-controls="suggestions" aria-expanded="false" role="combobox" aria-autocomplete="list" aria-haspopup="listbox">
+    <div id="suggestions" role="listbox" hidden></div>
+  </div>
   <nav id="tabs" hidden>
     <button id="home" type="button" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span data-en="Home">หน้าแรก</span></button>
     <button id="browse" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4ZM12 4v16M16 5l4 14"/></svg><span data-en="My library">คลังของฉัน</span></button>
     <button id="search" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17 22 22M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg><span data-en="Search">ค้นหา</span></button>
+    <button class="add" id="quickOpen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดไฟล์หนัง</span></button>
+    <button class="linkDrive" id="quickLink" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add link">เพิ่มลิงก์</span></button>
   </nav>
   <div class="nav-actions">
-    <span class="lock"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg><span data-en="Owner only">เฉพาะเจ้าของ</span></span>
-    <button id="lang" type="button" data-en="ไทย">EN</button>
-    <a class="avatar" href="/account/" aria-label="Account"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20a7 7 0 0 1 14 0M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></a>
+    <a class="avatar" href="/account/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg><span data-en="Owner only">เฉพาะเจ้าของ</span></a>
+    <a class="settings-shortcut" href="/settings/" aria-label="Website settings" title="Website settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m9.5 2-.6 2.5-2.2 1.3-2.5-.7L2 9l1.9 1.8v2.4L2 15l2.2 3.9 2.5-.7 2.2 1.3.6 2.5h5l.6-2.5 2.2-1.3 2.5.7L22 15l-1.9-1.8v-2.4L22 9l-2.2-3.9-2.5.7-2.2-1.3-.6-2.5z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+    <button id="lang" type="button"><span lang="en">EN</span><span lang="th">ไทย</span></button>
   </div>
 </header>
 <section id="gate" role="status"><h1 id="checking" data-en="Verifying your account…">กำลังตรวจสอบบัญชี…</h1>
@@ -36,23 +44,55 @@
 <main hidden>
   <input id="files" type="file" accept="video/mp4,video/webm,video/quicktime,.m4v,.mov,.mp4,.webm" multiple hidden>
   <input id="captions" type="file" accept=".srt,.vtt,text/vtt" hidden>
-  <section class="marquee" id="empty">
-    <div class="sky" aria-hidden="true"></div>
-    <button type="button" id="featurePoster" hidden></button>
-    <div class="intro">
-      <span class="eyebrow"><i></i><span id="category"></span></span>
-      <h1 id="feature"></h1>
-      <p id="meta"></p>
-      <div class="actions">
-        <button id="watch" class="primary" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span></span></button>
-        <button type="button" id="pin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Save to library">เพิ่มเข้าคลัง</span></button>
-        <button class="add" id="local" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดหนังจากเครื่อง</span></button>
-        <button id="more" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><span data-en="Details">รายละเอียด</span></button>
-      </div>
-      <button id="playCopy" type="button" hidden class="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Play a file on this device">เล่นจากไฟล์ในเครื่อง</span></button>
-      <small id="formats">MP4 · MOV · M4V · WebM</small>
-      <p id="hint" hidden></p>
+  <section id="empty">
+    <div class="headline">
+      <h1><span data-en="Movie night">หนังเรื่องโปรด</span> <span class="hi" data-en="on taiflix">บน taiflix</span></h1>
+      <p id="pickGuide"></p>
     </div>
+    <div class="spotlight">
+      <div class="picker">
+        <div class="pickHead"><span data-en="Your picks">เลือกเรื่องที่อยากดู</span>
+          <div id="carousel" hidden>
+            <button type="button" id="prevSlide">‹</button><span id="slideNo" aria-live="polite"></span><button type="button" id="nextSlide">›</button>
+          </div>
+        </div>
+        <div id="choices"></div>
+        <div class="chooseActions">
+          <button id="seeAll" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-en="Browse all">ดูทั้งหมด</span></button>
+          <button id="firstLink" class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add link">เพิ่มลิงก์</span></button>
+          <button class="add" id="local" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดไฟล์หนัง</span></button>
+          <button id="playCopy" type="button" hidden class="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span data-en="Open videos">เปิดไฟล์หนัง</span></button>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="device">
+          <div class="bezel">
+            <div class="marquee" id="billboard">
+              <div class="sky" aria-hidden="true"><div id="wash"></div></div>
+              <button type="button" id="featurePoster" hidden></button>
+              <div class="cap"><b>taiflix</b><span id="category"></span></div>
+              <div class="caption"><h2 id="feature"></h2><div id="featureTime"></div></div>
+            </div>
+          </div>
+          <div class="stand"></div>
+        </div>
+        <div class="intro">
+          <div class="description"><strong id="pickedName"></strong><p id="meta"></p><small id="formats">MP4 · MOV · M4V · WebM</small></div>
+          <div class="actions">
+            <button id="more" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><span data-en="Details">รายละเอียด</span></button>
+            <button type="button" id="pin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Save to library">เพิ่มเข้าคลัง</span></button>
+            <button id="watch" class="primary" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg><span></span></button>
+          </div>
+        </div>
+        <p id="hint" hidden></p>
+      </div>
+    </div>
+  </section>
+  <section id="continue" hidden>
+    <div class="queue-head"><h2 data-en="Continue watching">ดูต่อ</h2>
+      <div class="scrollPair"><button type="button" id="prevRail">‹</button><button type="button" id="nextRail">›</button></div>
+    </div>
+    <ul id="rail"></ul>
   </section>
   <section id="theater" hidden>
     <div class="backline"><button id="return" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back to library">กลับไปที่คลัง</span></button><span id="position"></span><span id="remaining"></span><button type="button" id="wide" aria-pressed="false" data-en="Wide view">ขยายจอ</button></div>
@@ -63,7 +103,14 @@
       </div>
       <a id="openDrive" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-describedby="streamNote"><span></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
-    <div class="frame"><video id="film" controls playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback"></video><div id="viewer" hidden></div></div>
+    <div class="frame"><video id="film" controls playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback"></video><div id="viewer" hidden></div>
+      <button id="skip" hidden type="button"></button>
+      <div id="countdown" hidden><button type="button" id="playSoon"></button><button type="button" id="stay" data-en="Cancel">ยกเลิก</button></div>
+    </div>
+    <div class="playTools">
+      <button type="button" id="setMark"></button><span id="markNote"></span>
+      <button type="button" id="next" hidden></button>
+    </div>
     <div class="now">
       <div class="title-line"><h1 id="title"></h1>
         <button id="tracks" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16q2 0 2 2v10q0 2-2 2h-9l-5 4v-4H4q-2 0-2-2V6q0-2 2-2ZM6 10h12M6 14h6"/></svg><span data-en="Audio & subtitles">เสียงและคำบรรยาย</span></button>
@@ -83,11 +130,12 @@
         <button id="remoteTracks" type="button" data-en="Audio & subtitles">เสียงและคำบรรยาย</button>
         <button id="keep" type="button" data-en="Save to library">เพิ่มเข้าคลัง</button>
       </div>
-      <button id="next" type="button" data-en="Next ›">เรื่องถัดไป ›</button>
+
     </div>
     <p id="help" hidden data-en="If Drive is processing, choose the original video on your device or in a synced folder. It plays here without uploading.">ถ้า Drive ยังประมวลผลอยู่ ให้เลือกไฟล์ต้นฉบับจากเครื่องหรือโฟลเดอร์ที่ซิงก์ไว้ หนังจะเล่นในหน้านี้โดยไม่อัปโหลดซ้ำ</p>
     <p id="playerHelp" hidden data-en="Audio and subtitle options depend on the source player.">เลือกเสียงและซับได้ตามตัวเลือกในเครื่องเล่นของเว็บต้นทาง</p>
   </section>
+  <p id="historyState" hidden role="status"></p>
   <p id="notice" role="status"></p>
   <p id="cloud" role="status" hidden></p>
   <section id="playlist" hidden>
@@ -95,13 +143,19 @@
       <button class="add" type="button" data-en="+ Add videos">＋ เพิ่มหนัง</button>
       <button id="clear" type="button" data-en="Close queue">ปิดคิว</button>
     </div>
-    <label class="auto"><input type="checkbox" id="auto"><span data-en="Autoplay next film">เล่นเรื่องถัดไปอัตโนมัติ</span></label><input type="search" id="queueFind" maxlength="100" placeholder="ค้นหาในคิว" aria-label="ค้นหาในคิว" hidden>
+    <label class="auto"><input type="checkbox" id="auto"><span data-en="Autoplay next">เล่นต่ออัตโนมัติ</span></label><input type="search" id="queueFind" maxlength="100" placeholder="ค้นหาในคิว" aria-label="ค้นหาในคิว" hidden>
     <ul id="list"></ul>
     <p id="queueEmpty" hidden data-en="No matches in this queue">ไม่พบชื่อนี้ในคิว</p>
   </section>
   <section id="shelf" hidden>
     <div class="queue-head"><h2 data-en="My library">คลังของฉัน</h2><button class="linkDrive" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add link">เพิ่มลิงก์</span></button></div>
     <input type="search" id="find" maxlength="100" placeholder="ค้นหาหนัง" aria-label="ค้นหาหนัง" hidden>
+    <div id="filters" hidden>
+      <button type="button" data-filter="all" data-en="All" aria-pressed="true">ทั้งหมด</button>
+      <button type="button" data-filter="series" data-en="Episodes">ซีรีส์</button>
+      <button type="button" data-filter="movies" data-en="Films">ภาพยนตร์</button>
+      <button type="button" data-filter="watched" data-en="Watched">ดูจบแล้ว</button>
+    </div>
     <ul id="library"></ul>
     <p id="noCloud" data-en="Save a link here to watch on your other devices.">เพิ่มลิงก์หนังเพื่อดูจากอุปกรณ์อื่น</p>
   </section>
@@ -114,15 +168,40 @@
     </div>
   </section>
   <dialog id="confirmClose" aria-labelledby="question"><h2 id="question" data-en="Close the entire queue?">ปิดคิวทั้งหมดไหม</h2><p data-en="Your files stay on your device. Reopen them to resume.">ไฟล์ยังอยู่ในเครื่อง เปิดไฟล์เดิมอีกครั้งเพื่อดูต่อได้</p><form method="dialog"><button autofocus value="cancel" data-en="Cancel">ยกเลิก</button><button value="yes" data-en="Close queue">ปิดทั้งคิว</button></form></dialog>
+  <dialog id="marks" aria-labelledby="marksTitle">
+    <form id="markForm">
+      <div class="queue-head"><h2 id="marksTitle" data-en="Playback settings">ตั้งค่าการเล่น</h2><button type="button" id="dismissMark">×</button></div>
+      <strong id="markName"></strong>
+      <div id="manual">
+        <label><span data-en="Save position (mm:ss or h:mm:ss)">จดเวลา (นาที:วินาที หรือ ชั่วโมง:นาที:วินาที)</span>
+          <input id="markAt" placeholder="08:30" maxlength="9" autocomplete="off"></label>
+        <p data-en="The external player keeps its own controls. Seek to your saved time there.">เมื่อต้องการดูต่อ ให้เลื่อนไปยังเวลาที่จดไว้ในเครื่องเล่นต้นทาง</p>
+        <label class="auto"><input id="finished" type="checkbox"><span data-en="Mark as watched">ดูจบแล้ว</span></label>
+      </div>
+      <div id="introTools">
+        <div class="duo">
+          <label><span data-en="Intro starts">เริ่มอินโทร</span><input id="introStart" placeholder="00:00" maxlength="9"></label>
+          <label><span data-en="Intro ends">จบอินโทร</span><input id="introEnd" placeholder="01:00" maxlength="9"></label>
+        </div>
+        <button type="button" id="useTime"></button>
+        <p data-en="Use mm:ss. Skip intro appears during this range. Enter 00:00 for both to hide it.">ใส่นาที:วินาที ปุ่มข้ามอินโทรจะขึ้นในช่วงนี้ ใส่ 00:00 ทั้งคู่เพื่อซ่อนปุ่ม</p>
+      </div>
+      <label><span data-en="Up next">ตอนหรือภาคถัดไป</span><select id="followChoice"></select></label>
+      <p data-en="Autoplay follows consecutive episodes or parts, or the title selected here. Open external players manually.">เล่นต่ออัตโนมัติเฉพาะตอนหรือภาคที่เลขต่อกัน หรือเรื่องที่เลือกไว้ที่นี่ ลิงก์ภายนอกต้องกดเปิดเอง</p>
+      <p id="markError" role="alert"></p>
+      <button class="primary" type="submit" data-en="Save">บันทึก</button>
+    </form>
+  </dialog>
   <footer>
     <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m9 12 2 2 4-5"/></svg>
       <div><strong data-en="Device files stay on this device">ไฟล์จากเครื่องจะไม่ถูกอัปโหลด</strong>
-      <p data-en="Select the same file again to resume in this browser.">เลือกไฟล์เดิมอีกครั้งเพื่อดูต่อในเบราว์เซอร์นี้</p></div>
+      <p data-en="Local titles stay in this browser. Reopen the same file to resume.">ชื่อเรื่องจากเครื่องเก็บในเบราว์เซอร์นี้ เลือกไฟล์เดิมเพื่อดูต่อ</p></div>
     </div>
     <details><summary data-en="Playback tips">วิธีใช้งาน</summary>
       <p data-en="MP4 with H.264 video and AAC audio works on most devices. Playback depends on your browser. Add UTF-8 SRT or VTT subtitles to the current movie.">แนะนำ MP4 ภาพ H.264 เสียง AAC การเล่นขึ้นอยู่กับเบราว์เซอร์ เพิ่มซับ SRT หรือ VTT แบบ UTF-8 ให้เรื่องที่กำลังดูได้</p>
       <p data-en="J / L seek 10 seconds. K toggles playback. Closing the queue releases the files and keeps your position.">กด J หรือ L เพื่อเลื่อน 10 วินาที และ K เพื่อเล่นหรือพัก ปิดคิวเพื่อปล่อยไฟล์โดยเก็บตำแหน่งไว้</p>
       <p data-en="For Drive, use the Google account with file access. For extra soundtracks or subtitles, open the video in the device player.">หนังใน Drive ต้องใช้บัญชี Google ที่มีสิทธิ์ หากต้องการเพิ่มซับหรือเสียงเอง ให้เลือกไฟล์วิดีโอผ่านเครื่องเล่นของ taiflix</p>
+      <p data-en="Your account syncs up to 16 recent playback records using codes and times. For external players, save and seek to a time manually.">บัญชีจะซิงก์ประวัติล่าสุดไม่เกิน 16 รายการด้วยรหัสและเวลา สำหรับเครื่องเล่นภายนอก ให้จดและเลื่อนไปยังเวลาเอง</p>
       <a href="/account/" data-en="My account">บัญชีของฉัน</a>
     </details>
   </footer>
