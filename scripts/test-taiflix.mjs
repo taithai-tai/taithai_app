@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { bleach, episodeURL, withSeries, matchesTitle } from '../taiflix/series.js';
+import { bleach, episodeURL, withSeries, matchesTitle, seasonOf } from '../taiflix/series.js';
 import proxy from '../proxy.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -189,9 +189,9 @@ test('Ani-One is one searchable series, separate from saved films', () => {
   }
 });
 
-test('51 unique dub episodes open in a fixed privacy-enhanced YouTube frame', () => {
-  assert.equal(bleach.videos.length,51);
-  assert.equal(new Set(bleach.videos).size,51);
+test('229 unique dub episodes open in a fixed privacy-enhanced YouTube frame', () => {
+  assert.equal(bleach.videos.length,229);
+  assert.equal(new Set(bleach.videos).size,229);
   for(const [i,video] of bleach.videos.entries()) {
     assert.match(video,/^[\w-]{11}$/);
     const url = new URL(episodeURL(i+1));
@@ -201,10 +201,26 @@ test('51 unique dub episodes open in a fixed privacy-enhanced YouTube frame', ()
     assert.equal(url.searchParams.has('autoplay'),false);
     assert.equal(new URL(episodeURL(i+1,true)).searchParams.get('autoplay'),'1');
   }
-  for(const [ep,id] of [[1,'z_69_Iz1Bqg'],[26,'2mwozb8u2qY'],[51,'ehD8CfzieRE']]) {
+  for(const [ep,id] of [[1,'z_69_Iz1Bqg'],[26,'2mwozb8u2qY'],[51,'ehD8CfzieRE'],[52,'mBXZ81qQG5w'],[109,'NsMTQfos-tE'],[110,'bcs58WtsQbU'],[167,'P4J25X4GmIU'],[168,'SO_PgEJThZk'],[229,'n-DKCGyhcr0']]) {
     assert.equal(new URL(episodeURL(ep)).pathname,'/embed/'+id);
   }
-  for(const invalid of [0,52,-1,1.5,NaN,null,'1','https://example.org/']) {
+  for(const invalid of [0,230,-1,1.5,NaN,null,'1','https://example.org/']) {
     assert.equal(episodeURL(invalid),null);
+    assert.equal(seasonOf(invalid),undefined);
+  }
+});
+
+test('Bleach seasons use continuous episode numbers and the original bookmark key', () => {
+  assert.equal(bleach.key,'youtube:PLcPoqjZsEFNQ');
+  assert.deepEqual(bleach.seasons.map(s => [s.number,s.first,s.last,s.playlist]), [
+    [1,1,51,'PLcPoqjZsEFNQ'],
+    [2,52,109,'PLCk5c6DlYMm4'],
+    [3,110,167,'PLJm2fMKg1xsw'],
+    [4,168,229,'PLEHLTz-OdkEo']
+  ]);
+  for (let n = 1; n <= 229; n++) {
+    const s = seasonOf(n);
+    assert.equal(s.number, n <= 51 ? 1 : n <= 109 ? 2 : n <= 167 ? 3 : 4);
+    assert.equal(s.ids[n - s.first],bleach.videos[n - 1]);
   }
 });

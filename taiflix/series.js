@@ -1,9 +1,10 @@
-// Public video IDs in episode order. Source: https://www.youtube.com/playlist?list=PLcPoqjZsEFNQ
-// Only the private room imports this file. No media files or player resources are stored here.
-export const bleach = Object.freeze({
-  key: 'youtube:PLcPoqjZsEFNQ',
-  name: 'บลีช เทพมรณะ [พากย์ไทย]',
-  videos: Object.freeze([
+// Ordered public video IDs from Ani-One Thai Dub. Only the private room loads this module.
+// Keep the original card key and absolute episode numbers so existing bookmarks still work.
+function season(number, first, playlist, ids) {
+  return Object.freeze({ number, first, last:first+ids.length-1, playlist, ids:Object.freeze(ids) });
+}
+const seasons = Object.freeze([
+  season(1, 1, 'PLcPoqjZsEFNQ', [
     'z_69_Iz1Bqg', 'Jcb97paEk80', 'LWp1kGiYLWg', 'DQjcsg4-__s', 'q7_tubBwm0k',
     'Wr9mv9DrDs4', 'TPgz4Ffyn84', 'IPIG8ujGHYI', 'ejZ9I9rj0cs', 'EoydxiqTD90',
     'ovIsJ5dVFWU', 'D07AoCbWveU', '6qIUIghPA2w', 'C5Ojl8R7-08', 'Yk87J278BsA',
@@ -15,8 +16,63 @@ export const bleach = Object.freeze({
     'umD-Fe0sJB4', 'iv8pRzT8dCI', '8Js2sThFsRE', 'Y55aOEO4ivg', 'yovTh7K3ds8',
     'wo5WeUmRDdg', '8KZd98608lA', 'hRKvN7kAhP8', 'Z7yS28OIMD0', 'Hb6c74fuuQo',
     'ehD8CfzieRE'
+  ]),
+  season(2, 52, 'PLCk5c6DlYMm4', [
+    'mBXZ81qQG5w', 'OHXWpEAPlLw', 'V0l1QSESQCw', 'QVyA9yzCstU', 'DjjxWKhLNpo',
+    'E3djXR2R1uc', 'Vp_3JdcyF7M', 'no5aGrjskOQ', '8BEx0BAhORc', '9Jt0-pyNMEE',
+    '06Fa9vi7MAg', 'occskYcxMRw', 'RLP8SW5Jz34', '93mCVZ1D_8o', 'yE736sKl4Xk',
+    'K65sSktyLs0', 'vs6PLIwj6yk', 'F9sfcsiy0Mc', 'C4-JsopZvPc', 'JxaYKwmuo1w',
+    'sil1xwbKj-k', 'OA2EzmmtF-g', '7P-rOr_BSAg', 'imJQUGq4Ohc', 'x4grUUmKXOo',
+    'NurgVcKSqbY', '6GcMwR8MKUY', 'lSP3orxFvs8', '65ThKu3RO4w', 'LOoxEcibQfw',
+    'fF3bUhBOXQI', 'S2O4MGAe_oQ', 'cNQ9h04TjB8', '1yp9y2AYXJo', 'll3dT2wl_Ro',
+    'YHwThEjPNMI', 'mqf94cbdt0Q', 'T5UDwmNvTX8', 'u-bq5rzYWqU', 'WNezY1zTwx8',
+    '9lX3bhRRcCc', 'TETCd7sdyxA', 'y4MSzanKOok', 'tguU-T8rMXY', 'xqi1PWUd46I',
+    'uY3Ce-qtei8', 'AY1Nn9YYD8U', 'PF85eHwKHdA', 'UPn8FRt0Mf0', 'A7g7X1tvzIo',
+    '62yHTJeGnOc', 'lPfbfc17Ce8', '_U_Jyqcbqp0', 'x_mNCRiu8Rw', 'KK5jjm1XHVc',
+    'KVIAmA5g2WI', 'JGhkTCI9P-M', 'NsMTQfos-tE'
+  ]),
+  season(3, 110, 'PLJm2fMKg1xsw', [
+    'bcs58WtsQbU', '5nBPC_G16yQ', 'h-nKvUm6TG0', 'gCfLUY_AK7o', 'GlscHMi6cQA',
+    'b8X3PLEP2ho', 'ju815fxa0l8', 'JaJj5tEf4Z8', '4Ibintil8Io', 'Ggpant5o1w8',
+    'FTK1tWOd0yk', 'BBPXm0pexFs', '31lquVBGOv4', 'h9VAns2gPtc', 'Amo-Sl39N40',
+    'k9cTzGqu2vQ', 'DMI6qyiKzyA', '444TiJ51smc', 'AtYYZzVVjQo', 'deq_rKlael8',
+    'PBdm0-7bUJ8', '6kTTrvrcUl4', 'pyjfPnLR150', 'qzYVhkEG7NE', 'fT2_BxeKFNY',
+    'fe9AIaDnuvQ', 'DxWezOwCViM', 'ZcYA-vWa_Uk', '3bnU_3FECio', '32aSR5e5Igs',
+    '_TxLxYG97X8', 'BT8TzvDs24s', 'Ux3VAQN4ZS0', 'vLkDPk2GuTw', 'scuYiyRLsis',
+    'qv-DwW49gkk', 'CkxnahFnnUs', 'HwvesDk2odE', 'C9T6xH9uxCw', 'IyRAUzDQzTk',
+    'aWOvvZWJl6A', 'xuCWYiGdL50', 'LPis050C7sc', 'xDZF6BJ6-lw', 'W1r4vOXgk6s',
+    'zpGvZ0w6HtE', 'euZgM21ZCTc', 'FSRHuL17EAQ', '7P04JIxS_Po', 'JsjICU1y5M4',
+    'S5F6CFKwjgY', '6shkA6Al6wo', 'swoAUkVDtEQ', 'EKKUKC7DYL0', '5MZdCrG8Y4o',
+    'V3cY_Iiyk08', 'SWrUa_pZWus', 'P4J25X4GmIU'
+  ]),
+  season(4, 168, 'PLEHLTz-OdkEo', [
+    'SO_PgEJThZk', 'SejsGk4D2WE', 'M4OFHKnEY6Y', 'HsujRqE0WOc', 'YfPxry9jAd0',
+    '21zNZy1gi6M', '9SXumOktF2Q', 'vUupdHpPYNo', 'xCYTZF0V0Mo', '5PH--6mjHvU',
+    'y-0BPHD5Q1w', 'IAtscRhhhPQ', 'KMf_VKwWHfU', 'sRfO6-xu1kQ', '8_80LlYectM',
+    'MbIhP39GPLY', 'V4qf4kKsQPc', '2X7iyQ-xRkc', 'otDo_8mEnbc', 't6e550SNHhk',
+    'ofEF_UbCBtg', 'NHrKpxlZeKc', 'bdiJEuKhb2U', 'gCF65mJPMr0', 'uxvPgYPOE60',
+    '6SumLzsHzQk', 'Nt-z7_KpNEs', 'VqeSHFjrKmg', 'KWqKG7Dhtdg', 'OG87B0gb6G0',
+    'K-pLExzgHGU', '74zfykGqggQ', 'XLdUh41E8xE', 'VLapdgBLCtw', 'ScZ76JjiWjo',
+    'f0iyGnmtpRw', 'oFMaYuJwjtw', 'xr7OhQDJzSo', '1qX9obXbLc4', 'XQKWzJgRdBA',
+    'iAW3hn1T_Rw', 'lRMXP8i14X8', 'pY7GYQ_EK_o', 'O-n7Yh2fiPY', '25-J8bdSO1I',
+    'P4sqqUX28AI', 'dFPv2v29Pfo', 'Zq1fYCoub_4', 'k6U8-3JQBGY', 'BHn5p7TgE3w',
+    'f7zf4PxVKP8', 'j7qwO3Zxqjw', 'sdHkOLUftUo', '6XyBPcE6tnM', 'fFA9fGEopCg',
+    'x-rJANLgm10', '4kD2-zW1444', 'lVC2Se3cJNE', 'gGfyo9U0Vz8', 'zLs643le7bo',
+    '0b_DczF-7ig', 'n-DKCGyhcr0'
   ])
+]);
+
+export const bleach = Object.freeze({
+  key: 'youtube:PLcPoqjZsEFNQ',
+  name: 'บลีช เทพมรณะ [พากย์ไทย]',
+  seasons,
+  videos: Object.freeze(seasons.flatMap(s => s.ids))
 });
+
+export function seasonOf(n) {
+  if (!Number.isInteger(n)) return undefined;
+  return seasons.find(s => n >= s.first && n <= s.last);
+}
 
 export function episodeURL(number, play = false) {
   if (!Number.isInteger(number) || number < 1 || number > bleach.videos.length) return null;
@@ -45,7 +101,8 @@ export function bindSeries({ $, t, getOwner }) {
   const list = $('episodeGrid');
   const host = $('episodePlayer');
   const count = bleach.videos.length;
-  let selected = 0;
+  const picker = $('seasonPicker');
+  let selected = 0, browsing = null;
   const label = n => t('ตอนที่ ', 'Episode ') + n;
   const storageKey = uid => 'taiflix:last-episode:' + uid + ':' + bleach.key;
 
@@ -87,6 +144,8 @@ export function bindSeries({ $, t, getOwner }) {
   function clear() {
     host.replaceChildren();
     list.replaceChildren();
+    picker.replaceChildren();
+    browsing = null;
     $('episodeNumber').textContent = '';
     selected = 0;
   }
@@ -96,6 +155,35 @@ export function bindSeries({ $, t, getOwner }) {
   }
   modal.addEventListener('close', () => { if (!modal.open) clear(); });
   $('seriesClose').onclick = close;
+
+  // Browsing a different season changes only the list. Keep the player and bookmark intact.
+  function browse(s) {
+    if (!s || !modal.open || !getOwner()) return;
+    if (s !== browsing) {
+      browsing = s;
+      list.replaceChildren(...s.ids.map((_, i) => {
+        const n = s.first + i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.value = String(n);
+        btn.textContent = btn.value.padStart(2,'0');
+        btn.setAttribute('aria-label',label(n));
+        return btn;
+      }));
+    }
+    const playing = seasonOf(selected);
+    for (const btn of picker.children) {
+      btn.setAttribute('aria-pressed', String(Number(btn.value) === s.number));
+      btn.toggleAttribute('data-playing', Number(btn.value) === playing?.number);
+    }
+    for (const btn of list.children) {
+      if (Number(btn.value) === selected) btn.setAttribute('aria-current','true');
+      else btn.removeAttribute('aria-current');
+    }
+    const active = list.querySelector('[aria-current]');
+    list.scrollTop = active ? active.offsetTop - (list.clientHeight - active.offsetHeight) / 2 : 0;
+    modal.scrollTop = 0;
+  }
 
   function select(n, play = true) {
     const uid = getOwner();
@@ -113,13 +201,7 @@ export function bindSeries({ $, t, getOwner }) {
     $('episodeNumber').textContent = label(n) + ' / ' + count;
     $('episodePrev').disabled = n === 1;
     $('episodeNext').disabled = n === count;
-    for (const btn of list.children) {
-      if (Number(btn.value) === n) btn.setAttribute('aria-current','true');
-      else btn.removeAttribute('aria-current');
-    }
-    const active = list.children[n - 1];
-    list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
-    modal.scrollTop = 0;
+    browse(seasonOf(n));
     if (play) {
       try { localStorage.setItem(storageKey(uid), String(n)); } catch { /* Session only. */ }
     }
@@ -135,12 +217,18 @@ export function bindSeries({ $, t, getOwner }) {
     const uid = getOwner();
     if (!uid || modal.open) return;
     clear();
-    list.replaceChildren(...bleach.videos.map((_, i) => {
+    picker.setAttribute('aria-label',t('เลือกซีซัน','Choose season'));
+    picker.replaceChildren(...seasons.map(s => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.value = String(i + 1);
-      btn.textContent = btn.value.padStart(2,'0');
-      btn.setAttribute('aria-label',label(i+1));
+      btn.value = String(s.number);
+      btn.setAttribute('aria-controls','episodeGrid');
+      const name = document.createElement('span');
+      name.textContent = t('ซีซัน ', 'Season ') + s.number;
+      const range = document.createElement('small');
+      range.textContent = s.first + '–' + s.last;
+      btn.append(name,range);
+      btn.onclick = () => browse(s);
       return btn;
     }));
     $('seriesClose').setAttribute('aria-label', t('ปิดเครื่องเล่น','Close player'));
