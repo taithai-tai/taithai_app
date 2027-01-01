@@ -3,6 +3,7 @@ import { getBackendClient } from '/assets/taithai-auth.js';
 import { isAppOwner } from '/assets/site-owner-session.js';
 import { clock, resumeKey, saveTime, savedTime } from './media.js';
 import { journal, follow, episode, parseMark } from './journey.js';
+import { bindSeries, bleach, withSeries, matchesTitle } from './series.js';
 import { installTracks } from './tracks.js';
 import { incomingFilm, driveShelf, driveLink, newFilm, matchCopy, sameRuntime, posterCode, posterURL, playerCode, playerURL, newWebFilm } from './drive.js';
 
@@ -76,6 +77,7 @@ function syncState(value) {
     : value==='limited'?t('ซิงก์เฉพาะรายการล่าสุดที่มีพื้นที่พอ ประวัติที่เหลืออยู่ในเครื่อง','Only the newest records fit in account storage. Older entries stay on this device.')
     : value==='offline'?t('ซิงก์ไม่ได้ชั่วคราว เก็บเวลาในเบราว์เซอร์นี้ก่อน','Sync unavailable. Keeping progress in this browser for now.'):'';
 }
+const series=bindSeries({ $, t, getOwner: () => owner && stillOwner(owner.uid) ? owner.uid : null });
 const progress=item=>item && logbook ? logbook.get(item) : {};
 function positionOf(item) {
   const record=progress(item);
@@ -171,14 +173,15 @@ function showMatches(){
   const q=$('query').value.trim().toLowerCase();
   if(!q || dead || !owner || !logbook)return;
   const pool=catalog();
-  matches=[...pool,...logbook.recent(pool).filter(x=>x.reselect)].filter(x=>title(x).toLowerCase().includes(q)).slice(0,6);
+  const candidates=withSeries([...pool,...logbook.recent(pool).filter(x=>x.reselect)], true);
+  matches=candidates.filter(x=>x===bleach ? matchesTitle(x,q) : title(x).toLowerCase().includes(q)).slice(0,6);
   $('query').setAttribute('aria-expanded','true');
   $('suggestions').hidden=false;
   if(!matches.length)$('suggestions').textContent=t('ไม่พบเรื่องนี้','No matching titles');
   matches.forEach((x,i)=>{
     const el=document.createElement('button');
     el.id='match-'+i;el.type='button';el.setAttribute('role','option');el.tabIndex=-1;
-    const when=positionOf(x);
+    const when=x===bleach ? 0 : positionOf(x);
     el.textContent=title(x)+(when?' · '+clock(when):'');
     el.onmousedown=e=>e.preventDefault();
     el.onclick=()=>openMatch(x);
@@ -214,13 +217,15 @@ function displayShelf() {
   placePoster($('wash'),highlight);
   renderRecent();
   const needle=$('find').value.trim().toLowerCase();
-  const rows=library.filter(x=>{
-    if(!x.name.toLowerCase().includes(needle))return false;
+  const entries=withSeries(library, Boolean(owner && !dead));
+  const rows=entries.filter(x=>{
+    if(!matchesTitle(x,needle))return false;
+    if(x===bleach)return filter==='all'||filter==='series';
     if(filter==='all')return true;
     if(filter==='watched')return progress(x).status==='done';
     return (episode(x.name).kind==='ep')===(filter==='series');
   });
-  $('filters').hidden=!library.length;
+  $('filters').hidden=!entries.length;
   for(const el of $('filters').children)el.setAttribute('aria-pressed',String(el.dataset.filter===filter));
   $('library').replaceChildren(...rows.map(x=>createRow(x)));
   $('nothing').hidden=(!needle && filter==='all') || rows.length>0;
@@ -452,6 +457,7 @@ function closeQueue() {
 function lock(reason = 'locked') {
   if (dead) return;
   dead = true;
+  series.close();
   advanced.clear();
   logbook?.close();logbook=null;state='';filter='all';wanted='';
   resumeAfterMark=null;$('useTime').textContent='';
@@ -481,6 +487,11 @@ function paired(item) {
 function playItem(item,automatic=false) {
   if(!automatic)advanced.clear();
   if (!owner || dead || !item) return;
+  if(item===bleach){
+    if(current){release();render();}
+    series.open();
+    return;
+  }
   if(item.reselect){
     sidecar=false;wanted=logbook.idOf(item);$('files').click();return;
   }
@@ -515,6 +526,7 @@ function placePoster(host,film,feature=false) {
   host.prepend(img);
 }
 function createRow(item,recent=false) {
+  if(item===bleach)return series.card(()=>playItem(bleach));
   const row = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
@@ -619,9 +631,7 @@ function render() {
   $('empty').hidden = Boolean(current);
   $('theater').hidden = !current;
   $('playlist').hidden = !queue.length;
-  $('shelf').hidden = !libraryLoaded && !library.length && $('find').hidden;
-  $('noCloud').hidden = Boolean(library.length) || !$('find').hidden || Boolean(incoming);
-  if (incoming && !library.length && $('find').hidden) $('shelf').hidden=true;
+  $('shelf').hidden = !owner || dead;
   playbackTools();
   $('count').textContent = queue.length ? '('+queue.length+')' : '';
   if (!current) main.classList.remove('wide');

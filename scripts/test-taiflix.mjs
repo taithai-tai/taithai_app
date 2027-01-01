@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { bleach, episodeURL, withSeries, matchesTitle } from '../taiflix/series.js';
 import proxy from '../proxy.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,7 +66,7 @@ test('guests get a sign-in page and cannot read assets or stream endpoints',asyn
     assert.equal(response.status,303);
     assert.equal(new URL(response.headers.get('location'),origin).searchParams.get('next'),path);
   }
-  for (const path of ['/taiflix/room.js','/taiflix/dusk.svg','/taiflix/room.css',url,file]) {
+  for (const path of ['/taiflix/room.js','/taiflix/series.js','/taiflix/dusk.svg','/taiflix/room.css',url,file]) {
     assert.equal((await gate(request(path,''))).response.status,403);
   }
   for (const path of [url,file]) assert.equal((await call(request(path,''))).status,403);
@@ -92,7 +93,7 @@ test('owner can open the room without public caching, embedding or online storag
   assert.match(result.headers['Cache-Control'],/no-store/);
   assert.match(result.headers['Content-Security-Policy'],/frame-ancestors 'none'/);
   assert.equal(result.headers['Content-Security-Policy'].split('; ').find(s=>s.startsWith('frame-src ')),
-    'frame-src https://drive.google.com https://xn--72czbs0gd7b9c.com/play.php https://play.mv18k.com/play/');
+    'frame-src https://drive.google.com https://xn--72czbs0gd7b9c.com/play.php https://play.mv18k.com/play/ https://www.youtube-nocookie.com/embed/');
   assert.equal((await call(request(url,token(),{},'HEAD'),false)).status,204);
   assert.deepEqual(await (await call(request(url),false)).json(),{active:false,items:[]});
   assert.equal((await call(request(file),false)).status,404);
@@ -175,4 +176,35 @@ test('production proxy serves the player API only to the confirmed owner', async
   assert.equal(home.headers.get('x-middleware-next'),'1');
   const session=await proxy(request('/api/app-access/', ''));
   assert.equal(session.headers.get('x-middleware-next'),'1');
+});
+
+test('Ani-One is one searchable series, separate from saved films', () => {
+  const movies = [{name:'My film',key:'film'}];
+  assert.equal(withSeries(movies, false),movies);
+  const rows = withSeries(movies, true);
+  assert.deepEqual(withSeries(rows, true),[bleach,...movies]);
+  assert.equal(movies.length,1);
+  for (const q of ['บลีช','เทพมรณะ','bleach','พากย์ไทย','ani-one']) {
+    assert.deepEqual(rows.filter(x=>matchesTitle(x,q)),[bleach]);
+  }
+});
+
+test('51 unique dub episodes open in a fixed privacy-enhanced YouTube frame', () => {
+  assert.equal(bleach.videos.length,51);
+  assert.equal(new Set(bleach.videos).size,51);
+  for(const [i,video] of bleach.videos.entries()) {
+    assert.match(video,/^[\w-]{11}$/);
+    const url = new URL(episodeURL(i+1));
+    assert.equal(url.origin,'https://www.youtube-nocookie.com');
+    assert.equal(url.pathname,'/embed/'+video);
+    assert.equal(url.searchParams.get('playsinline'),'1');
+    assert.equal(url.searchParams.has('autoplay'),false);
+    assert.equal(new URL(episodeURL(i+1,true)).searchParams.get('autoplay'),'1');
+  }
+  for(const [ep,id] of [[1,'z_69_Iz1Bqg'],[26,'2mwozb8u2qY'],[51,'ehD8CfzieRE']]) {
+    assert.equal(new URL(episodeURL(ep)).pathname,'/embed/'+id);
+  }
+  for(const invalid of [0,52,-1,1.5,NaN,null,'1','https://example.org/']) {
+    assert.equal(episodeURL(invalid),null);
+  }
 });

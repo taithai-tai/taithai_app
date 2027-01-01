@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="/assets/ui-base.css">
   <link rel="stylesheet" href="/assets/ui-cinema.css">
   <link rel="stylesheet" href="/assets/site-motion.css">
-  <link rel="stylesheet" href="/taiflix/room.css?player=4">
+  <link rel="stylesheet" href="/taiflix/room.css?player=5">
   <link rel="stylesheet" href="/taiflix/tracks.css">
   <script type="module" src="/assets/site-motion.js"></script>
   <script type="module" src="/assets/ui-controls.js"></script>
-  <script type="module" src="/taiflix/room.js?player=4"></script>
+  <script type="module" src="/taiflix/room.js?player=5"></script>
 </head>
 <body class="screening">
 <header class="top">
@@ -140,7 +140,6 @@
       <button type="button" data-filter="watched" data-en="Watched">ดูจบแล้ว</button>
     </div>
     <ul id="library"></ul>
-    <p id="noCloud" data-en="Save a link here to watch on your other devices.">เพิ่มลิงก์หนังเพื่อดูจากอุปกรณ์อื่น</p>
   </section>
   <p id="nothing" hidden data-en="No matching films">ไม่พบหนังชื่อนี้</p>
   <section class="sources">
@@ -150,6 +149,26 @@
       <button class="add" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 11h18"/></svg><span><span data-en="On this device">ไฟล์ในเครื่อง</span><small>MP4 · MOV · M4V · WebM</small></span></button>
     </div>
   </section>
+  <dialog id="seriesDialog" aria-labelledby="seriesTitle">
+    <div class="seriesHeading">
+      <div>
+        <h2 id="seriesTitle" data-en="BLEACH">บลีช เทพมรณะ</h2>
+        <div data-en="Ani-One · Thai dub · YouTube">Ani-One · พากย์ไทย · YouTube</div>
+      </div>
+      <button type="button" id="seriesClose" autofocus>×</button>
+    </div>
+    <div class="seriesBody">
+      <div id="episodePlayer"></div>
+      <div class="seriesPicker">
+        <div class="episodeControls">
+          <button type="button" id="episodePrev">‹</button>
+          <strong id="episodeNumber" aria-live="polite"></strong>
+          <button type="button" id="episodeNext">›</button>
+        </div>
+        <div id="episodeGrid"></div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="confirmClose" aria-labelledby="question"><h2 id="question" data-en="Close the entire queue?">ปิดคิวทั้งหมดไหม</h2><p data-en="Your files stay on your device. Reopen them to resume.">ไฟล์ยังอยู่ในเครื่อง เปิดไฟล์เดิมอีกครั้งเพื่อดูต่อได้</p><form method="dialog"><button autofocus value="cancel" data-en="Cancel">ยกเลิก</button><button value="yes" data-en="Close queue">ปิดทั้งคิว</button></form></dialog>
   <dialog id="marks" aria-labelledby="marksTitle">
     <form id="markForm">
